@@ -4,7 +4,12 @@ import request from "supertest";
 import express from "express";
 import type { AuthUser } from "../services/auth.service.js";
 
-vi.mock("../auth/middleware.js", () => ({
+// Partial mock, via importOriginal: `createApp` builds from `routeMounts`, so
+// loading it pulls in every router - and other routers use middleware this file
+// never named (`requirePortalRole`, ...). Spreading the real module keeps those
+// intact while still bypassing auth for the routes under test.
+vi.mock("../auth/middleware.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../auth/middleware.js")>()),
   requireAuth: (req: Request, _res: Response, next: NextFunction) => {
     req.user = {
       id: 10,

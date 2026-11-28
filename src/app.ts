@@ -2,16 +2,25 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import { env } from "./env.js";
-import authRouter from "./routes/auth.js";
-import biddersRouter from "./routes/bidders.js";
-import clientsRouter from "./routes/clients.js";
-import itemsRouter from "./routes/items.js";
-import serviceInvoicesRouter from "./routes/service-invoices.js";
-import benchmarkMaterialLocationsRouter from "./routes/benchmark-material-locations.js";
-import benchmarkPricesRouter from "./routes/benchmark-prices.js";
-import locationsRouter from "./routes/locations.js";
+import { routeMounts } from "./routes/mounts.js";
 
-export function createApp() {
+/**
+ * The app used by route tests.
+ *
+ * It mounts from `routeMounts` - the SAME list `src/index.ts` and the OpenAPI
+ * route inventory walk - so there is one mounting path and a router added there
+ * cannot silently bypass this app. Previously this file hand-listed 7 routers
+ * while production mounted 45, and nothing detected the divergence.
+ *
+ * Route tests call it with no arguments, which mounts everything and is the
+ * most production-like shape. `prefixes` is there for a test that wants to
+ * narrow the surface; an unknown prefix throws rather than silently mounting
+ * nothing, so a rename in `mounts.ts` cannot pass as a no-op.
+ *
+ * Deliberately NOT mounted under `env.API_PREFIX`: routers see prefix-relative
+ * paths either way, so the prefix would only add noise to every test URL.
+ */
+export function createApp(opts?: { prefixes?: readonly string[] }) {
   const app = express();
 
   if (env.NODE_ENV === "development" || env.NODE_ENV === "local") {
@@ -24,14 +33,22 @@ export function createApp() {
     res.json({ ok: true });
   });
 
-  app.use("/auth", authRouter);
-  app.use("/locations", locationsRouter);
-  app.use("/clients", clientsRouter);
-  app.use("/bidders", biddersRouter);
-  app.use("/items", itemsRouter);
-  app.use("/service-invoices", serviceInvoicesRouter);
-  app.use("/benchmark-material-locations", benchmarkMaterialLocationsRouter);
-  app.use("/benchmark-prices", benchmarkPricesRouter);
+  const wanted = opts?.prefixes;
+  if (wanted) {
+    const known = new Set(routeMounts.map((m) => m.prefix));
+    const unknown = wanted.filter((p) => !known.has(p));
+    if (unknown.length > 0) {
+      throw new Error(
+        `createApp: prefix not in routeMounts: ${unknown.join(", ")}. ` +
+          `Either it was renamed in src/routes/mounts.ts, or the caller has a typo.`,
+      );
+    }
+  }
+
+  for (const { prefix, router } of routeMounts) {
+    if (wanted && !wanted.includes(prefix)) continue;
+    app.use(prefix, router);
+  }
 
   app.use(
     (
