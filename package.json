@@ -112,7 +112,9 @@
     "seed:notification-email-backfill": "tsx src/db/seed/seed-notification-email-backfill.ts",
     "clean:db": "tsx src/db/seed/clean.ts",
     "db:studio": "drizzle-kit studio",
-    "test:db": "VITEST_LOAD_DOTENV=1 vitest run --config vitest.db.config.ts"
+    "test:db": "VITEST_LOAD_DOTENV=1 vitest run --config vitest.db.config.ts",
+    "oracle:probes": "tsx src/scripts/oracle-generate-probes.ts",
+    "oracle:baseline": "tsx src/scripts/oracle-generate-baseline.ts"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^7.3.4",

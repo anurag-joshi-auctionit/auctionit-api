@@ -1,0 +1,7343 @@
+[
+ {
+  "module": "src/lib/auction-document-types/schemas.ts",
+  "name": "auctionDocumentTypesListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "activeOnly": true,
+     "sortBy": "id",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "activeOnly": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auction-document-types/schemas.ts",
+  "name": "createAuctionDocumentTypeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auction-document-types/schemas.ts",
+  "name": "patchAuctionDocumentTypeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auction-lot-import-schema.ts",
+  "name": "auctionLotImportRowSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "lotNumber": "ABCDE1234F",
+     "materialLiftingDays": 1,
+     "plantLocation": "ABCDE1234F",
+     "materialLocation": "ABCDE1234F",
+     "gstPercentage": 0,
+     "tcsPercentage": 1,
+     "startBidPrice": 1,
+     "bidLimit": 1,
+     "bidIncrement": 1,
+     "lotStartTime": "2020-01-01",
+     "lotEndTime": "2020-12-31",
+     "loadingScope": "1",
+     "displayOrder": 1,
+     "remark": "ABCDE1234F",
+     "itemId": 1,
+     "quantity": 1,
+     "uom": "ABCDE1234F",
+     "benchmarkMaterial": "ABCDE1234F",
+     "materialName": "ABCDE1234F",
+     "materialDescription": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auction-lot-write-schema.ts",
+  "name": "auctionLotWriteSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "lotNumber": "ABCDE1234F",
+     "materialLiftingDays": 1,
+     "plantLocationId": 1,
+     "materialLocationId": 1,
+     "gstPercentage": 0,
+     "tcsPercentage": 1,
+     "startBidPrice": 1,
+     "bidLimit": 1,
+     "bidIncrement": 1,
+     "lotStartTime": "2020-01-01",
+     "lotEndTime": "2020-12-31",
+     "loadingScope": "1",
+     "displayOrder": 1,
+     "remark": "ABCDE1234F",
+     "itemId": 1,
+     "quantity": 1,
+     "uomCode": "ABCDE1234F",
+     "benchmarkMaterialLocationId": 1,
+     "materialName": "ABCDE1234F",
+     "materialDescription": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auction-lot-write-schema.ts",
+  "name": "gstRateZod",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": 0
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auction-lot-write-schema.ts",
+  "name": "loadingScopeZod",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "1"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auction-ra-stages/schemas.ts",
+  "name": "invitableBiddersQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "material": "ABCDE1234F",
+     "location": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "material": 0,
+     "location": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auction-ra-stages/schemas.ts",
+  "name": "inviteBiddersSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "bidderIds": [
+      1
+     ],
+     "entryStage": "rfi"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "bidderIds": 0,
+     "entryStage": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auction-ra-stages/schemas.ts",
+  "name": "saveStagesConfigSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "enabledKeys": [
+      "rfi"
+     ]
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "enabledKeys": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auction-ra-stages/schemas.ts",
+  "name": "saveStageSetupSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "lineItems": [
+      "ABCDE1234F"
+     ],
+     "startsAt": "ABCDE1234F",
+     "endsAt": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "questions": 0,
+     "lineItems": 0,
+     "startsAt": 0,
+     "endsAt": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auction-ra-stages/schemas.ts",
+  "name": "setStageDecisionSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "isShortlisted": true,
+     "rejectionReason": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auctions/schemas.ts",
+  "name": "auctionDocumentsListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "sortBy": "documentTypeName",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auctions/schemas.ts",
+  "name": "auctionListFilterSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": "all_active"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auctions/schemas.ts",
+  "name": "auctionStatusSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": "draft"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auctions/schemas.ts",
+  "name": "createAuctionSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "clientId": 1,
+     "auctionNumber": "ABCDE1234F",
+     "auctionType": "ABCDE1234F",
+     "emdAmount": 1,
+     "auctionDate": "ABCDE1234F",
+     "publishedAt": "ABCDE1234F",
+     "noBidExtensionInterval": 1,
+     "noBidExtensionCountMax": 1,
+     "isNoBidExtension": true,
+     "isStartBidPricePlusIncrement": true,
+     "isSealedBid": true,
+     "sealedBidDate": "ABCDE1234F",
+     "sealedBidStartTime": "00:00:01",
+     "sealedBidEndTime": "23:59:59",
+     "ipAddressRestrictionEnabled": true,
+     "isRankBased": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auctions/schemas.ts",
+  "name": "lotCorrectionSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "type": "remove_all_bids"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auctions/schemas.ts",
+  "name": "patchAuctionSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "clientId": 1,
+     "auctionNumber": "ABCDE1234F",
+     "auctionType": "forward",
+     "consolidatedEmdAmount": 1,
+     "auctionDate": "ABCDE1234F",
+     "publishedAt": "ABCDE1234F",
+     "noBidExtensionInterval": 1,
+     "noBidExtensionCountMax": 1,
+     "isNoBidExtension": true,
+     "isStartBidPricePlusIncrement": true,
+     "isSealedBid": true,
+     "sealedBidDate": "ABCDE1234F",
+     "sealedBidStartTime": "00:00:01",
+     "sealedBidEndTime": "23:59:59",
+     "ipAddressRestrictionEnabled": true,
+     "isRankBased": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auctions/schemas.ts",
+  "name": "reopenLotsCorrectionSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "lots": [
+      {
+       "lotId": 1,
+       "lotEndTime": "2020-12-31",
+       "lotNumber": "ABCDE1234F",
+       "bidIncrement": 1,
+       "quantity": 1,
+       "uomCode": "ABCDE1234F",
+       "startBidPrice": 1
+      }
+     ]
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "lots": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auctions/schemas.ts",
+  "name": "sendCatalogueNotificationSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "catalogueType": "new",
+     "materialsSummary": "ABCDE1234F",
+     "additionalInfo": "ABCDE1234F",
+     "reasonForRevision": "ABCDE1234F",
+     "kamContact": "ABCDE1234F",
+     "bidderIds": [
+      1
+     ]
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auctions/schemas.ts",
+  "name": "staggerCorrectionSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "isStaggered": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "isStaggered": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/auth/password-rules.ts",
+  "name": "passwordComplexitySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": "Passw0rd!x"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/benchmark-locations/schemas.ts",
+  "name": "benchmarkLocationsListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "activeOnly": true,
+     "sortBy": "id",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "activeOnly": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/benchmark-locations/schemas.ts",
+  "name": "createBenchmarkLocationMasterSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/benchmark-locations/schemas.ts",
+  "name": "patchBenchmarkLocationMasterSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/benchmark-materials/schemas.ts",
+  "name": "benchmarkMaterialsListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "activeOnly": true,
+     "sortBy": "id",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "activeOnly": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/benchmark-materials/schemas.ts",
+  "name": "createBenchmarkMaterialMasterSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/benchmark-materials/schemas.ts",
+  "name": "patchBenchmarkMaterialMasterSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/benchmarks/schemas.ts",
+  "name": "benchmarkCombosListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "status": "all",
+     "location": "ABCDE1234F",
+     "sortBy": "material",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "status": 0,
+     "location": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/benchmarks/schemas.ts",
+  "name": "benchmarkEntitySearchQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "search": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/benchmarks/schemas.ts",
+  "name": "benchmarkPriceBulkItemSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "benchmarkMaterialLocationId": 1,
+     "price": 1
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "benchmarkMaterialLocationId": 0,
+     "price": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/benchmarks/schemas.ts",
+  "name": "benchmarkPriceHistoryQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "dateFrom": "ABCDE1234F",
+     "dateTo": "ABCDE1234F",
+     "limit": "1"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "dateFrom": 0,
+     "dateTo": 0,
+     "limit": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/benchmarks/schemas.ts",
+  "name": "benchmarkPricesBulkSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "benchmarkDate": "ABCDE1234F",
+     "items": [
+      {
+       "benchmarkMaterialLocationId": 1,
+       "price": 1
+      }
+     ]
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "benchmarkDate": 0,
+     "items": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/benchmarks/schemas.ts",
+  "name": "benchmarkPricesGridQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "benchmarkDate": "ABCDE1234F",
+     "materials": "ABCDE1234F",
+     "locations": "ABCDE1234F",
+     "sortBy": "material",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "benchmarkDate": 0,
+     "materials": 0,
+     "locations": 0,
+     "page": 0,
+     "pageSize": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/benchmarks/schemas.ts",
+  "name": "benchmarkPricesListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "comboId": "9876543210",
+     "location": "ABCDE1234F",
+     "material": "ABCDE1234F",
+     "benchmarkDate": "ABCDE1234F",
+     "dateFrom": "ABCDE1234F",
+     "dateTo": "ABCDE1234F",
+     "sortBy": "benchmarkDate",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "comboId": 0,
+     "location": 0,
+     "material": 0,
+     "benchmarkDate": 0,
+     "dateFrom": 0,
+     "dateTo": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/benchmarks/schemas.ts",
+  "name": "createBenchmarkComboSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "materialId": 1,
+     "locationId": 1
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "materialId": 0,
+     "locationId": 0,
+     "currency": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/benchmarks/schemas.ts",
+  "name": "patchBenchmarkComboSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "materialId": 1,
+     "locationId": 1,
+     "currency": "INR",
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidder-document-types/schemas.ts",
+  "name": "bidderDocumentTypesListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "activeOnly": true,
+     "sortBy": "id",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "activeOnly": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidder-document-types/schemas.ts",
+  "name": "createBidderDocumentTypeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidder-document-types/schemas.ts",
+  "name": "patchBidderDocumentTypeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "bidderBankAccountBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "bankAccount": "9876543210",
+     "bankName": "ABCDE1234F",
+     "bankIfsc": "HDFC0001234",
+     "chequeBase64": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "bankAccount": 0,
+     "bankName": 0,
+     "bankIfsc": 0,
+     "chequeBase64": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "bidderBlocksListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "sortBy": "blockedAt",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "bidderDocumentsListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "sortBy": "documentTypeName",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "bidderDocumentUploadBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "documentTypeId": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "documentTypeId": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "bidderDocumentUploadFieldsSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "documentTypeId": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "documentTypeId": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "bidderExemptionsListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "sortBy": "exemptedAt",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "bidderInfoSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "address": "ABCDE1234F",
+     "locationId": 1,
+     "pincode": "22AAAAA0000A1Z5",
+     "materials": [
+      1
+     ],
+     "website": "https://example.com",
+     "pan": "ABCDE1234F",
+     "gstin": "22AAAAA0000A1Z5",
+     "companyName": "ABCDE1234F",
+     "validFrom": "ABCDE1234F",
+     "validTo": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "address": 0,
+     "locationId": 0,
+     "pincode": 0,
+     "materials": 0,
+     "website": 0,
+     "pan": 0,
+     "gstin": 0,
+     "companyName": 0,
+     "validFrom": 0,
+     "validTo": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "bidderSignupSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "locationId": 1,
+     "pincode": "22AAAAA0000A1Z5",
+     "materials": [
+      1
+     ],
+     "website": "https://example.com",
+     "pan": "ABCDE1234F",
+     "gstin": "22AAAAA0000A1Z5",
+     "companyName": "ABCDE1234F",
+     "name": "ABCDE1234F",
+     "userLoginName": "ABCDE1234F",
+     "emailId": "a@b.com",
+     "phoneNumber": "9876543210",
+     "whatsappNumber": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "locationId": 0,
+     "pincode": 0,
+     "materials": 0,
+     "website": 0,
+     "pan": 0,
+     "gstin": 0,
+     "companyName": 0,
+     "name": 0,
+     "userLoginName": 0,
+     "emailId": 0,
+     "phoneNumber": 0,
+     "whatsappNumber": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "biddersListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "status": "all",
+     "sortBy": "companyName",
+     "sortOrder": "asc",
+     "dateField": "createdAt",
+     "dateFrom": "ABCDE1234F",
+     "dateTo": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "status": 0,
+     "sortBy": 0,
+     "sortOrder": 0,
+     "dateField": 0,
+     "dateFrom": 0,
+     "dateTo": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "bidderStatusSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "isActive": true,
+     "isVerified": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "isActive": 0,
+     "isVerified": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "bidderSubscriptionBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "bidderUserCreateFieldsSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "userLoginName": "ABCDE1234F",
+     "emailId": "a@b.com",
+     "phoneNumber": "9876543210",
+     "whatsappNumber": "9876543210",
+     "designation": "ABCDE1234F",
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "userLoginName": 0,
+     "emailId": 0,
+     "phoneNumber": 0,
+     "whatsappNumber": 0,
+     "designation": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "blockBidderBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "clientId": "9876543210",
+     "reason": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "clientId": 0,
+     "reason": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "blockBidderCreateBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "bidderId": "9876543210",
+     "clientId": "9876543210",
+     "reason": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "bidderId": 0,
+     "clientId": 0,
+     "reason": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "blockedBiddersListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "sortBy": "companyName",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "createBidderSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "address": "ABCDE1234F",
+     "locationId": 1,
+     "pincode": "22AAAAA0000A1Z5",
+     "materials": [
+      1
+     ],
+     "website": "https://example.com",
+     "pan": "ABCDE1234F",
+     "gstin": "22AAAAA0000A1Z5",
+     "companyName": "ABCDE1234F",
+     "isActive": true,
+     "isVerified": true,
+     "validFrom": "ABCDE1234F",
+     "validTo": "ABCDE1234F",
+     "user": {
+      "name": "ABCDE1234F",
+      "userLoginName": "ABCDE1234F",
+      "emailId": "a@b.com",
+      "phoneNumber": "9876543210",
+      "whatsappNumber": "9876543210",
+      "designation": "ABCDE1234F",
+      "isActive": true
+     }
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "address": 0,
+     "locationId": 0,
+     "pincode": 0,
+     "materials": 0,
+     "website": 0,
+     "pan": 0,
+     "gstin": 0,
+     "companyName": 0,
+     "isActive": 0,
+     "isVerified": 0,
+     "validFrom": 0,
+     "validTo": 0,
+     "user": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "exemptBidderBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "clientId": "9876543210",
+     "reason": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "clientId": 0,
+     "reason": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "exemptBidderCreateBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "bidderId": "9876543210",
+     "clientId": "9876543210",
+     "reason": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "bidderId": 0,
+     "clientId": 0,
+     "reason": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "exemptedBiddersListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "sortBy": "companyName",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "locationIdSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": 1
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "materialIdsSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": [
+     1
+    ]
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "nullableEmailSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "a@b.com"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "nullableGstinSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "22AAAAA0000A1Z5"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "nullableIndianPhoneSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "9876543210"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "nullablePanSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "ABCDE1234F"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "nullableWebsiteSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "https://example.com"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "pincodeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "22AAAAA0000A1Z5"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "requiredEmailSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "a@b.com"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "requiredGstinSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "22AAAAA0000A1Z5"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "requiredMaterialIdsSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": [
+     1
+    ]
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "requiredPanSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "ABCDE1234F"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "requiredPhoneSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "9876543210"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/bidders/schemas.ts",
+  "name": "requiredPincodeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "22AAAAA0000A1Z5"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/client-document-types/schemas.ts",
+  "name": "clientDocumentTypesListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "activeOnly": true,
+     "sortBy": "id",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "activeOnly": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/client-document-types/schemas.ts",
+  "name": "createClientDocumentTypeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/client-document-types/schemas.ts",
+  "name": "patchClientDocumentTypeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "additionalFieldBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "label": "ABCDE1234F",
+     "scope": "auction",
+     "dataType": "text"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "label": 0,
+     "scope": 0,
+     "dataType": 0,
+     "displayOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "additionalFieldStatusSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "auctionSettingsSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "auctionPrefix": "ABCDE1234F",
+     "serviceFeeType": "service_percentage",
+     "serviceFeeValue": 1,
+     "isLastBidExtension": true,
+     "lastBidExtensionWindow": 1,
+     "lastBidExtensionInterval": 1,
+     "lastBidExtensionCountMax": 1,
+     "isStaggered": true,
+     "staggerInterval": 1
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "clientDocumentsListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "sortBy": "documentTypeName",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "clientDocumentUploadBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "documentTypeId": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "documentTypeId": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "clientDocumentUploadFieldsSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "documentTypeId": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "documentTypeId": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "clientsListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "status": "all",
+     "sortBy": "companyName",
+     "sortOrder": "asc",
+     "dateField": "createdAt",
+     "dateFrom": "ABCDE1234F",
+     "dateTo": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "status": 0,
+     "sortBy": 0,
+     "sortOrder": 0,
+     "dateField": 0,
+     "dateFrom": 0,
+     "dateTo": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "companyInfoSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "address": "ABCDE1234F",
+     "locationId": 1,
+     "pincode": "22AAAAA0000A1Z5",
+     "materials": [
+      1
+     ],
+     "phone": "9876543210",
+     "website": "https://example.com",
+     "email": "a@b.com",
+     "pan": "ABCDE1234F",
+     "tan": "22AAAAA0000A1Z5",
+     "gstin": "22AAAAA0000A1Z5",
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "address": 0,
+     "locationId": 0,
+     "pincode": 0,
+     "materials": 0,
+     "phone": 0,
+     "website": 0,
+     "email": 0,
+     "pan": 0,
+     "tan": 0,
+     "gstin": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "companyInfoUpdateSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "address": "ABCDE1234F",
+     "locationId": 1,
+     "pincode": "22AAAAA0000A1Z5",
+     "materials": [
+      1
+     ],
+     "phone": "9876543210",
+     "website": "https://example.com",
+     "email": "a@b.com",
+     "pan": "ABCDE1234F",
+     "tan": "22AAAAA0000A1Z5",
+     "gstin": "22AAAAA0000A1Z5",
+     "isActive": true,
+     "serviceFeeType": "service_percentage",
+     "serviceFeeValue": 1
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "createClientSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "companyName": "ABCDE1234F",
+     "isActive": true,
+     "companyInfo": {
+      "address": "ABCDE1234F",
+      "locationId": 1,
+      "pincode": "22AAAAA0000A1Z5",
+      "materials": [
+       1
+      ],
+      "phone": "9876543210",
+      "website": "https://example.com",
+      "email": "a@b.com",
+      "pan": "ABCDE1234F",
+      "tan": "22AAAAA0000A1Z5",
+      "gstin": "22AAAAA0000A1Z5",
+      "isActive": true
+     },
+     "serviceFeeType": "service_percentage",
+     "serviceFeeValue": 1,
+     "auctionSettings": {
+      "auctionPrefix": "ABCDE1234F",
+      "serviceFeeType": "service_percentage",
+      "serviceFeeValue": 1,
+      "isLastBidExtension": true,
+      "lastBidExtensionWindow": 1,
+      "lastBidExtensionInterval": 1,
+      "lastBidExtensionCountMax": 1,
+      "isStaggered": true,
+      "staggerInterval": 1
+     },
+     "plantLocations": [
+      {
+       "name": "ABCDE1234F",
+       "address": "ABCDE1234F",
+       "locationId": 1,
+       "country": "ABCDE1234F",
+       "state": "ABCDE1234F",
+       "city": "ABCDE1234F",
+       "pincode": "22AAAAA0000A1Z5",
+       "gstin": "22AAAAA0000A1Z5",
+       "pan": "ABCDE1234F",
+       "pocName": "ABCDE1234F",
+       "pocEmail": "a@b.com",
+       "pocPhone": "9876543210",
+       "billingName": "ABCDE1234F",
+       "billingEmailTo": "a@b.com",
+       "billingEmailCc": "a@b.com",
+       "gracePeriod": 1,
+       "orderNumber": "ABCDE1234F",
+       "orderDate": "2020-01-01T00:00:01.000Z",
+       "kamId": 1
+      }
+     ],
+     "materialLocations": [
+      {
+       "name": "ABCDE1234F",
+       "locationId": 1,
+       "country": "ABCDE1234F",
+       "state": "ABCDE1234F",
+       "city": "ABCDE1234F",
+       "pincode": "22AAAAA0000A1Z5"
+      }
+     ]
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "locationIdSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": 1
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "mappedBiddersListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "sortBy": "companyName",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "materialIdsSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": [
+     1
+    ]
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "materialLocationBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "locationId": 1,
+     "country": "ABCDE1234F",
+     "state": "ABCDE1234F",
+     "city": "ABCDE1234F",
+     "pincode": "22AAAAA0000A1Z5"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "locationId": 0,
+     "country": 0,
+     "state": 0,
+     "city": 0,
+     "pincode": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "nullableEmailSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "a@b.com"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "nullableGstinSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "22AAAAA0000A1Z5"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "nullablePanSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "ABCDE1234F"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "nullableTanSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "22AAAAA0000A1Z5"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "nullableWebsiteSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "https://example.com"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "pincodeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "22AAAAA0000A1Z5"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "plantLocationBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "address": "ABCDE1234F",
+     "locationId": 1,
+     "country": "ABCDE1234F",
+     "state": "ABCDE1234F",
+     "city": "ABCDE1234F",
+     "pincode": "22AAAAA0000A1Z5",
+     "gstin": "22AAAAA0000A1Z5",
+     "pan": "ABCDE1234F",
+     "pocName": "ABCDE1234F",
+     "pocEmail": "a@b.com",
+     "pocPhone": "9876543210",
+     "billingName": "ABCDE1234F",
+     "billingEmailTo": "a@b.com",
+     "billingEmailCc": "a@b.com",
+     "gracePeriod": 1,
+     "orderNumber": "ABCDE1234F",
+     "orderDate": "2020-01-01T00:00:01.000Z",
+     "kamId": 1
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "address": 0,
+     "locationId": 0,
+     "country": 0,
+     "state": 0,
+     "city": 0,
+     "pincode": 0,
+     "gstin": 0,
+     "pan": 0,
+     "pocName": 0,
+     "pocEmail": 0,
+     "pocPhone": 0,
+     "billingName": 0,
+     "billingEmailTo": 0,
+     "billingEmailCc": 0,
+     "gracePeriod": 0,
+     "orderNumber": 0,
+     "orderDate": 0,
+     "kamId": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "requiredEmailSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "a@b.com"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "requiredGstinSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "22AAAAA0000A1Z5"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "requiredMaterialIdsSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": [
+     1
+    ]
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "requiredPanSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "ABCDE1234F"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "requiredPhoneSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "9876543210"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "requiredPincodeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": "22AAAAA0000A1Z5"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "requiredServiceFeeValueSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": 1
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/clients/schemas.ts",
+  "name": "serviceFeeTypeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": "service_percentage"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/closed-auction-date-range.ts",
+  "name": "closedDateRangeQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "from": "2020-01-01",
+     "to": "2020-12-31"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdAuctionIdParamSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": "9876543210"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdBidderIdParamSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": "9876543210"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdBidderReportFilterSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "q": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "q": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdBidderReportQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "q": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "q": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdCreditSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "bidderId": "9876543210",
+     "amount": "9876543210",
+     "paymentTypeId": "9876543210",
+     "valueDate": "ABCDE1234F",
+     "txnRefNo": "ABCDE1234F",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "bidderId": 0,
+     "amount": 0,
+     "paymentTypeId": 0,
+     "valueDate": 0,
+     "txnRefNo": 0,
+     "remarks": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdDepositsQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "from": "2020-01-01",
+     "to": "2020-12-31",
+     "bidderIds": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "from": 0,
+     "to": 0,
+     "bidderIds": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdDepositsSummaryQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "from": "2020-01-01",
+     "to": "2020-12-31",
+     "bidderIds": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "from": 0,
+     "to": 0,
+     "bidderIds": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdDepositUpdateSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "bidderId": "9876543210",
+     "amount": "9876543210",
+     "paymentTypeId": "9876543210",
+     "valueDate": "ABCDE1234F",
+     "txnRefNo": "ABCDE1234F",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "bidderId": 0,
+     "amount": 0,
+     "paymentTypeId": 0,
+     "valueDate": 0,
+     "txnRefNo": 0,
+     "remarks": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdForfeitureAuctionOptionsQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "from": "2020-01-01",
+     "to": "2020-12-31",
+     "clientIds": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "from": 0,
+     "to": 0,
+     "clientIds": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdForfeitureCandidateAuctionsQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "from": "2020-01-01",
+     "to": "2020-12-31",
+     "clientId": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "from": 0,
+     "to": 0,
+     "clientId": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdForfeitureCandidatesQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "auctionId": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "auctionId": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdForfeitureListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "from": "2020-01-01",
+     "to": "2020-12-31",
+     "bidderId": "9876543210",
+     "clientIds": "9876543210",
+     "auctionIds": "9876543210",
+     "view": "requested"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "from": 0,
+     "to": 0,
+     "bidderId": 0,
+     "clientIds": 0,
+     "auctionIds": 0,
+     "view": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdForfeiturePayClientSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "ids": [
+      "9876543210"
+     ],
+     "txnRefNo": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "ids": 0,
+     "txnRefNo": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdForfeitureRequestSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "auctionId": "9876543210",
+     "items": [
+      {
+       "bidderId": "9876543210",
+       "emdRangeId": "9876543210",
+       "dispositionId": "9876543210",
+       "requestedRemarks": "ABCDE1234F"
+      }
+     ]
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "auctionId": 0,
+     "items": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdForfeitureReviewSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "ids": [
+      "9876543210"
+     ],
+     "approve": true,
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "ids": 0,
+     "approve": 0,
+     "remarks": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdForfeitureSummaryQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "from": "2020-01-01",
+     "to": "2020-12-31",
+     "bidderId": "9876543210",
+     "clientIds": "9876543210",
+     "auctionIds": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "from": 0,
+     "to": 0,
+     "bidderId": 0,
+     "clientIds": 0,
+     "auctionIds": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdPageQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {}
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdPassbookExportSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "bidderId": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "bidderId": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdPassbookQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "bidderId": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "bidderId": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdRefundDecisionSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "approve": true,
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "approve": 0,
+     "remarks": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdRefundIdParamSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": "9876543210"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdRefundListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "from": "2020-01-01",
+     "to": "2020-12-31",
+     "bidderId": "9876543210",
+     "bidderIds": "9876543210",
+     "view": "to_review"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "from": 0,
+     "to": 0,
+     "bidderId": 0,
+     "bidderIds": 0,
+     "view": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdRefundPaySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "txnRefNo": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "txnRefNo": 0,
+     "paymentDate": 0,
+     "remarks": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdRefundRaiseSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "amount": "9876543210",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "amount": 0,
+     "remarks": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdRefundSummaryQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "from": "2020-01-01",
+     "to": "2020-12-31",
+     "bidderId": "9876543210",
+     "bidderIds": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "from": 0,
+     "to": 0,
+     "bidderId": 0,
+     "bidderIds": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdReleaseHistoryQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "q": "ABCDE1234F",
+     "from": "2020-01-01",
+     "to": "2020-12-31"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "q": 0,
+     "from": 0,
+     "to": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdReleaseLotsSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "lots": [
+      {
+       "lotId": "9876543210",
+       "remarks": "ABCDE1234F"
+      }
+     ]
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "lots": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdSettlementJobIdParamSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": "9876543210"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdSettlementJobsQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "status": "ABCDE1234F",
+     "auctionId": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "status": 0,
+     "auctionId": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdSettlementResumeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "jobIds": [
+      "9876543210"
+     ]
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "jobIds": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdTransactionIdParamSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": "9876543210"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdTransferIdParamSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": "9876543210"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdTransferListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "from": "2020-01-01",
+     "to": "2020-12-31",
+     "bidderId": "9876543210",
+     "view": "requested"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "from": 0,
+     "to": 0,
+     "bidderId": 0,
+     "view": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdTransferRequestSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "fromBidderId": "9876543210",
+     "toBidderId": "9876543210",
+     "amount": "9876543210",
+     "requestedRemarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdTransferReviewSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "ids": [
+      "9876543210"
+     ],
+     "approve": true,
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "ids": 0,
+     "approve": 0,
+     "remarks": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/emd/schemas.ts",
+  "name": "emdTransferSummaryQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "from": "2020-01-01",
+     "to": "2020-12-31",
+     "bidderId": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "from": 0,
+     "to": 0,
+     "bidderId": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/items/schemas.ts",
+  "name": "createItemSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "clientId": 1,
+     "name": "ABCDE1234F",
+     "materialId": 1,
+     "benchmarkMaterialId": 1
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "clientId": 0,
+     "name": 0,
+     "materialId": 0,
+     "benchmarkMaterialId": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/items/schemas.ts",
+  "name": "itemsExportQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "status": "all",
+     "clientId": "9876543210",
+     "materialId": "9876543210",
+     "sortBy": "name",
+     "sortOrder": "asc",
+     "dateField": "createdAt",
+     "dateFrom": "ABCDE1234F",
+     "dateTo": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "search": 0,
+     "status": 0,
+     "clientId": 0,
+     "materialId": 0,
+     "sortBy": 0,
+     "sortOrder": 0,
+     "dateField": 0,
+     "dateFrom": 0,
+     "dateTo": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/items/schemas.ts",
+  "name": "itemsListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "status": "all",
+     "clientId": "9876543210",
+     "materialId": "9876543210",
+     "sortBy": "name",
+     "sortOrder": "asc",
+     "dateField": "createdAt",
+     "dateFrom": "ABCDE1234F",
+     "dateTo": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "status": 0,
+     "clientId": 0,
+     "materialId": 0,
+     "sortBy": 0,
+     "sortOrder": 0,
+     "dateField": 0,
+     "dateFrom": 0,
+     "dateTo": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/items/schemas.ts",
+  "name": "itemsStatsQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "clientId": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "clientId": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/items/schemas.ts",
+  "name": "patchItemSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "materialId": 1,
+     "benchmarkMaterialId": 1,
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/lifting-bidders/schemas.ts",
+  "name": "liftingBiddersListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "sortBy": "ABCDE1234F",
+     "sortOrder": "asc",
+     "clients": "ABCDE1234F",
+     "bidderName": "ABCDE1234F",
+     "dispositionStatus": "9876543210",
+     "dateField": "auctionDate",
+     "dateFrom": "2020-01-01",
+     "dateTo": "2020-01-01"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "sortBy": 0,
+     "sortOrder": 0,
+     "clients": 0,
+     "bidderName": 0,
+     "dispositionStatus": 0,
+     "dateField": 0,
+     "dateFrom": 0,
+     "dateTo": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/lifting-bidders/schemas.ts",
+  "name": "liftingBiddersStatsQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "todayDate": "2020-01-01"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "todayDate": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/lifting-bidders/schemas.ts",
+  "name": "liftingEngagementBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "dispositionStatus": "9876543210",
+     "notes": "ABCDE1234F",
+     "nextFollowup": "ABCDE1234F",
+     "liftedQtyBidder": 1
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "dispositionStatus": 0,
+     "notes": 0,
+     "nextFollowup": 0,
+     "liftedQtyBidder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/lifting-clients-import-schema.ts",
+  "name": "liftingClientsImportBatchSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "clientIds": [
+      1
+     ],
+     "auctionIds": [
+      1
+     ],
+     "rows": [
+      {
+       "rowNumber": 1,
+       "data": {
+        "lotId": "ABCDE1234F",
+        "auctionName": "ABCDE1234F",
+        "lotNumber": "ABCDE1234F",
+        "liftedQty": 1,
+        "liftedDate": "2020-01-01",
+        "dispositionStatus": "9876543210"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "clientIds": 0,
+     "auctionIds": 0,
+     "rows": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/lifting-clients-import-schema.ts",
+  "name": "liftingClientsImportRowSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "lotId": "ABCDE1234F",
+     "auctionName": "ABCDE1234F",
+     "lotNumber": "ABCDE1234F",
+     "liftedQty": 1,
+     "liftedDate": "2020-01-01",
+     "dispositionStatus": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "lotId": 0,
+     "auctionName": 0,
+     "lotNumber": 0,
+     "liftedQty": 0,
+     "liftedDate": 0,
+     "dispositionStatus": 0,
+     "remarks": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/lifting-clients/schemas.ts",
+  "name": "liftingClientLogBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "liftedQty": 1,
+     "liftedDate": "2020-01-01",
+     "dispositionStatus": "9876543210",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "liftedQty": 0,
+     "liftedDate": 0,
+     "dispositionStatus": 0,
+     "remarks": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/lifting-clients/schemas.ts",
+  "name": "liftingClientLogUpdateBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "liftedQty": 1,
+     "liftedDate": "2020-01-01",
+     "dispositionStatus": "9876543210",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "liftedQty": 0,
+     "liftedDate": 0,
+     "dispositionStatus": 0,
+     "remarks": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/lifting-clients/schemas.ts",
+  "name": "liftingClientsImportScopeBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "clientIds": "9876543210",
+     "auctionIds": "ABCDE1234F",
+     "auctionKeys": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/lifting-clients/schemas.ts",
+  "name": "liftingClientsImportScopeQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "clientIds": "9876543210",
+     "auctionIds": "ABCDE1234F",
+     "auctionKeys": "ABCDE1234F",
+     "dispositionStatus": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/lifting-clients/schemas.ts",
+  "name": "liftingClientsListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "clientIds": "ABCDE1234F",
+     "auctionIds": "ABCDE1234F",
+     "auctionKeys": "ABCDE1234F",
+     "sortBy": "ABCDE1234F",
+     "sortOrder": "asc",
+     "dispositionStatus": "9876543210",
+     "search": "ABCDE1234F",
+     "allRecentAuctions": "true"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/lifting-clients/schemas.ts",
+  "name": "liftingClientsLogsListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "sortBy": "liftedDate",
+     "sortOrder": "asc",
+     "dispositionStatus": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "sortBy": 0,
+     "sortOrder": 0,
+     "dispositionStatus": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/market-report/rich-text.ts",
+  "name": "richTextNodeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "type": "doc",
+     "text": "ABCDE1234F",
+     "attrs": {},
+     "marks": [
+      {
+       "type": "bold"
+      }
+     ],
+     "content": [
+      {
+       "type": "doc",
+       "text": "ABCDE1234F",
+       "attrs": {},
+       "marks": [
+        {
+         "type": "bold"
+        }
+       ],
+       "content": [
+        {
+         "type": "doc",
+         "text": "ABCDE1234F",
+         "attrs": {},
+         "marks": [],
+         "content": []
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/masters/list-query.ts",
+  "name": "benchmarkMastersListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "activeOnly": true,
+     "sortBy": "id",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "activeOnly": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/masters/list-query.ts",
+  "name": "dispositionsListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "activeOnly": true,
+     "sortBy": "id",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "activeOnly": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/masters/list-query.ts",
+  "name": "documentTypesListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "activeOnly": true,
+     "sortBy": "id",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "activeOnly": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/materials/schemas.ts",
+  "name": "createMaterialSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "label": "ABCDE1234F",
+     "parentId": 1
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "label": 0,
+     "parentId": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/materials/schemas.ts",
+  "name": "materialsExportQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "status": "all",
+     "sortBy": "label",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "search": 0,
+     "status": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/materials/schemas.ts",
+  "name": "materialsListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "status": "all",
+     "sortBy": "label",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "status": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/materials/schemas.ts",
+  "name": "patchMaterialSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "label": "ABCDE1234F",
+     "parentId": 1,
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/options-query.ts",
+  "name": "entityOptionIdsQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {}
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "q": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/options-query.ts",
+  "name": "entityOptionsQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "limit": "1",
+     "ids": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "q": 0,
+     "limit": 0,
+     "ids": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/payment-types/schemas.ts",
+  "name": "createPaymentTypeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/payment-types/schemas.ts",
+  "name": "patchPaymentTypeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/question-templates/schemas.ts",
+  "name": "questionInputSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "question": "ABCDE1234F",
+     "answerType": "short_text"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "question": 0,
+     "answerType": 0,
+     "weight": 0,
+     "required": 0,
+     "options": 0,
+     "fileUpload": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/question-templates/schemas.ts",
+  "name": "questionTemplateInputSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "questions": [
+      {
+       "question": "ABCDE1234F",
+       "answerType": "short_text"
+      }
+     ]
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "description": 0,
+     "stageIds": 0,
+     "clientIds": 0,
+     "isActive": 0,
+     "questions": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/question-templates/schemas.ts",
+  "name": "questionTemplatesListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "activeOnly": true,
+     "clientId": "9876543210",
+     "stageId": "1",
+     "sortBy": "id",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "activeOnly": 0,
+     "clientId": 0,
+     "stageId": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/roles/schemas.ts",
+  "name": "createRoleSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "code": "9876543210",
+     "name": "ABCDE1234F",
+     "description": "ABCDE1234F",
+     "isAdmin": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "code": 0,
+     "name": 0,
+     "description": 0,
+     "isAdmin": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/roles/schemas.ts",
+  "name": "patchRoleSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "description": "ABCDE1234F",
+     "isAdmin": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "description": 0,
+     "isAdmin": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/roles/schemas.ts",
+  "name": "putRolePermissionsSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "permissions": [
+      {
+       "key": "ABCDE1234F",
+       "enabled": true
+      }
+     ]
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "permissions": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/service-invoices/payment-import-schema.ts",
+  "name": "serviceInvoicePaymentImportRowSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "invoiceId": 1,
+     "invoiceNo": "ABCDE1234F",
+     "paidAmount": 1,
+     "paidAt": "2020-01-01"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "invoiceId": 0,
+     "invoiceNo": 0,
+     "paidAmount": 0,
+     "paidAt": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/service-invoices/schemas.ts",
+  "name": "accountsServiceInvoiceActionSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "invoiceNumber": "ABCDE1234F",
+     "invoiceDate": "2020-01-01",
+     "paymentDueDate": "2020-12-31",
+     "status": "generated"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/service-invoices/schemas.ts",
+  "name": "annexureAutoQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "clientId": "9876543210",
+     "plantLocationId": "9876543210",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "clientId": 0,
+     "plantLocationId": 0,
+     "fromDate": 0,
+     "toDate": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/service-invoices/schemas.ts",
+  "name": "createServiceInvoiceSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "clientId": 1,
+     "plantLocationId": 1,
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "type": "auto",
+     "orderNumber": "ABCDE1234F",
+     "orderDate": "ABCDE1234F",
+     "gracePeriod": "9876543210",
+     "serviceChargeDescription": "ABCDE1234F",
+     "annexureFileBase64": "ABCDE1234F",
+     "status": "draft",
+     "serviceFeeType": "service_percentage",
+     "serviceFeeValue": "9876543210",
+     "totalQuantity": "9876543210",
+     "totalAmount": "9876543210",
+     "gstPercent": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/service-invoices/schemas.ts",
+  "name": "patchServiceInvoiceSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "plantLocationId": 1,
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "type": "auto",
+     "orderNumber": "ABCDE1234F",
+     "orderDate": "ABCDE1234F",
+     "gracePeriod": "9876543210",
+     "serviceChargeDescription": "ABCDE1234F",
+     "serviceFeeType": "service_percentage",
+     "serviceFeeValue": "9876543210",
+     "totalQuantity": "9876543210",
+     "totalAmount": "9876543210",
+     "gstPercent": "9876543210",
+     "status": "draft",
+     "annexureFileBase64": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/service-invoices/schemas.ts",
+  "name": "serviceInvoicePaymentLogBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "paidAmount": "9876543210",
+     "paidAt": "2020-01-01"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "paidAmount": 0,
+     "paidAt": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/service-invoices/schemas.ts",
+  "name": "serviceInvoicesExportQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "clientId": "9876543210",
+     "status": "draft",
+     "type": "auto",
+     "serviceFeeType": "service_percentage",
+     "sortBy": "id",
+     "sortOrder": "asc",
+     "dateField": "period",
+     "dateFrom": "ABCDE1234F",
+     "dateTo": "ABCDE1234F",
+     "excludeDraft": true,
+     "outstanding": true,
+     "ids": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "search": 0,
+     "clientId": 0,
+     "status": 0,
+     "type": 0,
+     "serviceFeeType": 0,
+     "sortBy": 0,
+     "sortOrder": 0,
+     "dateField": 0,
+     "dateFrom": 0,
+     "dateTo": 0,
+     "excludeDraft": 0,
+     "outstanding": 0,
+     "ids": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/service-invoices/schemas.ts",
+  "name": "serviceInvoicesListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "clientId": "9876543210",
+     "status": "draft",
+     "type": "auto",
+     "serviceFeeType": "service_percentage",
+     "sortBy": "id",
+     "sortOrder": "asc",
+     "dateField": "period",
+     "dateFrom": "ABCDE1234F",
+     "dateTo": "ABCDE1234F",
+     "excludeDraft": true,
+     "outstanding": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "clientId": 0,
+     "status": 0,
+     "type": 0,
+     "serviceFeeType": 0,
+     "sortBy": 0,
+     "sortOrder": 0,
+     "dateField": 0,
+     "dateFrom": 0,
+     "dateTo": 0,
+     "excludeDraft": 0,
+     "outstanding": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/service-invoices/schemas.ts",
+  "name": "serviceInvoiceStatsQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "clientId": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "clientId": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/subscription-types/schemas.ts",
+  "name": "createSubscriptionTypeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "amount": "9876543210",
+     "gstPercent": "0",
+     "months": "1"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "amount": 0,
+     "gstPercent": 0,
+     "months": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/subscription-types/schemas.ts",
+  "name": "patchSubscriptionTypeSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "amount": "9876543210",
+     "gstPercent": "0",
+     "months": "1",
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "amount": 0,
+     "gstPercent": 0,
+     "months": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/subscriptions/invoice-import-schema.ts",
+  "name": "subscriptionInvoiceImportRowSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "invoiceId": 1,
+     "bidderId": 1,
+     "invoiceNo": "ABCDE1234F",
+     "invoiceDate": "2020-01-01",
+     "invoicePdfFilename": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "invoiceId": 0,
+     "bidderId": 0,
+     "invoiceNo": 0,
+     "invoiceDate": 0,
+     "invoicePdfFilename": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/subscriptions/schemas.ts",
+  "name": "accountsSubscriptionInvoiceActionSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "status": "recheck"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "status": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/subscriptions/schemas.ts",
+  "name": "adminSubscriptionInvoiceStatusSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "status": "requested"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "status": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/subscriptions/schemas.ts",
+  "name": "bidderSubscriptionBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/subscriptions/schemas.ts",
+  "name": "createSubscriptionBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F",
+     "bidderId": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/subscriptions/schemas.ts",
+  "name": "sendSubscriptionPaymentLinkBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "subscriptionTypeId": "9876543210"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "subscriptionTypeId": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/subscriptions/schemas.ts",
+  "name": "subscriptionBiddersListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "cohort": "subscribed",
+     "search": "ABCDE1234F",
+     "sortBy": "companyName",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "cohort": 0,
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/subscriptions/schemas.ts",
+  "name": "subscriptionInvoiceUploadFieldsSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "invoiceNumber": "ABCDE1234F",
+     "invoiceDate": "2020-01-01"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "invoiceNumber": 0,
+     "invoiceDate": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/subscriptions/schemas.ts",
+  "name": "subscriptionPaymentFieldsSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/subscriptions/schemas.ts",
+  "name": "subscriptionsExportQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "sortBy": "paymentDate",
+     "sortOrder": "asc",
+     "dateField": "paymentDate",
+     "dateFrom": "ABCDE1234F",
+     "dateTo": "ABCDE1234F",
+     "invoiceStatus": "requested",
+     "latestPerBidder": true,
+     "ids": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "search": 0,
+     "sortBy": 0,
+     "sortOrder": 0,
+     "dateField": 0,
+     "dateFrom": 0,
+     "dateTo": 0,
+     "invoiceStatus": 0,
+     "latestPerBidder": 0,
+     "ids": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/subscriptions/schemas.ts",
+  "name": "subscriptionsListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "sortBy": "paymentDate",
+     "sortOrder": "asc",
+     "dateField": "paymentDate",
+     "dateFrom": "ABCDE1234F",
+     "dateTo": "ABCDE1234F",
+     "invoiceStatus": "requested",
+     "latestPerBidder": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "sortBy": 0,
+     "sortOrder": 0,
+     "dateField": 0,
+     "dateFrom": 0,
+     "dateTo": 0,
+     "invoiceStatus": 0,
+     "latestPerBidder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/subscriptions/schemas.ts",
+  "name": "subscriptionStatsQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "dateField": "paymentDate",
+     "dateFrom": "ABCDE1234F",
+     "dateTo": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "dateField": 0,
+     "dateFrom": 0,
+     "dateTo": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/subscriptions/schemas.ts",
+  "name": "updateSubscriptionBodySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F",
+     "status": "requested"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/uoms/schemas.ts",
+  "name": "createUomSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "code": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "code": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/uoms/schemas.ts",
+  "name": "patchUomSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "code": "ABCDE1234F",
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/uoms/schemas.ts",
+  "name": "uomsListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "activeOnly": true,
+     "sortBy": "id",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "activeOnly": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/users/schemas.ts",
+  "name": "createEntityUserSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "userLoginName": "ABCDE1234F",
+     "emailId": "a@b.com",
+     "phoneNumber": "9876543210",
+     "whatsappNumber": "9876543210",
+     "designation": "ABCDE1234F",
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "userLoginName": 0,
+     "emailId": 0,
+     "phoneNumber": 0,
+     "whatsappNumber": 0,
+     "designation": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/users/schemas.ts",
+  "name": "createStaffUserSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "userLoginName": "ABCDE1234F",
+     "emailId": "a@b.com",
+     "phoneNumber": "9876543210",
+     "whatsappNumber": "9876543210",
+     "designation": "ABCDE1234F",
+     "role": "ABCDE1234F",
+     "bidderId": 1,
+     "clientIds": [
+      1
+     ]
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "userLoginName": 0,
+     "emailId": 0,
+     "phoneNumber": 0,
+     "whatsappNumber": 0,
+     "designation": 0,
+     "role": 0,
+     "isActive": 0,
+     "bidderId": 0,
+     "clientIds": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/users/schemas.ts",
+  "name": "entityUsersListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "isActive": "true",
+     "sortBy": "name",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "isActive": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/users/schemas.ts",
+  "name": "staffListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "status": "all",
+     "role": "ABCDE1234F",
+     "clientId": "9876543210",
+     "bidderId": "9876543210",
+     "sortBy": "name",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "search": 0,
+     "status": 0,
+     "role": 0,
+     "clientId": 0,
+     "bidderId": 0,
+     "page": 0,
+     "pageSize": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/users/schemas.ts",
+  "name": "staffRoleSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "synth-valid",
+    "input": "ABCDE1234F"
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "unexpected": true
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/users/schemas.ts",
+  "name": "updateEntityUserSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "emailId": "a@b.com",
+     "phoneNumber": "9876543210",
+     "whatsappNumber": "9876543210",
+     "designation": "ABCDE1234F",
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "emailId": 0,
+     "phoneNumber": 0,
+     "whatsappNumber": 0,
+     "designation": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/users/schemas.ts",
+  "name": "updateStaffUserSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "name": "ABCDE1234F",
+     "emailId": "a@b.com",
+     "phoneNumber": "9876543210",
+     "whatsappNumber": "9876543210",
+     "designation": "ABCDE1234F",
+     "role": "ABCDE1234F",
+     "bidderId": 1,
+     "clientIds": [
+      1
+     ]
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "name": 0,
+     "emailId": 0,
+     "phoneNumber": 0,
+     "whatsappNumber": 0,
+     "designation": 0,
+     "role": 0,
+     "bidderId": 0,
+     "clientIds": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/validation/masters.ts",
+  "name": "bidderMasterCreateSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "label": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "label": 0,
+     "description": 0,
+     "requiresLiftedQty": 0,
+     "requiresNextFollowup": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/validation/masters.ts",
+  "name": "bidderMasterPatchSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "label": "ABCDE1234F",
+     "description": "ABCDE1234F",
+     "isActive": true,
+     "requiresLiftedQty": true,
+     "requiresNextFollowup": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "label": 0,
+     "description": 0,
+     "isActive": 0,
+     "requiresLiftedQty": 0,
+     "requiresNextFollowup": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/validation/masters.ts",
+  "name": "dispositionsMasterListQuerySchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "search": "ABCDE1234F",
+     "activeOnly": true,
+     "sortBy": "id",
+     "sortOrder": "asc"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "page": 0,
+     "pageSize": 0,
+     "search": 0,
+     "activeOnly": 0,
+     "sortBy": 0,
+     "sortOrder": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/validation/masters.ts",
+  "name": "masterCreateSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "label": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "label": 0,
+     "description": 0
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/validation/masters.ts",
+  "name": "masterPatchSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "label": "ABCDE1234F",
+     "description": "ABCDE1234F",
+     "isActive": true
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "label": 0,
+     "description": 0,
+     "isActive": 0
+    }
+   }
+  ]
+ }
+]
