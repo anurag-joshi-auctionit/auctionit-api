@@ -238,7 +238,17 @@ export const BidderBankAccount = z
   .openapi("BidderBankAccount");
 
 export const BidderBankAccountNullableResponse = z
-  .object({ bankAccount: BidderBankAccount.nullable() })
+  .object({
+    // The `.openapi({...})` is load-bearing, not decoration: a BARE
+    // `.nullable()` on a $ref renders the null branch as
+    // `{ type: "string", nullable: true, enum: [null] }`, and inside an `allOf`
+    // that makes the whole field an impossible intersection - openapi-typescript
+    // turns it into `never`. With a sibling description the generator emits the
+    // conventional `{ nullable: true }` instead.
+    bankAccount: BidderBankAccount.nullable().openapi({
+      description: "Null when the bidder has no bank account on file.",
+    }),
+  })
   .openapi("BidderBankAccountNullableResponse");
 
 export const BidderBankAccountResponse = z

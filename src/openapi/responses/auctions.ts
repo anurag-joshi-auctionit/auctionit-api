@@ -687,7 +687,11 @@ export const AuctionAdditionalFieldsImportJobStatus = z
     id: int(),
     auctionId: int(),
     status: z.enum(["queued", "running", "done", "failed"]),
-    result: AuctionAdditionalFieldsImportResult.nullable(),
+    // See the note in responses/bidders.ts: a bare `.nullable()` on a $ref
+    // renders as an impossible `allOf` intersection.
+    result: AuctionAdditionalFieldsImportResult.nullable().openapi({
+      description: "Null until the job finishes.",
+    }),
     lastError: z.string().nullable(),
     createdAt: z.string(),
     finishedAt: z.string().nullable(),

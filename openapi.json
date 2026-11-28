@@ -6181,11 +6181,8 @@
                 "$ref": "#/components/schemas/AuctionAdditionalFieldsImportResult"
               },
               {
-                "type": "string",
                 "nullable": true,
-                "enum": [
-                  null
-                ]
+                "description": "Null until the job finishes."
               }
             ]
           },
@@ -8419,11 +8416,8 @@
                 "$ref": "#/components/schemas/BidderBankAccount"
               },
               {
-                "type": "string",
                 "nullable": true,
-                "enum": [
-                  null
-                ]
+                "description": "Null when the bidder has no bank account on file."
               }
             ]
           }
