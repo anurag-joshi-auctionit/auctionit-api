@@ -1,7 +1,7 @@
 Database seed pipeline — run in this order
 ============================================
 
-Run from apps/api (or `pnpm --filter @auctionit/api <script>` from repo root).
+Run from the repo root.
 
 Orchestrator: `./src/db/seed/seed.sh` runs the DB phases (A → C) and then the
 file/document upload phase (R2) in order.
@@ -81,7 +81,7 @@ A2. seed:roles — REQUIRED before seed:permissions and seed:users
 
 
 A2b. seed:permissions — REQUIRED for RBAC
-    Upserts permission catalog + role_permissions defaults from @auctionit/authz.
+    Upserts permission catalog + role_permissions defaults from src/authz.
     Run after seed:roles (role rows must exist). Safe to re-run (never disables
     existing grants). Does not require seed:users.
 

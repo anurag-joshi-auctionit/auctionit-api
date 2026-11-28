@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run Postgres seeds in dependency order (see seed-commands.txt).
 #
-# Usage (from repo root or apps/api):
+# Usage (from the repo root):
 #   ./src/db/seed/seed.sh                  # DB phases (A–C) + file/R2 phase
 #   ./src/db/seed/seed.sh --db-only        # DB phases (A–C) only, no R2 uploads
 #   ./src/db/seed/seed.sh --files-only     # only file/document uploads to R2
