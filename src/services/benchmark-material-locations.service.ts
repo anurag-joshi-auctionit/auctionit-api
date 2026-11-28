@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, ilike, ne, or, sql, type SQL } from "drizzle-orm";
-import { BenchmarksErrorMessages, BenchmarksValidationMessages } from "@auctionit/messages/benchmarks";
+import { BenchmarksErrorMessages, BenchmarksValidationMessages } from "../messages/benchmarks/messages.js";
 import type {
   BenchmarkCombosListParams,
   CreateBenchmarkComboInput,
@@ -23,7 +23,7 @@ import {
   rateBenchmarkPrices,
 } from "./benchmark-price-rating.js";
 import { FxRateUnavailableError, fxRatesService } from "./fx-rates.service.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../shared/date.js";
 
 export type { BenchmarkCombosListParams } from "../lib/benchmarks/schemas.js";
 

@@ -25,7 +25,7 @@
  * whole multiple of the increment before it reaches this function.
  */
 
-import type { BidDirection } from "@auctionit/lib/bid-direction";
+import type { BidDirection } from "../../shared/bid-direction.js";
 
 export type Contender = {
   /** bidders.id */

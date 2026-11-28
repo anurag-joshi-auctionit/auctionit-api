@@ -1,10 +1,10 @@
 import { PassThrough } from "node:stream";
-import { formatDate } from "@auctionit/lib/date";
+import { formatDate } from "../../shared/date.js";
 import {
   columnRangeFrom,
   ignoreNumberStoredAsText,
   injectSheetLogo,
-} from "@auctionit/xlsx-export";
+} from "../../xlsx-export/index.js";
 import ExcelJS from "exceljs";
 import { BRAND_LOGO_SIZE_PX, readBrandLogo } from "../brand-logo.js";
 

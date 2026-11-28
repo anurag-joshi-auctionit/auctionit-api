@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   ServiceInvoicesErrorMessages,
   ServiceInvoicesValidationMessages,
-} from "@auctionit/messages/service-invoices";
+} from "../messages/service-invoices/messages.js";
 import { requireAuth, requireAnyPermission } from "../auth/middleware.js";
 import { hasPermission } from "../auth/permissions.js";
 import {

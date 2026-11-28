@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { AuthzErrorMessages } from "@auctionit/messages/authz";
-import { LiveAuctionMessages } from "@auctionit/messages/live";
+import { AuthzErrorMessages } from "../messages/authz/messages.js";
+import { LiveAuctionMessages } from "../messages/live/messages.js";
 import { env } from "../env.js";
 import {
   isPortalClientRole,

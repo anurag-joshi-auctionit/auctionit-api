@@ -1,4 +1,4 @@
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../../messages/auctions/messages.js";
 import { describe, expect, it } from "vitest";
 import {
   createAuctionSchema,

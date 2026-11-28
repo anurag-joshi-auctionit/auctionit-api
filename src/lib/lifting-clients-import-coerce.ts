@@ -6,4 +6,4 @@ export {
   roundImportQty,
   type CastImportQtyResult,
   type CastImportRemarksResult,
-} from "@auctionit/xlsx-import/coerce";
+} from "../xlsx-import/coerce.js";

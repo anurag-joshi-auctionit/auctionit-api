@@ -1,4 +1,4 @@
-import { formatDate, formatDateTimeSeconds } from "@auctionit/lib/date";
+import { formatDate, formatDateTimeSeconds } from "../../shared/date.js";
 import type { AuctionReportMeta } from "./auction-report-meta.js";
 
 /** e.g. `Bid Overview Report [01 Sep 2026 to 28 Sep 2026]`. */

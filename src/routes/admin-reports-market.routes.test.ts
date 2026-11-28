@@ -1,4 +1,4 @@
-import { AdminReportsMessages } from "@auctionit/messages/reports";
+import { AdminReportsMessages } from "../messages/reports/messages.js";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";

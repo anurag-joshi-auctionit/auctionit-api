@@ -1,5 +1,5 @@
 import { isReverseAuction } from "./bid-direction.js";
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 
 /**
  * Cross-field rule: bid_limit is a ceiling strictly above SBP (forward), or

@@ -5,17 +5,17 @@ import {
   PERMISSION_CATALOG,
   PERMISSION_KEYS,
   type PermissionKey,
-} from "@auctionit/authz";
+} from "../authz/index.js";
 import {
   RolesErrorMessages,
   RolesValidationMessages,
-} from "@auctionit/messages/roles";
-import { PermissionsValidationMessages } from "@auctionit/messages/permissions";
+} from "../messages/roles/messages.js";
+import { PermissionsValidationMessages } from "../messages/permissions/messages.js";
 import { db } from "../db/index.js";
 import { permissions, rolePermissions } from "../db/schema/permissions.js";
 import { roles } from "../db/schema/roles.js";
 import { ROLE_CODE_RE } from "../lib/roles/schemas.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../shared/date.js";
 
 export class RolesServiceError extends Error {
   constructor(

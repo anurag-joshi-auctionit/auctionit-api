@@ -3,7 +3,7 @@ import {
   EMD_FORFEITED_NARRATION,
   EMD_NARRATION_TEMPLATES,
   EMD_REFUND_PROCESSED_NARRATION,
-} from "@auctionit/messages/emd";
+} from "../../messages/emd/messages.js";
 import { renderNarration } from "./render-narration.js";
 
 describe("renderNarration", () => {

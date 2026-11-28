@@ -11,7 +11,7 @@ import { liveBidService } from "../services/live-bid.service.js";
  * Run (after seed:live-proxy-auction or seed:live-auction):
  *
  *   AUCTION_ID=… LOT_ID=… BIDDER_IDS=1,2,3 USER_IDS=10,11,12 \
- *     pnpm --filter @auctionit/api live:load-harness
+ *     pnpm live:load-harness
  *
  * Optional:
  *   BASE_AMOUNT   first bid amount (default: lot start, or winning±increment)

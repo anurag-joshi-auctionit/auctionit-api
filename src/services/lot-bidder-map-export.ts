@@ -1,7 +1,7 @@
 import {
   columnRangeFrom,
   ignoreNumberStoredAsText,
-} from "@auctionit/xlsx-export";
+} from "../xlsx-export/index.js";
 import {
   LOT_BIDDER_MAP_IMPORT_SHEET,
   LOT_BIDDER_MAP_IMPORT_TEMPLATE_HEADERS,

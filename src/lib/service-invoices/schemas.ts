@@ -1,9 +1,9 @@
-import { SERVICE_FEE_TYPES } from "@auctionit/messages/clients";
+import { SERVICE_FEE_TYPES } from "../../messages/clients/messages.js";
 import {
   SERVICE_INVOICE_STATUSES,
   SERVICE_INVOICE_TYPES,
   ServiceInvoicesValidationMessages as M,
-} from "@auctionit/messages/service-invoices";
+} from "../../messages/service-invoices/messages.js";
 import { z } from "zod";
 
 const requiredString = (message: string) =>

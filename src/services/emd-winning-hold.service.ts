@@ -1,5 +1,5 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import { db } from "../db/index.js";
 import { auctions, emdRangeHolds, type EmdRangeHold } from "../db/schema/index.js";
 import { round2, toAmount } from "../lib/emd/constants.js";

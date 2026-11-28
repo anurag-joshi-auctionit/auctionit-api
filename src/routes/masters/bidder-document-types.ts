@@ -1,4 +1,4 @@
-import { MastersErrorMessages } from "@auctionit/messages/masters";
+import { MastersErrorMessages } from "../../messages/masters/messages.js";
 import { Router, type Response } from "express";
 import { requireAuth, requireAnyPermission } from "../../auth/middleware.js";
 import {

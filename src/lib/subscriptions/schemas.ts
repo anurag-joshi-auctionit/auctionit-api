@@ -1,4 +1,4 @@
-import { SubscriptionsValidationMessages as M } from "@auctionit/messages/subscriptions";
+import { SubscriptionsValidationMessages as M } from "../../messages/subscriptions/messages.js";
 import { z } from "zod";
 
 /** Calendar YYYY-MM-DD only (rejects 2026-02-31 and non-date strings). */

@@ -23,7 +23,7 @@ import {
  *
  * Run (after seed:stress-auctions AUCTIONS=10 LOTS=10):
  *
- *   TARGET_RPS=500 DURATION_SEC=20 pnpm --filter @auctionit/api live:stress-suite
+ *   TARGET_RPS=500 DURATION_SEC=20 pnpm live:stress-suite
  *
  * Extra config on top of live:stress:
  *   SETTLE_SEC   quiet gap between scenarios, letting the pool drain (default: 5)

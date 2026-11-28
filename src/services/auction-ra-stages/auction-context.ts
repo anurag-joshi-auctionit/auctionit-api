@@ -1,4 +1,4 @@
-import { AuctionRaStagesErrorMessages } from "@auctionit/messages/auction-ra-stages";
+import { AuctionRaStagesErrorMessages } from "../../messages/auction-ra-stages/messages.js";
 import { eq, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { auctions } from "../../db/schema/auctions.js";

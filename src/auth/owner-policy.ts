@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { AuthzErrorMessages } from "@auctionit/messages/authz";
+import { AuthzErrorMessages } from "../messages/authz/messages.js";
 import { db } from "../db/index.js";
 import { roles } from "../db/schema/roles.js";
 import { users } from "../db/schema/users.js";

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SubscriptionsValidationMessages } from "@auctionit/messages/subscriptions";
+import { SubscriptionsValidationMessages } from "../messages/subscriptions/messages.js";
 
 const { selectQueue, updateSetMock } = vi.hoisted(() => {
   const selectQueue: unknown[][] = [];

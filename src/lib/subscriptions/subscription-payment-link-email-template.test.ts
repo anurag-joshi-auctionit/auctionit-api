@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCurrency } from "@auctionit/lib/currency";
+import { formatCurrency } from "../../shared/currency.js";
 import {
   buildSubscriptionPaymentLinkEmailHtml,
   buildSubscriptionPaymentLinkEmailSubject,

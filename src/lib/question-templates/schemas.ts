@@ -1,4 +1,4 @@
-import { QuestionTemplatesValidationMessages } from "@auctionit/messages/question-templates";
+import { QuestionTemplatesValidationMessages } from "../../messages/question-templates/messages.js";
 import { z } from "zod";
 import {
   FILE_UPLOAD_TYPES,

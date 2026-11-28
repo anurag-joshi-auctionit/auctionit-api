@@ -1,17 +1,17 @@
-import { parseTimeOfDayString } from "@auctionit/lib/time-of-day";
-import { gstRateZod } from "@auctionit/lib/gst-rates";
+import { parseTimeOfDayString } from "../shared/time-of-day.js";
+import { gstRateZod } from "../shared/gst-rates.js";
 import {
   bidIncrementVsPriceError,
   bidStepLabel,
-} from "@auctionit/lib/bid-increment-vs-price";
-import { bidLimitVsStartPriceError } from "@auctionit/lib/bid-limit-vs-start";
-import { collectLotWriteScheduleErrors, lotEndTimeVsStartError } from "@auctionit/lib/lot-schedule";
+} from "../shared/bid-increment-vs-price.js";
+import { bidLimitVsStartPriceError } from "../shared/bid-limit-vs-start.js";
+import { collectLotWriteScheduleErrors, lotEndTimeVsStartError } from "../shared/lot-schedule.js";
 import {
   LOADING_SCOPE_VALUES,
   parseLoadingScope,
   type LoadingScope,
-} from "@auctionit/lib/loading-scope";
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+} from "../shared/loading-scope.js";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import { z } from "zod";
 
 export { gstRateZod };

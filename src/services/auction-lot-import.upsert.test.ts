@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { auctionDateIsoForInstant } from "@auctionit/lib/lot-schedule";
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { auctionDateIsoForInstant } from "../shared/lot-schedule.js";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import { normalizeDisplayOrderKey } from "../lib/auction-lot-display-order.js";
 import type { ParsedAuctionLotImportRow } from "../lib/auction-lot-import-parse.js";
 

@@ -19,7 +19,7 @@ import {
   toOptionIdsResult,
   type EntityOptionIdsResult,
 } from "../lib/options-query.js";
-import { ClientsErrorMessages, type ServiceFeeType } from "@auctionit/messages/clients";
+import { ClientsErrorMessages, type ServiceFeeType } from "../messages/clients/messages.js";
 import type {
   AuctionSettingsInput,
   ClientsListParams,
@@ -41,7 +41,7 @@ import { roles, ROLE_CODES } from "../db/schema/roles.js";
 import { users } from "../db/schema/users.js";
 import { locationsService } from "./locations.service.js";
 import { KamUserNotFoundError } from "../lib/clients/schemas.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../shared/date.js";
 
 export type {
   AuctionSettingsInput,

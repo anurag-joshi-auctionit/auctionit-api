@@ -1,4 +1,4 @@
-import { EmdValidationMessages } from "@auctionit/messages/emd";
+import { EmdValidationMessages } from "../../messages/emd/messages.js";
 import type { EmdRangeBounds } from "../auctions/emd-range-validation.js";
 
 export type EmdRangeWithAmount = EmdRangeBounds & {

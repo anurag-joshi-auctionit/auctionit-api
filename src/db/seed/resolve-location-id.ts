@@ -131,7 +131,7 @@ export function normalizeTan(v: string | null): string | null {
 import {
   isValidServiceFeeNumber,
   type ServiceFeeType,
-} from "@auctionit/messages/clients";
+} from "../../messages/clients/messages.js";
 
 /** Null/0 → fixed 0; valid percentage → service_percentage; else invalid. */
 export function resolveSeedServiceFee(

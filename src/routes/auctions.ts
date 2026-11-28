@@ -79,7 +79,7 @@ import {
 import {
   AuctionsErrorMessages,
   AuctionsValidationMessages,
-} from "@auctionit/messages/auctions";
+} from "../messages/auctions/messages.js";
 
 const router = Router();
 router.use(requireAuth, requireAnyPermission(["module.auctions", "auctions.read"]));

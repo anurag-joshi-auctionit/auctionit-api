@@ -2,11 +2,11 @@ import { and, asc, desc, eq, ilike, inArray, ne, or, sql, type SQL } from "drizz
 import {
   ServiceInvoicesErrorMessages,
   ServiceInvoicesValidationMessages,
-} from "@auctionit/messages/service-invoices";
+} from "../messages/service-invoices/messages.js";
 import {
   serviceInvoiceRequiresAnnexurePdf,
   type ServiceFeeType,
-} from "@auctionit/messages/clients";
+} from "../messages/clients/messages.js";
 import { computeFeeTotals } from "../lib/service-invoices/fee-calc.js";
 import { aggregateAnnexureTotals } from "../lib/service-invoices/annexure-totals.js";
 import { parseServiceInvoiceAnnexureBuffer } from "../lib/service-invoices/annexure-parse.js";
@@ -27,8 +27,8 @@ import {
   SERVICE_INVOICE_EMAIL_BCC,
   SERVICE_INVOICE_EMAIL_CC,
 } from "../lib/service-invoices/service-invoice-email-template.js";
-import { formatCurrency } from "@auctionit/lib/currency";
-import { formatDate, formatMonthYearShort, formatUtcNow } from "@auctionit/lib/date";
+import { formatCurrency } from "../shared/currency.js";
+import { formatDate, formatMonthYearShort, formatUtcNow } from "../shared/date.js";
 import {
   SERVICE_INVOICE_DOCUMENT_TYPE_ANNEXURE_PDF,
   SERVICE_INVOICE_DOCUMENT_TYPE_ANNEXURE_XLSX,

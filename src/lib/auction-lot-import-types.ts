@@ -1,11 +1,11 @@
-import type { LoadingScope } from "@auctionit/lib/loading-scope";
-import type { FuzzyMatchResult } from "@auctionit/lib/fuzzy-match";
+import type { LoadingScope } from "../shared/loading-scope.js";
+import type { FuzzyMatchResult } from "../shared/fuzzy-match.js";
 import type {
   ImportProgress,
   ImportResult,
   ImportSseError,
   ImportRowIssue,
-} from "@auctionit/xlsx-import/types";
+} from "../xlsx-import/types.js";
 
 export type AuctionLotImportProgress = ImportProgress;
 export type { ImportRowIssue };

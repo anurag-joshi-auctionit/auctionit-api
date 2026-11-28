@@ -1,5 +1,5 @@
-import { CommonValidationMessages } from "@auctionit/messages/common";
-import { BenchmarksValidationMessages } from "@auctionit/messages/benchmarks";
+import { CommonValidationMessages } from "../../messages/common/messages.js";
+import { BenchmarksValidationMessages } from "../../messages/benchmarks/messages.js";
 import { z } from "zod";
 import { BENCHMARK_CURRENCIES } from "../../db/schema/benchmark-material-locations.js";
 

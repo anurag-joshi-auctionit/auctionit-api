@@ -1,5 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../../shared/date.js";
 import { auctionLots } from "../../db/schema/auction-lots.js";
 import type { db } from "../../db/index.js";
 

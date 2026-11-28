@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatTimeOfDay } from "@auctionit/lib/date";
+import { formatDate, formatTimeOfDay } from "../../shared/date.js";
 import {
   buildAuctionAboutToStartHtml,
   buildAuctionAboutToStartSubject,

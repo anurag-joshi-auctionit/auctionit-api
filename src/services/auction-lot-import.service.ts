@@ -1,6 +1,6 @@
-import { normalizeFuzzyText } from "@auctionit/lib/fuzzy-match";
-import { collectLotWriteScheduleErrors } from "@auctionit/lib/lot-schedule";
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { normalizeFuzzyText } from "../shared/fuzzy-match.js";
+import { collectLotWriteScheduleErrors } from "../shared/lot-schedule.js";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import { eq, sql } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { auctions } from "../db/schema/index.js";

@@ -1,2 +1,2 @@
-/** @deprecated Import from `@auctionit/lib/bid-limit-vs-start`. */
-export { bidLimitVsStartPriceError } from "@auctionit/lib/bid-limit-vs-start";
+/** @deprecated Import from `src/shared/bid-limit-vs-start.ts`. */
+export { bidLimitVsStartPriceError } from "../../shared/bid-limit-vs-start.js";

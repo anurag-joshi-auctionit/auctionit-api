@@ -1,7 +1,7 @@
 import {
   SmsErrorMessages,
   SmsValidationMessages,
-} from "@auctionit/messages/sms";
+} from "../messages/sms/messages.js";
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../auth/middleware.js";

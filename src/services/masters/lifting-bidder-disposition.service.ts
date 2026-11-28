@@ -1,4 +1,4 @@
-import { MastersValidationMessages } from "@auctionit/messages/masters";
+import { MastersValidationMessages } from "../../messages/masters/messages.js";
 import { and, asc, eq, ne } from "drizzle-orm";
 import type { MasterListResult } from "../../lib/masters/list-query.js";
 import type { DispositionsMasterListParams } from "../../lib/validation/masters.js";
@@ -11,7 +11,7 @@ import {
   MasterNotFoundError,
   type ClientDispositionDto,
 } from "./lifting-client-disposition.service.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../../shared/date.js";
 
 export { MasterConflictError, MasterNotFoundError };
 

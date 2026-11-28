@@ -1,4 +1,4 @@
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import type { ParsedAuctionLotImportRow } from "./auction-lot-import-parse.js";
 import type { ImportRowIssue } from "./auction-lot-import-types.js";
 

@@ -1,4 +1,4 @@
-import { ClientsValidationMessages } from "@auctionit/messages/clients";
+import { ClientsValidationMessages } from "../messages/clients/messages.js";
 import type { z } from "zod";
 
 export type ValidationErrorBody = {

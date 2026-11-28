@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bidDirectionFor } from "@auctionit/lib/live-bid-bounds";
+import { bidDirectionFor } from "../shared/live-bid-bounds.js";
 import { db } from "../db/index.js";
 import { loadRankings } from "../lib/auctions/rank.js";
 import {

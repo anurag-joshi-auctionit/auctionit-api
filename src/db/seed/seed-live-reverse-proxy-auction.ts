@@ -4,7 +4,7 @@ import { db } from "../index.js";
 /**
  * Create ONE live REVERSE auction ready for proxy (auto-bid) testing.
  *
- * Run: pnpm --filter @auctionit/api seed:live-reverse-proxy-auction
+ * Run: pnpm seed:live-reverse-proxy-auction
  *
  * Same env overrides as seed-live-proxy-auction.ts. Pricing is descending:
  *   startBidPrice = ceiling (SBP)
@@ -275,7 +275,7 @@ async function main() {
     `    AUCTION_ID=${summary.auctionId} LOT_ID=${summary.firstLotId} \\`,
   );
   console.log(`    BIDDER_IDS=${bidderIds} USER_IDS=${userIds} \\`);
-  console.log(`    DIRECTION=reverse pnpm --filter @auctionit/api live:load-harness\n`);
+  console.log(`    DIRECTION=reverse pnpm live:load-harness\n`);
 
   process.exit(0);
 }

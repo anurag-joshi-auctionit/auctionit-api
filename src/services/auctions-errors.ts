@@ -1,4 +1,4 @@
-import { AuctionsErrorMessages } from "@auctionit/messages/auctions";
+import { AuctionsErrorMessages } from "../messages/auctions/messages.js";
 
 export class AuctionNotFoundError extends Error {
   constructor() {

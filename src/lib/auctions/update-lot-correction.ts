@@ -1,4 +1,4 @@
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../../messages/auctions/messages.js";
 import { shouldLastBidExtension } from "./last-bid-extension.js";
 
 export type UpdateLotCorrectionCase =

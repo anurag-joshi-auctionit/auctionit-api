@@ -1,4 +1,4 @@
-import { readXlsxMatrix } from "@auctionit/xlsx-import/read-xlsx";
+import { readXlsxMatrix } from "../xlsx-import/read-xlsx.js";
 import { LOT_BIDDER_MAP_IMPORT_SHEET } from "./lot-bidder-map-import/constants.js";
 import { parseLotBidderMapImportSheetRows } from "./lot-bidder-map-import/parse.js";
 import type {

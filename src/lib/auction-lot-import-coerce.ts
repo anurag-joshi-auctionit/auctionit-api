@@ -1,11 +1,11 @@
 import {
   castImportNumber,
   coerceImportCellString,
-} from "@auctionit/xlsx-import/coerce";
+} from "../xlsx-import/coerce.js";
 import {
   castImportDateTimeToIso,
   castImportTimeOfDay,
-} from "@auctionit/xlsx-import/date";
+} from "../xlsx-import/date.js";
 
 export { coerceImportCellString, castImportDateTimeToIso, castImportTimeOfDay };
 

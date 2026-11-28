@@ -2,8 +2,8 @@ import { Router, type NextFunction, type Response } from "express";
 import {
   ClientsErrorMessages,
   ClientsValidationMessages,
-} from "@auctionit/messages/clients";
-import { UsersErrorMessages } from "@auctionit/messages/users";
+} from "../messages/clients/messages.js";
+import { UsersErrorMessages } from "../messages/users/messages.js";
 import {
   requireAnyPermission,
   requireAuth,

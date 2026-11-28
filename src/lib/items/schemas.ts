@@ -1,5 +1,5 @@
-import { CommonValidationMessages } from "@auctionit/messages/common";
-import { ItemsValidationMessages } from "@auctionit/messages/items";
+import { CommonValidationMessages } from "../../messages/common/messages.js";
+import { ItemsValidationMessages } from "../../messages/items/messages.js";
 import { z } from "zod";
 
 const requiredString = (message: string) =>

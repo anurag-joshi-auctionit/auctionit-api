@@ -1,5 +1,5 @@
 import pg from "pg";
-import { ADDITIONAL_FIELD_LABEL_MAX } from "@auctionit/messages/clients";
+import { ADDITIONAL_FIELD_LABEL_MAX } from "../../messages/clients/messages.js";
 import { env } from "../../env.js";
 import { resolveAuditUserId, SEED_DEFAULT_USER_ID } from "./audit-user.js";
 import { connectMssql } from "./mssql.js";

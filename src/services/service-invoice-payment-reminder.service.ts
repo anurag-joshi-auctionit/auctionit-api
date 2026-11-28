@@ -11,8 +11,8 @@ import {
 import { plantLocations } from "../db/schema/plant-locations.js";
 import { serviceInvoices } from "../db/schema/service-invoices.js";
 import { addDaysToDateOnly } from "../lib/service-invoices/date-only.js";
-import { formatCurrency } from "@auctionit/lib/currency";
-import { formatDate } from "@auctionit/lib/date";
+import { formatCurrency } from "../shared/currency.js";
+import { formatDate } from "../shared/date.js";
 import {
   buildServiceInvoicePaymentReminderAfterDueHtml,
   buildServiceInvoicePaymentReminderAfterDueSubject,
@@ -36,7 +36,7 @@ export const SI_PAYMENT_REMINDER_EXCLUDED_CLIENT_ID = 9;
 
 const DEDUPE_STATUSES = ["queued", "sending", "sent"] as const;
 
-/** @deprecated Prefer `formatDate` from `@auctionit/lib/date`. */
+/** @deprecated Prefer `formatDate` from `src/shared/date.ts`. */
 export const formatPaymentDueDateDdMmmYyyy = formatDate;
 
 export type IstCalendarParts = {

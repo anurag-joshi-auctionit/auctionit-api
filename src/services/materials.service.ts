@@ -1,7 +1,7 @@
 import {
   MaterialsErrorMessages,
   MaterialsValidationMessages,
-} from "@auctionit/messages/masters";
+} from "../messages/masters/messages.js";
 import {
   asc,
   count,
@@ -27,7 +27,7 @@ import {
   clampPagination,
   combineConditions,
 } from "./list-query.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../shared/date.js";
 
 const BREADCRUMB_SEPARATOR = " \u2192 ";
 

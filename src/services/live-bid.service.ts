@@ -1,5 +1,5 @@
 import { eq, sql } from "drizzle-orm";
-import { LiveBidMessages } from "@auctionit/messages/auctions";
+import { LiveBidMessages } from "../messages/auctions/messages.js";
 import {
   bidDirectionFor,
   manualBidAmountError,
@@ -7,7 +7,7 @@ import {
   rankBoundsLot,
   type BidBoundsLot,
   type BidDirection,
-} from "@auctionit/lib/live-bid-bounds";
+} from "../shared/live-bid-bounds.js";
 import { loadRankings } from "../lib/auctions/rank.js";
 import { db } from "../db/index.js";
 import { auctionBidLogs } from "../db/schema/auction-bid-logs.js";

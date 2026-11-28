@@ -1,14 +1,14 @@
-import { SubscriptionsValidationMessages as M } from "@auctionit/messages/subscriptions";
-import type { ImportRowIssue } from "@auctionit/xlsx-import/types";
+import { SubscriptionsValidationMessages as M } from "../../messages/subscriptions/messages.js";
+import type { ImportRowIssue } from "../../xlsx-import/types.js";
 import {
   castImportNumber,
   coerceImportCellString,
-} from "@auctionit/xlsx-import/coerce";
+} from "../../xlsx-import/coerce.js";
 import {
   buildHeaderIndexMap,
   isImportRowBlank,
-} from "@auctionit/xlsx-import/headers";
-import { readXlsxMatrix } from "@auctionit/xlsx-import/read-xlsx";
+} from "../../xlsx-import/headers.js";
+import { readXlsxMatrix } from "../../xlsx-import/read-xlsx.js";
 import {
   SUB_INVOICE_IMPORT_MAX_ROWS,
   SUB_INVOICE_IMPORT_SHEET,

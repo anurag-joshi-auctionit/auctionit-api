@@ -1,6 +1,6 @@
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
-import { formatDate } from "@auctionit/lib/date";
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { formatDate } from "../shared/date.js";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import { db } from "../db/index.js";
 import {
   auctionCatalogueNotifications,

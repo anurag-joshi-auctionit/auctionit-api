@@ -1,5 +1,5 @@
 import PDFDocument from "pdfkit";
-import type { ServiceFeeType } from "@auctionit/messages/clients";
+import type { ServiceFeeType } from "../../messages/clients/messages.js";
 import {
   PDF_FONT_BOLD,
   PDF_FONT_REGULAR,

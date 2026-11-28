@@ -12,7 +12,7 @@ import {
   EMD_TRANSFER_VIEWS,
   EMD_TXN_TYPES,
   EMD_TYPES,
-} from "@auctionit/messages/emd";
+} from "../../messages/emd/messages.js";
 import { paginated } from "../common.js";
 import { z } from "../zod.js";
 

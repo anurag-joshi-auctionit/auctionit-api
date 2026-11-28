@@ -3,7 +3,7 @@
  * for those routes. Writes nothing — safe to run while other docs files are
  * half-written.
  *
- *   pnpm --filter @auctionit/api openapi:verify items bidder-auctions
+ *   pnpm openapi:verify items bidder-auctions
  */
 import "./openapi-shared.js";
 

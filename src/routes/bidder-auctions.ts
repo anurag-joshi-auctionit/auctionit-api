@@ -5,9 +5,9 @@ import {
   AuctionsErrorMessages,
   AuctionsValidationMessages,
   BidderPortalAuctionMessages,
-} from "@auctionit/messages/auctions";
-import { BidderDashboardMessages } from "@auctionit/messages/bidder-dashboard";
-import { BidderAuctionAccessMessages } from "@auctionit/messages/live";
+} from "../messages/auctions/messages.js";
+import { BidderDashboardMessages } from "../messages/bidder-dashboard/messages.js";
+import { BidderAuctionAccessMessages } from "../messages/live/messages.js";
 import { requireAuth, requirePortalRole } from "../auth/middleware.js";
 import { db } from "../db/index.js";
 import {

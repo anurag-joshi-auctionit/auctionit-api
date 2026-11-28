@@ -12,7 +12,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { db } from "../db/index.js";
-import { bidDirectionFor } from "@auctionit/lib/live-bid-bounds";
+import { bidDirectionFor } from "../shared/live-bid-bounds.js";
 import { loadRankings, withBidderRanks } from "../lib/auctions/rank.js";
 import { clearLotExtensionState } from "../lib/auctions/clear-lot-extension-state.js";
 import {
@@ -34,19 +34,19 @@ import {
 import {
   AuctionsErrorMessages,
   AuctionsValidationMessages,
-} from "@auctionit/messages/auctions";
-import { formatUtcNow } from "@auctionit/lib/date";
+} from "../messages/auctions/messages.js";
+import { formatUtcNow } from "../shared/date.js";
 import {
   sealedBidWindow,
   sealedBidWindowState,
-} from "@auctionit/lib/auction-modes";
-import { bidLimitVsStartPriceError } from "@auctionit/lib/bid-limit-vs-start";
-import { bidIncrementVsPriceError } from "@auctionit/lib/bid-increment-vs-price";
+} from "../shared/auction-modes.js";
+import { bidLimitVsStartPriceError } from "../shared/bid-limit-vs-start.js";
+import { bidIncrementVsPriceError } from "../shared/bid-increment-vs-price.js";
 import {
   collectLotWriteScheduleErrors,
   isPublishedAtAfterNow,
   isPublishedAtOnOrBeforeAuctionDate,
-} from "@auctionit/lib/lot-schedule";
+} from "../shared/lot-schedule.js";
 import { normalizeDisplayOrderKey } from "../lib/auction-lot-display-order.js";
 import { buildAuctionNumber } from "../lib/auctions/auction-number.js";
 import { emdBlocksService, emdLotsLabel } from "./emd-blocks.service.js";

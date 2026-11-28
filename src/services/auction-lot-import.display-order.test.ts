@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import { normalizeDisplayOrderKey } from "../lib/auction-lot-display-order.js";
 import type { ParsedAuctionLotImportRow } from "../lib/auction-lot-import-parse.js";
 

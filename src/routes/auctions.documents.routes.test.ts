@@ -1,4 +1,4 @@
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import cookieParser from "cookie-parser";
 import express, {
   type NextFunction,

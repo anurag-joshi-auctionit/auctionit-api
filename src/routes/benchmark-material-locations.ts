@@ -1,4 +1,4 @@
-import { BenchmarksErrorMessages } from "@auctionit/messages/benchmarks";
+import { BenchmarksErrorMessages } from "../messages/benchmarks/messages.js";
 import { Router, type Response } from "express";
 import { requireAuth, requireAnyPermission } from "../auth/middleware.js";
 import {

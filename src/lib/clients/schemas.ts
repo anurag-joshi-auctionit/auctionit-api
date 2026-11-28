@@ -7,7 +7,7 @@ import {
   isValidServiceFeeValueForType,
   SERVICE_FEE_TYPES,
   type ServiceFeeType,
-} from "@auctionit/messages/clients";
+} from "../../messages/clients/messages.js";
 import {
   EMAIL_REGEX,
   GSTIN_REGEX,
@@ -22,7 +22,7 @@ import {
   PAN_REGEX,
   PINCODE_REGEX,
   TAN_REGEX,
-} from "@auctionit/lib/validation";
+} from "../../shared/validation/index.js";
 import { z } from "zod";
 import {
   nullableEmailSchema as buildNullableEmailSchema,

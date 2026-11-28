@@ -1,5 +1,5 @@
 import ExcelJS from "exceljs";
-import type { ImportHeaderDef } from "@auctionit/xlsx-import/types";
+import type { ImportHeaderDef } from "../../xlsx-import/types.js";
 
 export type BuildImportWorkbookOptions = {
   sheetName: string;

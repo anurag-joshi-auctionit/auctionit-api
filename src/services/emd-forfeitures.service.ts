@@ -1,14 +1,14 @@
 import { and, count, desc, eq, inArray, isNotNull, isNull, ne, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { formatCurrency } from "@auctionit/lib/currency";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatCurrency } from "../shared/currency.js";
+import { formatUtcNow } from "../shared/date.js";
 import {
   EMD_FORFEITED_NARRATION,
   EmdErrorMessages,
   EmdValidationMessages,
   type EmdForfeitureClientPayment,
   type EmdForfeitureView,
-} from "@auctionit/messages/emd";
+} from "../messages/emd/messages.js";
 import { db } from "../db/index.js";
 import {
   auctionLotEmdRanges,

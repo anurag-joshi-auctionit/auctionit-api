@@ -1,5 +1,5 @@
 import { sql, type SQL } from "drizzle-orm";
-import type { BidDirection } from "@auctionit/lib/live-bid-bounds";
+import type { BidDirection } from "../../shared/live-bid-bounds.js";
 import type { db } from "../../db/index.js";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];

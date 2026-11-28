@@ -1,5 +1,5 @@
 import ExcelJS from "exceljs";
-import { LiftingClientsValidationMessages } from "@auctionit/messages/lifting-clients";
+import { LiftingClientsValidationMessages } from "../messages/lifting-clients/messages.js";
 import {
   LIFTING_CLIENTS_IMPORT_EDITABLE_COLS,
   LIFTING_CLIENTS_IMPORT_SHEET,

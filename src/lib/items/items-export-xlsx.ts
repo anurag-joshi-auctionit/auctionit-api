@@ -1,4 +1,4 @@
-import { buildRowsXlsx, exportFilename, type ExportColumn } from "@auctionit/xlsx-export";
+import { buildRowsXlsx, exportFilename, type ExportColumn } from "../../xlsx-export/index.js";
 import type { ItemListRow } from "../../services/items.service.js";
 
 const EXPORT_COLUMNS: ExportColumn<ItemListRow>[] = [

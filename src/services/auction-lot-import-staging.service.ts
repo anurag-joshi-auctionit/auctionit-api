@@ -1,12 +1,12 @@
 import {
   AuctionsErrorMessages,
   AuctionsValidationMessages,
-} from "@auctionit/messages/auctions";
+} from "../messages/auctions/messages.js";
 import { and, eq, gt, lt, sql } from "drizzle-orm";
 import {
   LOADING_SCOPE_LABELS,
   isLoadingScope,
-} from "@auctionit/lib/loading-scope";
+} from "../shared/loading-scope.js";
 import { db } from "../db/index.js";
 import { auctionLotImportStagingSessions } from "../db/schema/index.js";
 import type {

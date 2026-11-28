@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   AuctionsValidationMessages,
   ClientPortalAuctionMessages,
-} from "@auctionit/messages/auctions";
+} from "../messages/auctions/messages.js";
 import {
   requireAuth,
   requirePermission,

@@ -1,4 +1,4 @@
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import { fromIstWallClock, IST_TIME_ZONE } from "./date.js";
 import { parseTimeOfDayString } from "./time-of-day.js";
 

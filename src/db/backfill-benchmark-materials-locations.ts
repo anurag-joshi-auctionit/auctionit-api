@@ -5,12 +5,12 @@
  * `material_id`/`location_id` FK columns by name match. Uses raw SQL so it
  * works while the old text columns still exist in the database.
  *
- * Run:  pnpm --filter @auctionit/api db:backfill-benchmark-materials-locations
- *       APPLY=1 pnpm --filter @auctionit/api db:backfill-benchmark-materials-locations
+ * Run:  pnpm db:backfill-benchmark-materials-locations
+ *       APPLY=1 pnpm db:backfill-benchmark-materials-locations
  */
 import { sql } from "drizzle-orm";
 import { db, pool } from "./index.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../shared/date.js";
 
 const APPLY = process.env.APPLY === "1" || process.env.APPLY === "true";
 const SYSTEM_USER_ID = 1;

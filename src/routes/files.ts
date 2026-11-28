@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   FilesErrorMessages,
   FilesValidationMessages,
-} from "@auctionit/messages/files";
+} from "../messages/files/messages.js";
 import { requireAuth } from "../auth/middleware.js";
 import { zodValidationErrorBody } from "../lib/validation-error.js";
 import {

@@ -1,5 +1,5 @@
 import { and, desc, eq, lte, sql } from "drizzle-orm";
-import { BenchmarksErrorMessages } from "@auctionit/messages/benchmarks";
+import { BenchmarksErrorMessages } from "../messages/benchmarks/messages.js";
 import { db } from "../db/index.js";
 import {
   BENCHMARK_BASE_CURRENCY,

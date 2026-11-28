@@ -1,4 +1,4 @@
-import { AuctionRaStagesValidationMessages } from "@auctionit/messages/auction-ra-stages";
+import { AuctionRaStagesValidationMessages } from "../../messages/auction-ra-stages/messages.js";
 import { z } from "zod";
 import { AUCTION_RA_STAGE_KEYS } from "../../db/schema/question-templates.js";
 import { questionInputSchema } from "../question-templates/schemas.js";

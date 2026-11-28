@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   ItemsErrorMessages,
   ItemsValidationMessages,
-} from "@auctionit/messages/items";
+} from "../messages/items/messages.js";
 import { requireAuth, requireAnyPermission } from "../auth/middleware.js";
 import {
   createItemSchema,

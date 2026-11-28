@@ -19,7 +19,7 @@ import { env } from "../env.js";
 import { sendMail } from "../lib/email.js";
 import { RateLimiter } from "../lib/rate-limiter.js";
 import { getObjectBuffer } from "../lib/r2.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../shared/date.js";
 
 export type { EmailAttachmentRef };
 

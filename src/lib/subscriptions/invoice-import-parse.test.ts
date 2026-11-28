@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SubscriptionsValidationMessages as M } from "@auctionit/messages/subscriptions";
+import { SubscriptionsValidationMessages as M } from "../../messages/subscriptions/messages.js";
 import {
   invoiceImportFieldErrorsToIssues,
   normalizePdfBasename,

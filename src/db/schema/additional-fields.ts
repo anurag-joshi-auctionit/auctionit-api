@@ -13,7 +13,7 @@ import {
 import {
   ADDITIONAL_FIELD_DATA_TYPES,
   ADDITIONAL_FIELD_SCOPES,
-} from "@auctionit/messages/clients";
+} from "../../messages/clients/messages.js";
 import { auctionLots } from "./auction-lots.js";
 import { auctions } from "./auctions.js";
 import { clients } from "./clients.js";

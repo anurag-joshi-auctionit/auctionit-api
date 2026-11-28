@@ -10,7 +10,7 @@ import {
   sql,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../shared/date.js";
 import { db } from "../db/index.js";
 import { bidderBankAccountLogs } from "../db/schema/bidder-bank-account-logs.js";
 import { bidders } from "../db/schema/bidders.js";

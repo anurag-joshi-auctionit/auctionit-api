@@ -1,5 +1,5 @@
 import PDFDocument from "pdfkit";
-import { formatDate } from "@auctionit/lib/date";
+import { formatDate } from "../../shared/date.js";
 import { resolveBrandLogoPath } from "../brand-logo.js";
 import {
   PDF_FONT_BOLD,

@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { DEFAULT_LOADING_SCOPE_DISPLAY } from "@auctionit/lib/loading-scope";
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { DEFAULT_LOADING_SCOPE_DISPLAY } from "../shared/loading-scope.js";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import {
   buildHeaderIndexMap,
   isImportRowBlank,
-} from "@auctionit/xlsx-import/headers";
+} from "../xlsx-import/headers.js";
 import { auctionLotImportTemplateHeaders } from "./auction-lot-import-constants.js";
 import {
   castImportQtyToNumber,

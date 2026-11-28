@@ -3,4 +3,4 @@ export {
   excelSerialToIsoDate,
   isIsoDateString,
   type CastImportDateResult,
-} from "@auctionit/xlsx-import/date";
+} from "../xlsx-import/date.js";

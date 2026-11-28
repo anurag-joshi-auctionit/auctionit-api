@@ -1,4 +1,4 @@
-import { LiftingBidderValidationMessages } from "@auctionit/messages/lifting-bidders";
+import { LiftingBidderValidationMessages } from "../../messages/lifting-bidders/messages.js";
 import { z } from "zod";
 
 const V = LiftingBidderValidationMessages;

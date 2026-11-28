@@ -1,4 +1,4 @@
-import { SubscriptionsErrorMessages } from "@auctionit/messages/subscriptions";
+import { SubscriptionsErrorMessages } from "../../messages/subscriptions/messages.js";
 import { Router, type Response } from "express";
 import { requireAuth, requireAnyPermission } from "../../auth/middleware.js";
 import {

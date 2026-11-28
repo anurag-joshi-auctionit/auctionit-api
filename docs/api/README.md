@@ -2,8 +2,8 @@
 
 The API's OpenAPI 3.0 spec is generated from code. You can browse it two ways:
 
-- **Swagger UI:** `http://localhost:4000/docs` (run `pnpm dev:api`)
-- **Raw spec:** `http://localhost:4000/openapi.json`, also committed as [`openapi.json`](../../openapi.json)
+- **Swagger UI:** `http://localhost:3500/docs` (run `pnpm dev`)
+- **Raw spec:** `http://localhost:3500/openapi.json`, also committed as [`openapi.json`](../../openapi.json)
 
 Both are on by default outside production. In production they stay off unless `API_DOCS_ENABLED=true`, and then they require an admin login.
 

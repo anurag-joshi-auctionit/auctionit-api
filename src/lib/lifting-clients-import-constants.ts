@@ -1,4 +1,4 @@
-import type { ImportHeaderDef } from "@auctionit/xlsx-import/types";
+import type { ImportHeaderDef } from "../xlsx-import/types.js";
 
 /** Max import rows per file (scoped template size cap). */
 export const LIFTING_CLIENTS_IMPORT_MAX_ROWS = 5_000;

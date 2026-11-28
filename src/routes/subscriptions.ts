@@ -1,7 +1,7 @@
-import { BidderDashboardMessages } from "@auctionit/messages/bidder-dashboard";
+import { BidderDashboardMessages } from "../messages/bidder-dashboard/messages.js";
 import { Router } from "express";
 import { z } from "zod";
-import { SubscriptionsErrorMessages } from "@auctionit/messages/subscriptions";
+import { SubscriptionsErrorMessages } from "../messages/subscriptions/messages.js";
 import { requireAuth, requirePortalRole } from "../auth/middleware.js";
 import { zodValidationErrorBody } from "../lib/validation-error.js";
 import {

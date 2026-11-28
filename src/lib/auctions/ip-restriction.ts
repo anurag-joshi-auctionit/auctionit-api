@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { LiveBidMessages } from "@auctionit/messages/auctions";
+import { LiveBidMessages } from "../../messages/auctions/messages.js";
 import type { db } from "../../db/index.js";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];

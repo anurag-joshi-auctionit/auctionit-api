@@ -3,7 +3,7 @@ import {
   LiftingClientsSuccessMessages,
   LiftingClientsValidationMessages,
   formatImportFieldErrors,
-} from "@auctionit/messages/lifting-clients";
+} from "../messages/lifting-clients/messages.js";
 import {
   LIFTING_CLIENTS_IMPORT_BATCH_SIZE,
   LIFTING_CLIENTS_IMPORT_MAX_ISSUES_IN_RESPONSE,

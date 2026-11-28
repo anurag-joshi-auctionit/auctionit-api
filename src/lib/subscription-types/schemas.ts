@@ -1,5 +1,5 @@
-import { gstRateCoerceZod } from "@auctionit/lib/gst-rates";
-import { SubscriptionsValidationMessages as M } from "@auctionit/messages/subscriptions";
+import { gstRateCoerceZod } from "../../shared/gst-rates.js";
+import { SubscriptionsValidationMessages as M } from "../../messages/subscriptions/messages.js";
 import { z } from "zod";
 
 export const createSubscriptionTypeSchema = z.object({

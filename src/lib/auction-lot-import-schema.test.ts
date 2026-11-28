@@ -1,5 +1,5 @@
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
-import { parseLotDateTimeOnAuctionDate } from "@auctionit/lib/lot-schedule";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
+import { parseLotDateTimeOnAuctionDate } from "../shared/lot-schedule.js";
 import { describe, expect, it } from "vitest";
 import { parseAuctionLotImportSheetRows } from "./auction-lot-import-parse.js";
 import { auctionLotImportRowSchema, refineBidIncrementVsPrice, refineBidLimitVsStartPrice } from "./auction-lot-import-schema.js";

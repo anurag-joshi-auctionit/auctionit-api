@@ -1,7 +1,7 @@
 import {
   UsersErrorMessages,
   UsersValidationMessages,
-} from "@auctionit/messages/users";
+} from "../messages/users/messages.js";
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireAnyPermission } from "../auth/middleware.js";

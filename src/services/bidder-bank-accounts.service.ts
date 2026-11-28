@@ -16,7 +16,7 @@ import {
   MAX_BIDDER_DOCUMENT_BYTES,
 } from "./bidder-documents.service.js";
 import { BidderNotFoundError, biddersService } from "./bidders.service.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../shared/date.js";
 
 export type BidderBankAccountView = {
   bankAccount: string | null;

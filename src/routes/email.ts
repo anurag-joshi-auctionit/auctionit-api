@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { EmailValidationMessages } from "@auctionit/messages/email";
+import { EmailValidationMessages } from "../messages/email/messages.js";
 import { requireAuth, requirePermission } from "../auth/middleware.js";
 import { zodValidationErrorBody } from "../lib/validation-error.js";
 import { emailService } from "../services/email.service.js";

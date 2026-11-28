@@ -7,7 +7,7 @@ import {
   EmdErrorMessages,
   EMD_NARRATION_TEMPLATES,
   EmdValidationMessages,
-} from "@auctionit/messages/emd";
+} from "../messages/emd/messages.js";
 import { db } from "../db/index.js";
 import {
   auctions,

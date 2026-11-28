@@ -1,8 +1,8 @@
-import type { ImportHeaderDef } from "@auctionit/xlsx-import/types";
+import type { ImportHeaderDef } from "../../xlsx-import/types.js";
 import {
   WINNER_LABEL,
   type WinnerRankLabel,
-} from "@auctionit/lib/winner-rank";
+} from "../../shared/winner-rank.js";
 
 export const SI_ANNEXURE_MAX_ROWS = 2_000;
 export const SI_ANNEXURE_MAX_FILE_BYTES = 10 * 1024 * 1024;

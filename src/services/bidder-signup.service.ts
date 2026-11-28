@@ -1,5 +1,5 @@
 import { eq, sql } from "drizzle-orm";
-import { BiddersErrorMessages } from "@auctionit/messages/bidders";
+import { BiddersErrorMessages } from "../messages/bidders/messages.js";
 import { db } from "../db/index.js";
 import { bidders } from "../db/schema/bidders.js";
 import type { BidderSignupInput } from "../lib/bidders/schemas.js";
@@ -8,7 +8,7 @@ import { locationsService } from "./locations.service.js";
 import { bidderUsersService, isLoginAvailable } from "./users.service.js";
 import { UserError } from "./users.service.js";
 import { buildBidderVan } from "../lib/bidders/van.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../shared/date.js";
 
 // Actor recorded as created_by for self-service signups (no logged-in admin).
 const SYSTEM_USER_ID = 1;

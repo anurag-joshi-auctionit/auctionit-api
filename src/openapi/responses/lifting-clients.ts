@@ -69,7 +69,7 @@ export const LiftingClientLogUpdated = z
   .object({ lot: LiftingClientLot, log: LiftingClientLog })
   .openapi("LiftingClientLogUpdated");
 
-// Import SSE payloads — ImportProgress / ImportResult / ImportSseError in packages/xlsx-import/src/types.ts.
+// Import SSE payloads — ImportProgress / ImportResult / ImportSseError in src/xlsx-import/types.ts.
 
 export const LiftingImportProgress = z
   .object({

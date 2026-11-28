@@ -13,7 +13,7 @@ import {
 import {
   ItemsErrorMessages,
   ItemsValidationMessages,
-} from "@auctionit/messages/items";
+} from "../messages/items/messages.js";
 import type {
   CreateItemInput,
   ItemsExportParams,
@@ -43,7 +43,7 @@ import {
   MaterialNotFoundError,
   materialsService,
 } from "./materials.service.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../shared/date.js";
 import { unionClientMaterials } from "../lib/array-set.js";
 
 export type { ItemsListParams } from "../lib/items/schemas.js";

@@ -1,18 +1,18 @@
-import { ServiceInvoicesValidationMessages as M } from "@auctionit/messages/service-invoices";
-import type { ImportRowIssue } from "@auctionit/xlsx-import/types";
+import { ServiceInvoicesValidationMessages as M } from "../../messages/service-invoices/messages.js";
+import type { ImportRowIssue } from "../../xlsx-import/types.js";
 import {
   castImportDateToIso,
   isIsoDateString,
-} from "@auctionit/xlsx-import/date";
+} from "../../xlsx-import/date.js";
 import {
   castImportNumber,
   coerceImportCellString,
-} from "@auctionit/xlsx-import/coerce";
+} from "../../xlsx-import/coerce.js";
 import {
   buildHeaderIndexMap,
   isImportRowBlank,
-} from "@auctionit/xlsx-import/headers";
-import { readXlsxMatrix } from "@auctionit/xlsx-import/read-xlsx";
+} from "../../xlsx-import/headers.js";
+import { readXlsxMatrix } from "../../xlsx-import/read-xlsx.js";
 import {
   SI_PAYMENT_IMPORT_MAX_ROWS,
   SI_PAYMENT_IMPORT_SHEET,

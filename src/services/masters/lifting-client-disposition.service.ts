@@ -1,7 +1,7 @@
 import {
   MastersErrorMessages,
   MastersValidationMessages,
-} from "@auctionit/messages/masters";
+} from "../../messages/masters/messages.js";
 import { asc, eq } from "drizzle-orm";
 import type { MasterListResult } from "../../lib/masters/list-query.js";
 import { LIFTING_CLIENT_DISPOSITION } from "../../lib/masters/status-keys.js";
@@ -13,7 +13,7 @@ import {
   invalidateDispositionCache,
   type ClientDispositionRow,
 } from "./resolve-disposition.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../../shared/date.js";
 
 export type ClientDispositionDto = {
   id: string;

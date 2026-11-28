@@ -17,7 +17,7 @@ import { fileUploadService, FileValidationError } from "./file-upload.service.js
 import { getSignedDownloadUrl } from "../lib/r2.js";
 import { biddersService } from "./bidders.service.js";
 import { clampPagination } from "./list-query.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../shared/date.js";
 
 export const MAX_BIDDER_DOCUMENT_BYTES = 10 * 1024 * 1024;
 

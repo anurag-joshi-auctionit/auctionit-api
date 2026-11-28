@@ -5,7 +5,7 @@ import { db } from "../index.js";
  * Create ONE live auction (published, dated today IST, lots open right now) in a
  * single transaction — for testing the live monitor / live bidding / anti-snipe.
  *
- * Run: pnpm --filter @auctionit/api seed:live-auction
+ * Run: pnpm seed:live-auction
  *
  * Optional env overrides:
  *   CLIENT_ID      client to attach the auction to (default: first active client)

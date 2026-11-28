@@ -8,8 +8,8 @@ import {
   SI_PAYMENT_REMINDER_EXCLUDED_CLIENT_ID,
   SI_PAYMENT_REMINDER_HOUR_GATE,
 } from "../services/service-invoice-payment-reminder.service.js";
-import { formatCurrency } from "@auctionit/lib/currency";
-import { formatDate } from "@auctionit/lib/date";
+import { formatCurrency } from "../shared/currency.js";
+import { formatDate } from "../shared/date.js";
 
 const eligibleBase = {
   paymentDueDate: "2026-08-17",

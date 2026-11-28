@@ -1,7 +1,7 @@
 import {
   LIFTING_CLIENTS_REMARKS_MAX_LENGTH,
   LiftingClientsValidationMessages,
-} from "@auctionit/messages/lifting-clients";
+} from "../messages/lifting-clients/messages.js";
 
 export type CastImportQtyResult =
   | { ok: true; value: number }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ADMIN_GOVERNANCE_KEYS } from "@auctionit/authz";
+import { ADMIN_GOVERNANCE_KEYS } from "../authz/index.js";
 
 const { selectMock } = vi.hoisted(() => ({ selectMock: vi.fn() }));
 

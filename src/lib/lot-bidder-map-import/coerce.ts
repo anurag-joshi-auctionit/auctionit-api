@@ -2,7 +2,7 @@ import {
   castImportNumber,
   coerceImportCellString,
   parseYesNo,
-} from "@auctionit/xlsx-import/coerce";
+} from "../../xlsx-import/coerce.js";
 
 export { coerceImportCellString, parseYesNo };
 
@@ -20,7 +20,7 @@ export function parseDisplayOrders(raw: string): number[] {
     .filter((n) => Number.isFinite(n));
 }
 
-/** @deprecated Prefer parseYesNo from @auctionit/xlsx-import/coerce */
+/** @deprecated Prefer parseYesNo from src/xlsx-import/coerce.ts */
 export function parseIsEmdWithClient(raw: string): boolean | null {
   return parseYesNo(raw);
 }

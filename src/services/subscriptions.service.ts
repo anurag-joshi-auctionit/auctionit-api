@@ -1,7 +1,7 @@
 import {
   SubscriptionsErrorMessages,
   SubscriptionsValidationMessages,
-} from "@auctionit/messages/subscriptions";
+} from "../messages/subscriptions/messages.js";
 import {
   and,
   asc,
@@ -65,8 +65,8 @@ import {
   SUBSCRIPTION_INVOICE_EMAIL_BCC,
   SUBSCRIPTION_INVOICE_EMAIL_CC,
 } from "../lib/subscriptions/subscription-email-template.js";
-import { formatCurrency } from "@auctionit/lib/currency";
-import { formatDate, formatUtcNow } from "@auctionit/lib/date";
+import { formatCurrency } from "../shared/currency.js";
+import { formatDate, formatUtcNow } from "../shared/date.js";
 import { nextId } from "./_id.js";
 import { clampPagination } from "./list-query.js";
 import { enqueueEmails } from "./email-dispatch.service.js";

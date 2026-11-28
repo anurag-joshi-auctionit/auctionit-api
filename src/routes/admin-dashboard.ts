@@ -1,6 +1,6 @@
 import { Router } from "express";
 import type { Request, Response, NextFunction } from "express";
-import { AdminDashboardMessages } from "@auctionit/messages/admin-dashboard";
+import { AdminDashboardMessages } from "../messages/admin-dashboard/messages.js";
 import {
   requireAuth,
   requirePermission,

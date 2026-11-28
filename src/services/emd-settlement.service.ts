@@ -1,5 +1,5 @@
 import { and, count, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
-import { EmdErrorMessages } from "@auctionit/messages/emd";
+import { EmdErrorMessages } from "../messages/emd/messages.js";
 import { db } from "../db/index.js";
 import { env } from "../env.js";
 import {

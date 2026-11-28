@@ -1,4 +1,4 @@
-import { ClientDashboardMessages } from "@auctionit/messages/client-dashboard";
+import { ClientDashboardMessages } from "../messages/client-dashboard/messages.js";
 import { sql } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { PMT_UOM_SQL } from "../lib/client-dashboard/pmt-uom.js";

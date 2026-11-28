@@ -2,10 +2,10 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requirePortalRole } from "../auth/middleware.js";
 import { hasPermission } from "../auth/permissions.js";
-import { AuctionsErrorMessages } from "@auctionit/messages/auctions";
-import { AuthzErrorMessages } from "@auctionit/messages/authz";
-import { BidderDashboardMessages } from "@auctionit/messages/bidder-dashboard";
-import { LiveAuctionMessages } from "@auctionit/messages/live";
+import { AuctionsErrorMessages } from "../messages/auctions/messages.js";
+import { AuthzErrorMessages } from "../messages/authz/messages.js";
+import { BidderDashboardMessages } from "../messages/bidder-dashboard/messages.js";
+import { LiveAuctionMessages } from "../messages/live/messages.js";
 import { zodValidationErrorBody } from "../lib/validation-error.js";
 import {
   isPortalClientRole,

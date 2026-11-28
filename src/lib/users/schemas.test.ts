@@ -1,4 +1,4 @@
-import { UsersValidationMessages } from "@auctionit/messages/users";
+import { UsersValidationMessages } from "../../messages/users/messages.js";
 import { describe, expect, it } from "vitest";
 import {
   createEntityUserSchema,

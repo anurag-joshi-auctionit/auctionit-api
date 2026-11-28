@@ -1,6 +1,6 @@
 import type ExcelJS from "exceljs";
-import { LOADING_SCOPE_LABELS, isLoadingScope } from "@auctionit/lib/loading-scope";
-import { columnRangeFrom, ignoreNumberStoredAsText } from "@auctionit/xlsx-export";
+import { LOADING_SCOPE_LABELS, isLoadingScope } from "../shared/loading-scope.js";
+import { columnRangeFrom, ignoreNumberStoredAsText } from "../xlsx-export/index.js";
 import {
   AUCTION_LOT_IMPORT_SHEET,
   auctionLotImportTemplateHeaders,

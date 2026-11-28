@@ -4,7 +4,7 @@ import {
   BiddersErrorMessages,
   BiddersSuccessMessages,
   BiddersValidationMessages,
-} from "@auctionit/messages/bidders";
+} from "../messages/bidders/messages.js";
 import {
   requireAuth,
   requirePermission,

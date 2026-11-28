@@ -2,8 +2,8 @@
  * Legacy subscription invoice email (EMDController GeneratePdfInvoice Flag=EMAIL).
  */
 
-import { formatCurrency } from "@auctionit/lib/currency";
-import { formatDate } from "@auctionit/lib/date";
+import { formatCurrency } from "../../shared/currency.js";
+import { formatDate } from "../../shared/date.js";
 
 // export const SUBSCRIPTION_INVOICE_EMAIL_CC: string | null =
 // "invoicing@auctionit.in";
@@ -28,7 +28,7 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-/** @deprecated Prefer `formatDate` from `@auctionit/lib/date`. */
+/** @deprecated Prefer `formatDate` from `src/shared/date.ts`. */
 export const formatSubscriptionEmailDate = formatDate;
 
 /** @deprecated Prefer `formatCurrency(value, { fractionDigits: 2 })`. */

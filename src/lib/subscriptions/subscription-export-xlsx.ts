@@ -1,5 +1,5 @@
-import { SubscriptionInvoiceStatusLabels } from "@auctionit/messages/subscriptions";
-import { buildRowsXlsx, type ExportColumn } from "@auctionit/xlsx-export";
+import { SubscriptionInvoiceStatusLabels } from "../../messages/subscriptions/messages.js";
+import { buildRowsXlsx, type ExportColumn } from "../../xlsx-export/index.js";
 import type { SubscriptionEntry } from "../../services/subscriptions.service.js";
 
 function str(v: string | number | null | undefined): string {

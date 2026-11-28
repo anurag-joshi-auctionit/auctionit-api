@@ -2,10 +2,10 @@ import { and, asc, desc, eq, exists, inArray, ilike, max, notInArray, or, sql, c
 import {
   UsersErrorMessages,
   UsersValidationMessages,
-} from "@auctionit/messages/users";
-import { AuthErrorMessages } from "@auctionit/messages/auth";
-import { BiddersErrorMessages } from "@auctionit/messages/bidders";
-import { ClientsErrorMessages } from "@auctionit/messages/clients";
+} from "../messages/users/messages.js";
+import { AuthErrorMessages } from "../messages/auth/messages.js";
+import { BiddersErrorMessages } from "../messages/bidders/messages.js";
+import { ClientsErrorMessages } from "../messages/clients/messages.js";
 import { hashPasswordForStorage } from "../auth/hash.js";
 import { AuthError, authService } from "./auth.service.js";
 import type { TempPasswordEmailReason } from "../lib/auth/password-email-templates.js";
@@ -31,7 +31,7 @@ import {
 import { userClients } from "../db/schema/user-clients.js";
 import { users } from "../db/schema/users.js";
 import { clampPagination } from "./list-query.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../shared/date.js";
 
 // Single home for everything that reads/writes the `users` table:
 //   * staff/admin accounts (sign into the admin app) — `usersService`

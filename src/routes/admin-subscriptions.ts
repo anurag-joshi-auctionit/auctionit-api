@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   SubscriptionsErrorMessages,
   SubscriptionsValidationMessages,
-} from "@auctionit/messages/subscriptions";
+} from "../messages/subscriptions/messages.js";
 import { requireAuth, requireAnyPermission } from "../auth/middleware.js";
 import { hasPermission } from "../auth/permissions.js";
 import { createPdfUpload, createXlsxUpload, isPdfFile, isXlsxFile } from "../lib/import/index.js";

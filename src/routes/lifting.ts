@@ -1,8 +1,8 @@
-import { AuthzErrorMessages } from "@auctionit/messages/authz";
+import { AuthzErrorMessages } from "../messages/authz/messages.js";
 import {
   LiftingBidderErrorMessages,
   LiftingBidderValidationMessages,
-} from "@auctionit/messages/lifting-bidders";
+} from "../messages/lifting-bidders/messages.js";
 import { Router } from "express";
 import { requireAuth, requireAnyPermission } from "../auth/middleware.js";
 import {

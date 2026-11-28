@@ -6,7 +6,7 @@ import { db, pool } from "../index.js";
  * that are open right now (IST), plus an auction-wide bidder map so every bidder
  * in the pool can bid any lot.
  *
- * Run: pnpm --filter @auctionit/api seed:stress-auctions
+ * Run: pnpm seed:stress-auctions
  *
  * Optional env overrides:
  *   AUCTIONS       auctions to create                  (default: 10)
@@ -250,13 +250,13 @@ async function main() {
     `    USER_IDS=${summary.bidders.map((b) => b.user_id).join(",")} \\`,
   );
   console.log(
-    `    TARGET_RPS=500 DURATION_SEC=30 pnpm --filter @auctionit/api live:stress\n`,
+    `    TARGET_RPS=500 DURATION_SEC=30 pnpm live:stress\n`,
   );
   console.log(
     `  Or let the driver discover this fixture itself (it reads STRESS-* auctions):\n`,
   );
   console.log(
-    `    TARGET_RPS=500 DURATION_SEC=30 pnpm --filter @auctionit/api live:stress\n`,
+    `    TARGET_RPS=500 DURATION_SEC=30 pnpm live:stress\n`,
   );
 
   await pool.end();

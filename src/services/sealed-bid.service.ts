@@ -1,9 +1,9 @@
 import { sql } from "drizzle-orm";
-import { LiveBidMessages } from "@auctionit/messages/auctions";
+import { LiveBidMessages } from "../messages/auctions/messages.js";
 import {
   bidDirectionFor,
   sealedBidAmountError,
-} from "@auctionit/lib/live-bid-bounds";
+} from "../shared/live-bid-bounds.js";
 import { db } from "../db/index.js";
 import { auctionSealedBids } from "../db/schema/auction-sealed-bids.js";
 import { normalizeClientIp } from "../lib/auctions/ip-restriction.js";

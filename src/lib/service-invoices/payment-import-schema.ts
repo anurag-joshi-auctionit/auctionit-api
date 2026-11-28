@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ServiceInvoicesValidationMessages as M } from "@auctionit/messages/service-invoices";
+import { ServiceInvoicesValidationMessages as M } from "../../messages/service-invoices/messages.js";
 import { istTodayDateOnly } from "./schemas.js";
 
 export const serviceInvoicePaymentImportRowSchema = z.object({

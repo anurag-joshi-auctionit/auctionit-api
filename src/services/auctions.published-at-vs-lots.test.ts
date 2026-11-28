@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
-import { parseLotDateTimeOnAuctionDate } from "@auctionit/lib/lot-schedule";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
+import { parseLotDateTimeOnAuctionDate } from "../shared/lot-schedule.js";
 
 const { pgLotTimesMock, selectQueue, updateCalls } = vi.hoisted(() => {
   const selectQueue: unknown[][] = [];

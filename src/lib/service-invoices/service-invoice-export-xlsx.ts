@@ -1,16 +1,16 @@
 import {
   SERVICE_FEE_TYPE_LABELS,
   type ServiceFeeType,
-} from "@auctionit/messages/clients";
+} from "../../messages/clients/messages.js";
 import {
   SERVICE_INVOICE_PAYMENT_STATUS_LABELS,
   SERVICE_INVOICE_STATUS_LABELS,
   SERVICE_INVOICE_TYPE_LABELS,
-} from "@auctionit/messages/service-invoices";
+} from "../../messages/service-invoices/messages.js";
 import {
   buildRowsXlsx,
   type ExportColumn,
-} from "@auctionit/xlsx-export";
+} from "../../xlsx-export/index.js";
 import type { ServiceInvoiceListRow } from "../../services/service-invoices.service.js";
 
 function str(v: string | number | null | undefined): string {

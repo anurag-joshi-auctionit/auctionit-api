@@ -1,4 +1,4 @@
-import { LiftingClientsValidationMessages } from "@auctionit/messages/lifting-clients";
+import { LiftingClientsValidationMessages } from "../messages/lifting-clients/messages.js";
 import {
   and,
   asc,
@@ -46,7 +46,7 @@ import {
 } from "../lib/lifting-lot-id.js";
 import { parseQty, roundQtySql, roundQtyToTwoDecimals } from "../lib/qty.js";
 import { clampPagination } from "./list-query.js";
-import { datetimeLocalToIso, dateInputToIso, formatIstWallNow, formatUtcNow } from "@auctionit/lib/date";
+import { datetimeLocalToIso, dateInputToIso, formatIstWallNow, formatUtcNow } from "../shared/date.js";
 
 export type LiftingClientLotRow = {
   id: string;

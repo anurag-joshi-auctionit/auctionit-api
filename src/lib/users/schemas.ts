@@ -1,4 +1,4 @@
-import { UsersValidationMessages } from "@auctionit/messages/users";
+import { UsersValidationMessages } from "../../messages/users/messages.js";
 import { z } from "zod";
 import {
   nullableIndianPhoneSchema,

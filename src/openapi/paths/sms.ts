@@ -1,4 +1,4 @@
-import { SmsValidationMessages } from "@auctionit/messages/sms";
+import { SmsValidationMessages } from "../../messages/sms/messages.js";
 import { z } from "zod";
 import { ErrorBody } from "../common.js";
 import { documentRouter } from "../define.js";

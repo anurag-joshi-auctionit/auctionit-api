@@ -1,11 +1,11 @@
-import { gstRateZod } from "@auctionit/lib/gst-rates";
-import { bidLimitVsStartPriceError } from "@auctionit/lib/bid-limit-vs-start";
+import { gstRateZod } from "../shared/gst-rates.js";
+import { bidLimitVsStartPriceError } from "../shared/bid-limit-vs-start.js";
 import {
   bidIncrementVsPriceError,
   bidStepLabel,
-} from "@auctionit/lib/bid-increment-vs-price";
-import { lotEndTimeVsStartError } from "@auctionit/lib/lot-schedule";
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+} from "../shared/bid-increment-vs-price.js";
+import { lotEndTimeVsStartError } from "../shared/lot-schedule.js";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import { z } from "zod";
 import {
   loadingScopeZod,

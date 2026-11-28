@@ -7,7 +7,7 @@ import { liftingClientLogs } from "../db/schema/lifting-client-log.js";
 import { uoms } from "../db/schema/uoms.js";
 import { parseServiceInvoiceAnnexureBuffer } from "../lib/service-invoices/annexure-parse.js";
 import { aggregateAnnexureTotals } from "../lib/service-invoices/annexure-totals.js";
-import { WINNER_LABEL } from "@auctionit/lib/winner-rank";
+import { WINNER_LABEL } from "../shared/winner-rank.js";
 import type {
   ServiceInvoiceAnnexureLine,
   ServiceInvoiceAnnexureParseResult,

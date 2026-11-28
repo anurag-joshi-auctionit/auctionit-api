@@ -1,5 +1,5 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import { db } from "../db/index.js";
 import { auctionLotConfirmationDocuments } from "../db/schema/auction-lot-confirmation-documents.js";
 import { auctionLots } from "../db/schema/auction-lots.js";
@@ -29,7 +29,7 @@ import {
 import { nextId } from "./_id.js";
 import { AuctionNotFoundError, AuctionValidationError } from "./auctions-errors.js";
 import { enqueueEmails } from "./email-dispatch.service.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../shared/date.js";
 
 function num(value: string | number | null | undefined): number {
   if (value == null || value === "") return 0;

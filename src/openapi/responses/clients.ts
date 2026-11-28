@@ -2,7 +2,7 @@ import {
   ADDITIONAL_FIELD_DATA_TYPES,
   ADDITIONAL_FIELD_SCOPES,
   SERVICE_FEE_TYPES,
-} from "@auctionit/messages/clients";
+} from "../../messages/clients/messages.js";
 import { paginated } from "../common.js";
 import { z } from "../zod.js";
 

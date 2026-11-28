@@ -1,4 +1,4 @@
-import { ClientsValidationMessages } from "@auctionit/messages/clients";
+import { ClientsValidationMessages } from "../messages/clients/messages.js";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { zodValidationErrorBody } from "./validation-error.js";

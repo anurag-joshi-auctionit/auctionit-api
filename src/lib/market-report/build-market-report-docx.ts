@@ -15,7 +15,7 @@ import {
   WidthType,
   type IBorderOptions,
 } from "docx";
-import { AdminReportsMessages } from "@auctionit/messages/reports";
+import { AdminReportsMessages } from "../../messages/reports/messages.js";
 import type {
   MarketReport,
   MarketReportLotRow,

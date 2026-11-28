@@ -1,4 +1,4 @@
-import { MaterialsErrorMessages } from "@auctionit/messages/masters";
+import { MaterialsErrorMessages } from "../messages/masters/messages.js";
 import { Router, type Response } from "express";
 import { requireAuth, requireAnyPermission } from "../auth/middleware.js";
 import {

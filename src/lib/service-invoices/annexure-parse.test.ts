@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
-import { WINNER_LABEL } from "@auctionit/lib/winner-rank";
+import { WINNER_LABEL } from "../../shared/winner-rank.js";
 import {
   SI_ANNEXURE_BIDDER_HEADER,
   SI_ANNEXURE_PRICE_HEADER,

@@ -1,9 +1,9 @@
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../../messages/auctions/messages.js";
 import {
   buildHeaderIndexMap,
   cellByHeaderKey,
   isImportRowBlank,
-} from "@auctionit/xlsx-import/headers";
+} from "../../xlsx-import/headers.js";
 import { LOT_BIDDER_MAP_IMPORT_TEMPLATE_HEADERS } from "./constants.js";
 import {
   castImportCellNumber,

@@ -11,7 +11,7 @@ import {
   timestamp,
   varchar,
 } from "drizzle-orm/pg-core";
-import { SERVICE_FEE_TYPES } from "@auctionit/messages/clients";
+import { SERVICE_FEE_TYPES } from "../../messages/clients/messages.js";
 import { locations } from "./locations.js";
 import { users } from "./users.js";
 

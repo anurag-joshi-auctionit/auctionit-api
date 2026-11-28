@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatCurrency } from "@auctionit/lib/currency";
-import { formatDate } from "@auctionit/lib/date";
+import { formatCurrency } from "../../shared/currency.js";
+import { formatDate } from "../../shared/date.js";
 import { addDaysToDateOnly } from "./date-only.js";
 import {
   buildServiceInvoicePaymentReminderAfterDueHtml,

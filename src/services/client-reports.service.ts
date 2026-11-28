@@ -1,4 +1,4 @@
-import { ClientReportsMessages } from "@auctionit/messages/reports";
+import { ClientReportsMessages } from "../messages/reports/messages.js";
 import { sql } from "drizzle-orm";
 import { db } from "../db/index.js";
 import {

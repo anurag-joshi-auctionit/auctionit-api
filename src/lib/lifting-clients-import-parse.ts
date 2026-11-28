@@ -1,10 +1,10 @@
-import { LiftingClientsValidationMessages } from "@auctionit/messages/lifting-clients";
-import type { ImportRowIssue } from "@auctionit/xlsx-import/types";
+import { LiftingClientsValidationMessages } from "../messages/lifting-clients/messages.js";
+import type { ImportRowIssue } from "../xlsx-import/types.js";
 import { z } from "zod";
 import {
   buildHeaderIndexMap,
   isImportRowBlank,
-} from "@auctionit/xlsx-import/headers";
+} from "../xlsx-import/headers.js";
 import {
   DEFAULT_LIFTING_CLIENT_DISPOSITION_ID,
   LIFTING_CLIENT_DISPOSITION,

@@ -3,8 +3,8 @@ import {
   ClientsValidationMessages,
   type AdditionalFieldDataType,
   type AdditionalFieldScope,
-} from "@auctionit/messages/clients";
-import { formatUtcNow } from "@auctionit/lib/date";
+} from "../messages/clients/messages.js";
+import { formatUtcNow } from "../shared/date.js";
 import { db } from "../db/index.js";
 import {
   auctionAdditionalFieldValues,

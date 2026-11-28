@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LiveBidMessages } from "@auctionit/messages/auctions";
+import { LiveBidMessages } from "../messages/auctions/messages.js";
 import {
   manualBidAmountError,
   MAX_INCREMENT_STEPS,

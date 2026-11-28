@@ -1,4 +1,4 @@
-import { EmdErrorMessages, EmdValidationMessages } from "@auctionit/messages/emd";
+import { EmdErrorMessages, EmdValidationMessages } from "../../messages/emd/messages.js";
 import { round2 } from "./constants.js";
 import { capByConsolidatedEmd } from "./emd-required.js";
 

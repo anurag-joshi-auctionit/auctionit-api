@@ -1,5 +1,5 @@
-import { AuthValidationMessages } from "@auctionit/messages/auth";
-import { BiddersValidationMessages } from "@auctionit/messages/bidders";
+import { AuthValidationMessages } from "../../messages/auth/messages.js";
+import { BiddersValidationMessages } from "../../messages/bidders/messages.js";
 import { z } from "zod";
 import { passwordComplexitySchema } from "../../lib/auth/password-rules.js";
 import { bidderSignupSchema } from "../../lib/bidders/schemas.js";

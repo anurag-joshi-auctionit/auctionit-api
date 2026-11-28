@@ -1,6 +1,6 @@
 import type { NextFunction, Response } from "express";
 import type { z } from "zod";
-import { EmdValidationMessages } from "@auctionit/messages/emd";
+import { EmdValidationMessages } from "../../messages/emd/messages.js";
 import { zodValidationErrorBody } from "../validation-error.js";
 import { handleEmdError } from "./errors.js";
 

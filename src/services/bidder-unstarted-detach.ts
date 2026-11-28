@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
-import { BiddersInfoMessages } from "@auctionit/messages/bidders";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { BiddersInfoMessages } from "../messages/bidders/messages.js";
+import { formatUtcNow } from "../shared/date.js";
 import { db } from "../db/index.js";
 import { auctionLotBidderMaps } from "../db/schema/index.js";
 import { liveBlockByAuctionSql } from "../lib/emd/blocked.js";

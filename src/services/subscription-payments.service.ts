@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, count, desc, eq, type SQL } from "drizzle-orm";
-import { SubscriptionsErrorMessages } from "@auctionit/messages/subscriptions";
+import { SubscriptionsErrorMessages } from "../messages/subscriptions/messages.js";
 import { env } from "../env.js";
 import { db } from "../db/index.js";
 import { bidders } from "../db/schema/bidders.js";
@@ -17,7 +17,7 @@ import {
   instamojoService,
 } from "./instamojo.service.js";
 import { clampPagination } from "./list-query.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../shared/date.js";
 import { enqueueEmails } from "./email-dispatch.service.js";
 import {
   buildSubscriptionPaymentLinkEmailHtml,

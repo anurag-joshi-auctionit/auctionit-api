@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { BidderDashboardMessages } from "@auctionit/messages/bidder-dashboard";
+import { BidderDashboardMessages } from "../messages/bidder-dashboard/messages.js";
 import {
   requireAuth,
   requirePermission,

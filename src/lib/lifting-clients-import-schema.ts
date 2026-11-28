@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
   LIFTING_CLIENTS_REMARKS_MAX_LENGTH,
   LiftingClientsValidationMessages,
-} from "@auctionit/messages/lifting-clients";
+} from "../messages/lifting-clients/messages.js";
 import {
   DEFAULT_LIFTING_CLIENT_DISPOSITION_ID,
   LIFTING_CLIENT_DISPOSITION,

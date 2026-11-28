@@ -1,7 +1,7 @@
 import {
   ClientsErrorMessages,
   ClientsValidationMessages,
-} from "@auctionit/messages/clients";
+} from "../messages/clients/messages.js";
 import type { NextFunction, Request, Response } from "express";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";

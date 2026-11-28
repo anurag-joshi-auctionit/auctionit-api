@@ -1,5 +1,5 @@
 import type { Response } from "express";
-import { EmdErrorMessages } from "@auctionit/messages/emd";
+import { EmdErrorMessages } from "../../messages/emd/messages.js";
 import { fieldValidationErrorBody } from "../validation-error.js";
 
 export type EmdErrorCode =

@@ -4,7 +4,7 @@ import {
   ADMIN_EXCLUDED_DEFAULT_KEYS,
   PERMISSION_CATALOG,
   SEED_ROLE_PERMISSION_DEFAULTS,
-} from "@auctionit/authz";
+} from "../../authz/index.js";
 import { env } from "../../env.js";
 import { SEED_DEFAULT_USER_ID } from "./audit-user.js";
 

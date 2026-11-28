@@ -2,7 +2,7 @@ import { and, desc, eq } from "drizzle-orm";
 import {
   ServiceInvoicesErrorMessages,
   ServiceInvoicesValidationMessages,
-} from "@auctionit/messages/service-invoices";
+} from "../messages/service-invoices/messages.js";
 import { db } from "../db/index.js";
 import { serviceInvoicePaymentLogs } from "../db/schema/service-invoice-payment-logs.js";
 import { syncPaymentAggregatesForInvoiceSql } from "../lib/service-invoices/payment-aggregates-sync.js";
@@ -14,7 +14,7 @@ import {
   serviceInvoicesService,
   type ServiceInvoiceListRow,
 } from "./service-invoices.service.js";
-import { datetimeLocalToIso, formatUtcNow } from "@auctionit/lib/date";
+import { datetimeLocalToIso, formatUtcNow } from "../shared/date.js";
 
 export type ServiceInvoicePaymentLogRow = {
   id: number;

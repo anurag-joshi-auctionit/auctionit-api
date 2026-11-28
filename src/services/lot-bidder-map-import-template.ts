@@ -1,4 +1,4 @@
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import {
   LOT_BIDDER_MAP_IMPORT_DROPDOWN_KEYS,
   LOT_BIDDER_MAP_IMPORT_SHEET,

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { AdminReportsMessages } from "@auctionit/messages/reports";
+import { AdminReportsMessages } from "../messages/reports/messages.js";
 
 /**
  * In-memory async report exports. Nothing is persisted: the finished workbook

@@ -3,7 +3,7 @@ import {
   INDIAN_MOBILE_REGEX,
   normalizeEmailInput,
   normalizeIndianMobileInput,
-} from "@auctionit/lib/validation";
+} from "../../shared/validation/index.js";
 import { z } from "zod";
 
 function emptyToNull<T extends string | null | undefined>(

@@ -3,8 +3,8 @@
  * usp_ServiceInvoice @Param='EMAIL' subject).
  */
 
-import { formatCurrency } from "@auctionit/lib/currency";
-import { formatDate, formatMonthYearShort } from "@auctionit/lib/date";
+import { formatCurrency } from "../../shared/currency.js";
+import { formatDate, formatMonthYearShort } from "../../shared/date.js";
 
 /**
  * Optional CC/BCC for this template only. Set manually when needed
@@ -38,10 +38,10 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-/** @deprecated Prefer `formatDate` from `@auctionit/lib/date`. */
+/** @deprecated Prefer `formatDate` from `src/shared/date.ts`. */
 export const formatServiceInvoiceEmailDate = formatDate;
 
-/** @deprecated Prefer `formatMonthYearShort` from `@auctionit/lib/date`. */
+/** @deprecated Prefer `formatMonthYearShort` from `src/shared/date.ts`. */
 export const formatServiceInvoiceMonthYear = formatMonthYearShort;
 
 /** @deprecated Prefer `formatCurrency(value, { fractionDigits: 2 })`. */

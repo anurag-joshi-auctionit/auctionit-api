@@ -1,4 +1,4 @@
-import type { ImportRowIssue } from "@auctionit/xlsx-import/types";
+import type { ImportRowIssue } from "../../xlsx-import/types.js";
 
 export type SubscriptionInvoiceImportProgress = {
   phase: "parse" | "import";

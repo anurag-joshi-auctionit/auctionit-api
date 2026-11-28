@@ -29,7 +29,7 @@ Sessions are opaque random tokens, not JWTs.
 ## Access control
 Each operation lists its access rule, derived from the route's real middleware:
 - **Login required** — any authenticated user.
-- **Permissions** — permission keys from \`@auctionit/authz\` (see \`docs/permissions.md\`). Admin roles use the matrix like any other role.
+- **Permissions** — permission keys from \`src/authz\` (see \`docs/permissions.md\`). Admin roles use the matrix like any other role.
   The same rule is machine-readable in the \`x-permissions\` extension.
 - **Portal role** — bidder-portal or client-portal users only (\`x-portal-role\`).
 

@@ -2,7 +2,7 @@
  * Admin-triggered Instamojo subscription payment link email.
  */
 
-import { formatCurrency } from "@auctionit/lib/currency";
+import { formatCurrency } from "../../shared/currency.js";
 
 export const SUBSCRIPTION_PAYMENT_LINK_EMAIL_CC: string | null = null;
 export const SUBSCRIPTION_PAYMENT_LINK_EMAIL_BCC: string | null = null;

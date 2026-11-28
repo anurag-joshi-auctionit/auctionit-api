@@ -1,5 +1,5 @@
 import { extname } from "node:path";
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import {
   AUCTION_DOCUMENT_TYPE_CATALOGUE,
   AUCTION_DOCUMENT_TYPE_TNC,

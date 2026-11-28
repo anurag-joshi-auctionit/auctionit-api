@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SubscriptionsValidationMessages as M } from "@auctionit/messages/subscriptions";
+import { SubscriptionsValidationMessages as M } from "../../messages/subscriptions/messages.js";
 import { subscriptionInvoiceUploadFieldsSchema } from "./schemas.js";
 
 export const subscriptionInvoiceImportRowSchema = z

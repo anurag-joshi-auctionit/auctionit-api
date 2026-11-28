@@ -1,4 +1,4 @@
-import type { ImportHeaderDef } from "@auctionit/xlsx-import/types";
+import type { ImportHeaderDef } from "../../xlsx-import/types.js";
 
 export const LOT_BIDDER_MAP_IMPORT_SHEET = "LotBidderMap";
 

@@ -1,4 +1,4 @@
-import type { ImportProgress, ImportResult, ImportSseError, ImportRowIssue } from "@auctionit/xlsx-import/types";
+import type { ImportProgress, ImportResult, ImportSseError, ImportRowIssue } from "../xlsx-import/types.js";
 
 export type LiftingClientsImportProgressPhase = ImportProgress["phase"];
 export type LiftingClientsImportProgress = ImportProgress;

@@ -3,7 +3,7 @@ import type {
   ImportProgress,
   ImportResult,
   ImportSseError,
-} from "@auctionit/xlsx-import/types";
+} from "../../xlsx-import/types.js";
 
 export function encodeSseEvent(event: string, data: unknown): string {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;

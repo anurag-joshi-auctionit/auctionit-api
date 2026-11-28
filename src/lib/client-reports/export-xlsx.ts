@@ -1,4 +1,4 @@
-import { buildRowsXlsx, type ExportColumn } from "@auctionit/xlsx-export";
+import { buildRowsXlsx, type ExportColumn } from "../../xlsx-export/index.js";
 import type {
   BidDetailsReportRow,
   BidOverviewReportRow,

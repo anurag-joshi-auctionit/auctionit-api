@@ -1,4 +1,4 @@
-import { CommonValidationMessages } from "@auctionit/messages/common";
+import { CommonValidationMessages } from "../../messages/common/messages.js";
 import { z } from "zod";
 import { documentTypesListQuerySchema } from "../masters/list-query.js";
 

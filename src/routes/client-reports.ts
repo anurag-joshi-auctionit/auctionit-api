@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { ClientReportsMessages } from "@auctionit/messages/reports";
+import { ClientReportsMessages } from "../messages/reports/messages.js";
 import {
   requireAuth,
   requirePermission,

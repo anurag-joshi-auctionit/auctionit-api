@@ -1,7 +1,7 @@
 import {
   MastersErrorMessages,
   MastersValidationMessages,
-} from "@auctionit/messages/masters";
+} from "../../messages/masters/messages.js";
 import { and, asc, eq, max, ne } from "drizzle-orm";
 import type {
   BidderDocumentTypesListParams,
@@ -13,7 +13,7 @@ import { legacyBidderDocumentTypePrefix } from "../../lib/bidder-document-naming
 import { db } from "../../db/index.js";
 import { bidderDocumentTypes } from "../../db/schema/bidder-document-types.js";
 import { listPaginatedMaster } from "./list-paginated.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../../shared/date.js";
 
 export type BidderDocumentTypeMasterDto = {
   id: number;

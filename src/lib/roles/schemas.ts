@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { RolesValidationMessages } from "@auctionit/messages/roles";
-import { PermissionsValidationMessages } from "@auctionit/messages/permissions";
+import { RolesValidationMessages } from "../../messages/roles/messages.js";
+import { PermissionsValidationMessages } from "../../messages/permissions/messages.js";
 
 /** Lowercase snake_case: `admin`, `client_limited`. */
 export const ROLE_CODE_RE = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;

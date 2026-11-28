@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { BiddersErrorMessages } from "@auctionit/messages/bidders";
+import { BiddersErrorMessages } from "../messages/bidders/messages.js";
 import {
   requireAnyPermission,
   requireAuth,

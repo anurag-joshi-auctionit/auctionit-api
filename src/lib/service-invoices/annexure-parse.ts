@@ -1,16 +1,16 @@
-import { ServiceInvoicesValidationMessages as M } from "@auctionit/messages/service-invoices";
+import { ServiceInvoicesValidationMessages as M } from "../../messages/service-invoices/messages.js";
 import {
   buildHeaderIndexMap,
   cellByHeaderKey,
   isImportRowBlank,
   normalizeImportHeader,
-} from "@auctionit/xlsx-import/headers";
-import { castImportNumber, coerceImportCellString } from "@auctionit/xlsx-import/coerce";
+} from "../../xlsx-import/headers.js";
+import { castImportNumber, coerceImportCellString } from "../../xlsx-import/coerce.js";
 import {
   castImportDateToIso,
   type CastImportDateResult,
-} from "@auctionit/xlsx-import/date";
-import { readXlsxMatrix } from "@auctionit/xlsx-import/read-xlsx";
+} from "../../xlsx-import/date.js";
+import { readXlsxMatrix } from "../../xlsx-import/read-xlsx.js";
 import {
   SI_ANNEXURE_AMOUNT_TOLERANCE,
   SI_ANNEXURE_BIDDER_HEADER,
@@ -20,7 +20,7 @@ import {
   SI_ANNEXURE_SHEET,
   type SiAnnexureParseRank,
 } from "./annexure-constants.js";
-import { WINNER_LABEL } from "@auctionit/lib/winner-rank";
+import { WINNER_LABEL } from "../../shared/winner-rank.js";
 import type {
   ServiceInvoiceAnnexureLine,
   ServiceInvoiceAnnexureParseIssue,

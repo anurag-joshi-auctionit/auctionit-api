@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from "express";
-import { EmdErrorMessages } from "@auctionit/messages/emd";
+import { EmdErrorMessages } from "../messages/emd/messages.js";
 import { requireAuth, requirePortalRole } from "../auth/middleware.js";
 import { failEmd, parseEmdInput, parseEmdParam } from "../lib/emd/route-helpers.js";
 import {

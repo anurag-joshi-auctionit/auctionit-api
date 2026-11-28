@@ -2,8 +2,8 @@ import { and, eq } from "drizzle-orm";
 import {
   ADMIN_GOVERNANCE_KEYS,
   type PermissionKey,
-} from "@auctionit/authz";
-import { AuthzErrorMessages } from "@auctionit/messages/authz";
+} from "../authz/index.js";
+import { AuthzErrorMessages } from "../messages/authz/messages.js";
 import { db } from "../db/index.js";
 import { permissions, rolePermissions } from "../db/schema/permissions.js";
 import type { AuthUser } from "../services/auth.service.js";

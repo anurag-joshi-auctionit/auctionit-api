@@ -3,7 +3,7 @@ import {
   normalizeFuzzyText,
   type FuzzyCorpusEntry,
   type FuzzyMatchResult,
-} from "@auctionit/lib/fuzzy-match";
+} from "../shared/fuzzy-match.js";
 import { and, asc, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { auctionLotItems, items } from "../db/schema/index.js";

@@ -1,11 +1,11 @@
 import { Router, type NextFunction, type Response } from "express";
 import { z } from "zod";
-import { BiddersErrorMessages, BiddersValidationMessages } from "@auctionit/messages/bidders";
+import { BiddersErrorMessages, BiddersValidationMessages } from "../messages/bidders/messages.js";
 import {
   SubscriptionsErrorMessages,
   SubscriptionsValidationMessages,
-} from "@auctionit/messages/subscriptions";
-import { UsersErrorMessages } from "@auctionit/messages/users";
+} from "../messages/subscriptions/messages.js";
+import { UsersErrorMessages } from "../messages/users/messages.js";
 import { requireAuth, requireAnyPermission } from "../auth/middleware.js";
 import {
   bidderInfoSchema,

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EmdErrorMessages, EmdValidationMessages } from "@auctionit/messages/emd";
+import { EmdErrorMessages, EmdValidationMessages } from "../messages/emd/messages.js";
 
 const { lockBiddersMock, postManyMock, availableBalanceMock, runMock } = vi.hoisted(() => ({
   lockBiddersMock: vi.fn(),

@@ -7,8 +7,8 @@ import { db } from "./index.js";
  * To/Cc) with internal test recipients so local/staging sends cannot hit
  * production contacts. Re-run after bidder/user/plant/client seeds.
  *
- * Run:  pnpm --filter @auctionit/api db:sanitize-contacts          (preview)
- *       APPLY=1 pnpm --filter @auctionit/api db:sanitize-contacts  (writes)
+ * Run:  pnpm db:sanitize-contacts          (preview)
+ *       APPLY=1 pnpm db:sanitize-contacts  (writes)
  */
 
 const POC_NAME = "Anurag Joshi";

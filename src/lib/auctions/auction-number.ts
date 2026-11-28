@@ -1,4 +1,4 @@
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../../messages/auctions/messages.js";
 
 const AUCTION_NUMBER_MAX_LENGTH = 50;
 

@@ -3,7 +3,7 @@ import {
   EMD_TYPE_LABELS,
   EMD_NARRATION_TEMPLATES,
   EMD_LEGACY_LOT_RELEASE_REMARKS,
-} from "@auctionit/messages/emd";
+} from "../../messages/emd/messages.js";
 import { env } from "../../env.js";
 import {
   EMD_TYPE_TXN_TYPE,

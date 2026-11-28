@@ -1,4 +1,4 @@
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import {
   GST_RATE_VALUES,
   LOADING_SCOPE_DISPLAY,

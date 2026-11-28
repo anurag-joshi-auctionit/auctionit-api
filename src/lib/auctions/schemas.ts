@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
-import { bidStepLabel } from "@auctionit/lib/bid-increment-vs-price";
-import { parseTimeOfDayString } from "@auctionit/lib/time-of-day";
+import { AuctionsValidationMessages } from "../../messages/auctions/messages.js";
+import { bidStepLabel } from "../../shared/bid-increment-vs-price.js";
+import { parseTimeOfDayString } from "../../shared/time-of-day.js";
 import {
   AUCTION_SCHEDULE_BUCKETS,
   AUCTION_STATUSES,

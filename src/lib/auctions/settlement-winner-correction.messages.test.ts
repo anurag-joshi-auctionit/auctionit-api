@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../../messages/auctions/messages.js";
 
 describe("settlement winner correction messages", () => {
   it("exposes WINNER_NOT_CLIENT_MAPPED", () => {

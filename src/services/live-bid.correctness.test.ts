@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   BidderPortalAuctionMessages,
   LiveBidMessages,
-} from "@auctionit/messages/auctions";
-import { MAX_INCREMENT_STEPS, minProxyMaxFor } from "@auctionit/lib/live-bid-bounds";
+} from "../messages/auctions/messages.js";
+import { MAX_INCREMENT_STEPS, minProxyMaxFor } from "../shared/live-bid-bounds.js";
 import { settleProxies, type Contender } from "../lib/auctions/proxy-settle.js";
 
 /**

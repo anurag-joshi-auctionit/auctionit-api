@@ -17,7 +17,7 @@ import { liveBidService } from "../services/live-bid.service.js";
  *
  * Run (after seed:stress-auctions):
  *
- *   TARGET_RPS=500 DURATION_SEC=30 pnpm --filter @auctionit/api live:stress
+ *   TARGET_RPS=500 DURATION_SEC=30 pnpm live:stress
  *
  * Config:
  *   MODE                "http" (full stack, default) | "direct" (in-process placeBid)

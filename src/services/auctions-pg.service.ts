@@ -65,7 +65,7 @@ import type {
 import {
   AuctionsErrorMessages,
   AuctionsValidationMessages,
-} from "@auctionit/messages/auctions";
+} from "../messages/auctions/messages.js";
 import { AuctionValidationError } from "./auctions-errors.js";
 import {
   assertAuctionDocumentFile,
@@ -83,14 +83,14 @@ import { deleteObject, getObjectBuffer, getSignedDownloadUrl } from "../lib/r2.j
 import { CLIENT_DOCUMENT_TYPE_TNC } from "../db/schema/client-document-types.js";
 import { clampPagination } from "./list-query.js";
 import { getLatestClientDocumentStorageRef } from "./client-documents.service.js";
-import { formatUtcNow } from "@auctionit/lib/date";
-import { bidLimitVsStartPriceError } from "@auctionit/lib/bid-limit-vs-start";
-import { bidIncrementVsPriceError } from "@auctionit/lib/bid-increment-vs-price";
-import { manualBidAmountError } from "@auctionit/lib/live-bid-bounds";
+import { formatUtcNow } from "../shared/date.js";
+import { bidLimitVsStartPriceError } from "../shared/bid-limit-vs-start.js";
+import { bidIncrementVsPriceError } from "../shared/bid-increment-vs-price.js";
+import { manualBidAmountError } from "../shared/live-bid-bounds.js";
 import {
   auctionDateIsoForInstant,
   isLotEndTimeAfterNow,
-} from "@auctionit/lib/lot-schedule";
+} from "../shared/lot-schedule.js";
 import {
   effectiveLotEnd,
   isAuctionDateToday,

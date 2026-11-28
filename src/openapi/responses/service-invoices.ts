@@ -1,5 +1,5 @@
-import { SERVICE_FEE_TYPES } from "@auctionit/messages/clients";
-import { SERVICE_INVOICE_STATUSES, SERVICE_INVOICE_TYPES } from "@auctionit/messages/service-invoices";
+import { SERVICE_FEE_TYPES } from "../../messages/clients/messages.js";
+import { SERVICE_INVOICE_STATUSES, SERVICE_INVOICE_TYPES } from "../../messages/service-invoices/messages.js";
 import { z } from "../zod.js";
 
 // Mirrors ServiceInvoiceListRow / ServiceInvoiceListResult / ServiceInvoiceStats / ServiceInvoiceOutstandingStats

@@ -1,5 +1,5 @@
 import { and, count, desc, eq, inArray, ne, sql, type SQL } from "drizzle-orm";
-import { EmdErrorMessages, EmdUiMessages } from "@auctionit/messages/emd";
+import { EmdErrorMessages, EmdUiMessages } from "../messages/emd/messages.js";
 import { db } from "../db/index.js";
 import { bidders, emdTransactions, paymentTypes, users } from "../db/schema/index.js";
 import { round2, toAmount } from "../lib/emd/constants.js";

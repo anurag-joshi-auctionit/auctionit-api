@@ -5,7 +5,7 @@ import { db } from "../index.js";
  * Create ONE live auction ready for proxy (auto-bid) testing — same shape as
  * seed-live-auction.ts, plus 2+ mapped bidders and optional standing proxies.
  *
- * Run: pnpm --filter @auctionit/api seed:live-proxy-auction
+ * Run: pnpm seed:live-proxy-auction
  *
  * Optional env overrides:
  *   CLIENT_ID      client to attach the auction to (default: first active client)
@@ -290,7 +290,7 @@ async function main() {
     `    AUCTION_ID=${summary.auctionId} LOT_ID=${summary.firstLotId} \\`,
   );
   console.log(`    BIDDER_IDS=${bidderIds} USER_IDS=${userIds} \\`);
-  console.log(`    pnpm --filter @auctionit/api live:load-harness\n`);
+  console.log(`    pnpm live:load-harness\n`);
 
   process.exit(0);
 }

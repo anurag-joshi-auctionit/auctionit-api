@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
-import { LiveBidMessages } from "@auctionit/messages/auctions";
+import { LiveBidMessages } from "../../messages/auctions/messages.js";
 import {
   checkIpRestriction,
   findIpClaimant,

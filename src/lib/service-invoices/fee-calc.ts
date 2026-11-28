@@ -1,4 +1,4 @@
-import type { ServiceFeeType } from "@auctionit/messages/clients";
+import type { ServiceFeeType } from "../../messages/clients/messages.js";
 
 export type FeeCalcInput = {
   serviceFeeType: ServiceFeeType;

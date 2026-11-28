@@ -31,11 +31,11 @@ import { isLoginAvailable } from "../services/users.service.js";
 import {
   BiddersErrorMessages,
   BiddersValidationMessages,
-} from "@auctionit/messages/bidders";
+} from "../messages/bidders/messages.js";
 import {
   AuthErrorMessages,
   AuthValidationMessages,
-} from "@auctionit/messages/auth";
+} from "../messages/auth/messages.js";
 import { passwordComplexitySchema } from "../lib/auth/password-rules.js";
 import { loginThrottle } from "../lib/auth/login-throttle.js";
 import { ipKeyGenerator } from "express-rate-limit";

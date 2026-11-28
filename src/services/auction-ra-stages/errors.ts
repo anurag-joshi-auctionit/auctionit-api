@@ -1,4 +1,4 @@
-import { AuctionRaStagesErrorMessages } from "@auctionit/messages/auction-ra-stages";
+import { AuctionRaStagesErrorMessages } from "../../messages/auction-ra-stages/messages.js";
 
 export class AuctionRaStageNotFoundError extends Error {
   constructor(message: string = AuctionRaStagesErrorMessages.STAGE_NOT_FOUND) {

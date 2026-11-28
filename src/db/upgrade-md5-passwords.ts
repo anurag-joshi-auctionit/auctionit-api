@@ -7,8 +7,8 @@
  *
  * Deploy the API code that verifies `bcrypt_md5` BEFORE running this.
  *
- * Run:  pnpm --filter @auctionit/api db:upgrade-md5-passwords
- *       APPLY=1 pnpm --filter @auctionit/api db:upgrade-md5-passwords
+ * Run:  pnpm db:upgrade-md5-passwords
+ *       APPLY=1 pnpm db:upgrade-md5-passwords
  */
 import { and, asc, eq, gt } from "drizzle-orm";
 import { wrapMd5Hash } from "../auth/hash.js";

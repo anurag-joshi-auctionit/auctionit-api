@@ -1,5 +1,5 @@
 import { and, asc, eq, gte, inArray, lte, sql } from "drizzle-orm";
-import { AdminReportsMessages } from "@auctionit/messages/reports";
+import { AdminReportsMessages } from "../messages/reports/messages.js";
 import { db } from "../db/index.js";
 import {
   benchmarkMaterialLocations,

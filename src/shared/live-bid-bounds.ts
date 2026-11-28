@@ -4,7 +4,7 @@ export const MAX_INCREMENT_STEPS = 50;
 export type { BidDirection } from "./bid-direction.js";
 export { bidDirectionFor, isReverseAuction } from "./bid-direction.js";
 
-import { LiveBidMessages } from "@auctionit/messages/auctions";
+import { LiveBidMessages } from "../messages/auctions/messages.js";
 import type { BidDirection } from "./bid-direction.js";
 import { bidDirectionFor } from "./bid-direction.js";
 import { formatCurrency } from "./currency.js";

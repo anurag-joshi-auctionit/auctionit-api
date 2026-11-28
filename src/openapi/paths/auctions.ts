@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../../messages/auctions/messages.js";
 import { auctionLotWriteSchema } from "../../lib/auction-lot-write-schema.js";
 import {
   auctionDocumentsListQuerySchema,

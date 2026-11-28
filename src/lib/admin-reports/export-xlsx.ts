@@ -1,11 +1,11 @@
-import { formatDate } from "@auctionit/lib/date";
+import { formatDate } from "../../shared/date.js";
 import {
   buildRowsXlsx,
   columnRangeFrom,
   type ExportColumn,
   ignoreNumberStoredAsText,
   writeGeneratedAtRow,
-} from "@auctionit/xlsx-export";
+} from "../../xlsx-export/index.js";
 import ExcelJS from "exceljs";
 import { reportGeneratedAt } from "../reports/report-title.js";
 import type {

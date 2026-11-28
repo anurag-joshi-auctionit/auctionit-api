@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatCurrency } from "@auctionit/lib/currency";
-import { formatDate, formatMonthYearShort } from "@auctionit/lib/date";
+import { formatCurrency } from "../../shared/currency.js";
+import { formatDate, formatMonthYearShort } from "../../shared/date.js";
 import { buildServiceInvoiceEmailHtml } from "./service-invoice-email-template.js";
 
 const baseVars = {

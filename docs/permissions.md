@@ -37,8 +37,8 @@ Reports need both `module.reports` (the module) and the per-report key (`reports
 
 ## Evolving keys
 
-1. Add the key to `packages/authz/src/permission-keys.ts`.
-2. Add catalog metadata in `packages/authz/src/catalog.ts` (label, description, group).
+1. Add the key to `src/authz/permission-keys.ts`.
+2. Add catalog metadata in `src/authz/catalog.ts` (label, description, group).
 3. Restart API (bootstrap upserts catalog from code + creates `role_permissions` rows as `enabled=false`).
 4. Optionally enable defaults in `SEED_ROLE_PERMISSION_DEFAULTS` and re-run `pnpm seed:permissions` (only enables still-disabled rows).
 5. Wire API with `requirePermission` / `requireAnyPermission` and UI with `can()` / nav `permission`.

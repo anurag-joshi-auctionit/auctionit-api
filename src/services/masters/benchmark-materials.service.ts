@@ -1,7 +1,7 @@
 import {
   MastersErrorMessages,
   MastersValidationMessages,
-} from "@auctionit/messages/masters";
+} from "../../messages/masters/messages.js";
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import type {
   BenchmarkMaterialsListParams,
@@ -12,7 +12,7 @@ import type { MasterListResult } from "../../lib/masters/list-query.js";
 import { db } from "../../db/index.js";
 import { benchmarkMaterials } from "../../db/schema/benchmark-materials.js";
 import { listPaginatedMaster } from "./list-paginated.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../../shared/date.js";
 
 export type BenchmarkMaterialMasterDto = {
   id: number;

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { PermissionsValidationMessages } from "@auctionit/messages/permissions";
+import { PermissionsValidationMessages } from "../messages/permissions/messages.js";
 
 const { selectMock, insertMock } = vi.hoisted(() => ({
   selectMock: vi.fn(),

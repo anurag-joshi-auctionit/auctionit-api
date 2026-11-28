@@ -1,7 +1,7 @@
 import {
   BiddersErrorMessages,
   BiddersValidationMessages,
-} from "@auctionit/messages/bidders";
+} from "../messages/bidders/messages.js";
 import type { NextFunction, Request, Response } from "express";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";

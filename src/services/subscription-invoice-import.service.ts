@@ -3,8 +3,8 @@ import {
   SubscriptionsInvoiceImportUiMessages,
   SubscriptionsSuccessMessages,
   SubscriptionsValidationMessages as M,
-} from "@auctionit/messages/subscriptions";
-import type { ImportRowIssue } from "@auctionit/xlsx-import/types";
+} from "../messages/subscriptions/messages.js";
+import type { ImportRowIssue } from "../xlsx-import/types.js";
 import {
   SUB_INVOICE_IMPORT_MAX_ISSUES_IN_RESPONSE,
   SUB_INVOICE_IMPORT_MAX_PDF_BYTES,

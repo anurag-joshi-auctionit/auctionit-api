@@ -10,7 +10,7 @@ import {
   ne,
   sql,
 } from "drizzle-orm";
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import {
   ADDITIONAL_FIELD_DATA_TYPE_LABELS,
   ADDITIONAL_FIELD_FORMAT_LABELS,
@@ -19,23 +19,23 @@ import {
   normalizeAdditionalFieldValue,
   type AdditionalFieldDataType,
   type AdditionalFieldScope,
-} from "@auctionit/messages/clients";
-import { formatUtcNow } from "@auctionit/lib/date";
+} from "../messages/clients/messages.js";
+import { formatUtcNow } from "../shared/date.js";
 import {
   buildHeaderIndexMap,
   cellByHeaderKey,
   isImportRowBlank,
-} from "@auctionit/xlsx-import/headers";
-import { coerceImportCellString } from "@auctionit/xlsx-import/coerce";
-import { readXlsxMatrix } from "@auctionit/xlsx-import/read-xlsx";
+} from "../xlsx-import/headers.js";
+import { coerceImportCellString } from "../xlsx-import/coerce.js";
+import { readXlsxMatrix } from "../xlsx-import/read-xlsx.js";
 import {
   columnRangeFrom,
   ignoreNumberStoredAsText,
-} from "@auctionit/xlsx-export";
+} from "../xlsx-export/index.js";
 import type {
   ImportResult,
   ImportRowIssue,
-} from "@auctionit/xlsx-import/types";
+} from "../xlsx-import/types.js";
 import { db } from "../db/index.js";
 import {
   auctionAdditionalFieldValues,

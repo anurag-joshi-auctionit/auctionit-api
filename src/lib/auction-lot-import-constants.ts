@@ -1,7 +1,7 @@
-import { GST_RATE_VALUES } from "@auctionit/lib/gst-rates";
-import { LOADING_SCOPE_DISPLAY } from "@auctionit/lib/loading-scope";
-import { bidStepLabel } from "@auctionit/lib/bid-increment-vs-price";
-import type { ImportHeaderDef } from "@auctionit/xlsx-import/types";
+import { GST_RATE_VALUES } from "../shared/gst-rates.js";
+import { LOADING_SCOPE_DISPLAY } from "../shared/loading-scope.js";
+import { bidStepLabel } from "../shared/bid-increment-vs-price.js";
+import type { ImportHeaderDef } from "../xlsx-import/types.js";
 
 export const AUCTION_LOT_IMPORT_MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const AUCTION_LOT_IMPORT_MAX_ROWS = 5_000;

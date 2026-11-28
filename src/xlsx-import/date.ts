@@ -1,5 +1,5 @@
-import { parseTimeOfDayString } from "@auctionit/lib/time-of-day";
-import { LiftingClientsValidationMessages } from "@auctionit/messages/lifting-clients";
+import { parseTimeOfDayString } from "../shared/time-of-day.js";
+import { LiftingClientsValidationMessages } from "../messages/lifting-clients/messages.js";
 import { coerceImportCellString } from "./coerce.js";
 
 export type CastImportDateResult =

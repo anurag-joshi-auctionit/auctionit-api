@@ -19,7 +19,7 @@ import {
   type PasswordAlgo,
 } from "../auth/hash.js";
 import { env } from "../env.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../shared/date.js";
 import { sendMail } from "../lib/email.js";
 import { sendSms } from "../lib/sms.js";
 import {

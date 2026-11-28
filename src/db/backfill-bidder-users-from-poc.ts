@@ -4,10 +4,10 @@
  * those columns are dropped. Uses raw SQL so it works while columns still
  * exist in the database.
  *
- * Run:  pnpm --filter @auctionit/api db:backfill-bidder-users-from-poc
- *       APPLY=1 pnpm --filter @auctionit/api db:backfill-bidder-users-from-poc
+ * Run:  pnpm db:backfill-bidder-users-from-poc
+ *       APPLY=1 pnpm db:backfill-bidder-users-from-poc
  *
- * Then on local/staging: APPLY=1 pnpm --filter @auctionit/api db:sanitize-contacts
+ * Then on local/staging: APPLY=1 pnpm db:sanitize-contacts
  */
 import { eq, max, sql } from "drizzle-orm";
 import { env } from "../env.js";
@@ -16,7 +16,7 @@ import { ROLE_CODES, roles } from "./schema/roles.js";
 import { users } from "./schema/users.js";
 import { hashPasswordForStorage } from "../auth/hash.js";
 import { generateTemporaryPassword } from "../lib/auth/password-rules.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../shared/date.js";
 
 const APPLY = process.env.APPLY === "1" || process.env.APPLY === "true";
 const SYSTEM_USER_ID = 1;

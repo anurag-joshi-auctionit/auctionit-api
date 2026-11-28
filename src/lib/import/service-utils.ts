@@ -1,4 +1,4 @@
-import type { ImportRowIssue } from "@auctionit/xlsx-import/types";
+import type { ImportRowIssue } from "../../xlsx-import/types.js";
 
 export function clampPercent(n: number): number {
   return Math.min(100, Math.max(0, Math.round(n)));

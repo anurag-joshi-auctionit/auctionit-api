@@ -1,4 +1,4 @@
-import { readXlsxMatrix } from "@auctionit/xlsx-import/read-xlsx";
+import { readXlsxMatrix } from "../xlsx-import/read-xlsx.js";
 import {
   parseLiftingClientsImportSheetRows,
   type ParseLiftingClientsImportSheetResult,

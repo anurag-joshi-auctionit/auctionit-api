@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import { z } from "zod";
-import { AuthValidationMessages } from "@auctionit/messages/auth";
+import { AuthValidationMessages } from "../../messages/auth/messages.js";
 
 /** Upper + lower + special, length 8–50. */
 export const PASSWORD_COMPLEXITY_REGEX =

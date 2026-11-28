@@ -2,11 +2,11 @@ import { Router } from "express";
 import {
   RolesErrorMessages,
   RolesValidationMessages,
-} from "@auctionit/messages/roles";
+} from "../messages/roles/messages.js";
 import {
   PermissionsErrorMessages,
   PermissionsValidationMessages,
-} from "@auctionit/messages/permissions";
+} from "../messages/permissions/messages.js";
 import {
   requireAuth,
   requireRolesMaster,

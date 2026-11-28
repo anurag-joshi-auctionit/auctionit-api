@@ -1,1 +1,1 @@
-export { formatImportFieldErrors } from "@auctionit/messages/lifting-clients";
+export { formatImportFieldErrors } from "../messages/lifting-clients/messages.js";

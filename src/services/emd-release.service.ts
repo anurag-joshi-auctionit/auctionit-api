@@ -1,6 +1,6 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { formatCurrency } from "@auctionit/lib/currency";
-import { EmdUiMessages } from "@auctionit/messages/emd";
+import { formatCurrency } from "../shared/currency.js";
+import { EmdUiMessages } from "../messages/emd/messages.js";
 import { db } from "../db/index.js";
 import { emdWinningLotReleases } from "../db/schema/index.js";
 import { round2, toAmount } from "../lib/emd/constants.js";

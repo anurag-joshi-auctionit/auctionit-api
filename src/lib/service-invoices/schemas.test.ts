@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ServiceInvoicesValidationMessages as M } from "@auctionit/messages/service-invoices";
+import { ServiceInvoicesValidationMessages as M } from "../../messages/service-invoices/messages.js";
 import {
   accountsServiceInvoiceActionSchema,
   annexureAutoQuerySchema,

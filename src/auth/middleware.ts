@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
-import type { PermissionKey } from "@auctionit/authz";
-import { AuthzErrorMessages } from "@auctionit/messages/authz";
+import type { PermissionKey } from "../authz/index.js";
+import { AuthzErrorMessages } from "../messages/authz/messages.js";
 import { authService, type AuthUser } from "../services/auth.service.js";
 import { sessionCookieName } from "./session-cookie.js";
 import {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { LiveBidMessages } from "@auctionit/messages/auctions";
+import { LiveBidMessages } from "../../messages/auctions/messages.js";
 
 vi.mock("./ip-restriction.js", () => ({ checkIpRestriction: vi.fn().mockResolvedValue(false) }));
 

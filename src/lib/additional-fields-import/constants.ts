@@ -1,4 +1,4 @@
-import type { ImportHeaderDef } from "@auctionit/xlsx-import/types";
+import type { ImportHeaderDef } from "../../xlsx-import/types.js";
 
 export const ADDITIONAL_FIELDS_IMPORT_SHEET = "AdditionalFields";
 export const ADDITIONAL_FIELDS_MASTERS_SHEET = "_masters";

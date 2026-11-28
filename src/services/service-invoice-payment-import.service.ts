@@ -3,8 +3,8 @@ import {
   ServiceInvoicesPaymentImportUiMessages,
   ServiceInvoicesSuccessMessages,
   ServiceInvoicesValidationMessages as M,
-} from "@auctionit/messages/service-invoices";
-import type { ImportRowIssue } from "@auctionit/xlsx-import/types";
+} from "../messages/service-invoices/messages.js";
+import type { ImportRowIssue } from "../xlsx-import/types.js";
 import {
   SI_PAYMENT_IMPORT_MAX_ISSUES_IN_RESPONSE,
   SI_PAYMENT_IMPORT_MAX_ROWS,

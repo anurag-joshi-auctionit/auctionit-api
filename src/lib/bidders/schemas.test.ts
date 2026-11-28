@@ -1,4 +1,4 @@
-import { BiddersValidationMessages } from "@auctionit/messages/bidders";
+import { BiddersValidationMessages } from "../../messages/bidders/messages.js";
 import { describe, expect, it } from "vitest";
 import {
   bidderInfoSchema,

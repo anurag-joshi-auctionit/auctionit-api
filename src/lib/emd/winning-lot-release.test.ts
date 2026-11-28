@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EmdErrorMessages, EmdValidationMessages } from "@auctionit/messages/emd";
+import { EmdErrorMessages, EmdValidationMessages } from "../../messages/emd/messages.js";
 import {
   planWinningLotRelease,
   type HoldingLot,

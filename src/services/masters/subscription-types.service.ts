@@ -1,4 +1,4 @@
-import { SubscriptionsErrorMessages } from "@auctionit/messages/subscriptions";
+import { SubscriptionsErrorMessages } from "../../messages/subscriptions/messages.js";
 import { and, asc, eq, max, ne } from "drizzle-orm";
 import type {
   CreateSubscriptionTypeInput,
@@ -6,7 +6,7 @@ import type {
 } from "../../lib/subscription-types/schemas.js";
 import { db } from "../../db/index.js";
 import { subscriptionTypes } from "../../db/schema/subscription-types.js";
-import { formatUtcNow } from "@auctionit/lib/date";
+import { formatUtcNow } from "../../shared/date.js";
 
 export type SubscriptionTypeDto = {
   id: number;

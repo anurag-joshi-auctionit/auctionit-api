@@ -1,4 +1,4 @@
-import { parseLoadingScope } from "@auctionit/lib/loading-scope";
+import { parseLoadingScope } from "../../shared/loading-scope.js";
 import pg from "pg";
 import { env } from "../../env.js";
 import {

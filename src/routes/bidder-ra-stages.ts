@@ -1,5 +1,5 @@
 import { Router, type Response } from "express";
-import { BidderRaStagesValidationMessages } from "@auctionit/messages/bidder-ra-stages";
+import { BidderRaStagesValidationMessages } from "../messages/bidder-ra-stages/messages.js";
 import { requireAuth, requirePortalRole } from "../auth/middleware.js";
 import { AUCTION_RA_STAGE_KEYS, type AuctionRaStageKey } from "../db/schema/question-templates.js";
 import { anyMemoryUpload, createMemoryUpload } from "../lib/import/index.js";

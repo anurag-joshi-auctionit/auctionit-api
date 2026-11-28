@@ -1,8 +1,8 @@
 import {
   LiftingBidderErrorMessages,
   LiftingBidderValidationMessages,
-} from "@auctionit/messages/lifting-bidders";
-import { datetimeLocalToIso, formatUtcNow } from "@auctionit/lib/date";
+} from "../messages/lifting-bidders/messages.js";
+import { datetimeLocalToIso, formatUtcNow } from "../shared/date.js";
 import {
   and,
   asc,

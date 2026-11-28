@@ -1,4 +1,4 @@
-import { BiddersValidationMessages } from "@auctionit/messages/bidders";
+import { BiddersValidationMessages } from "../../messages/bidders/messages.js";
 import {
   GSTIN_REGEX,
   INDIAN_MOBILE_REGEX,
@@ -8,7 +8,7 @@ import {
   normalizePincodeInput,
   PAN_REGEX,
   PINCODE_REGEX,
-} from "@auctionit/lib/validation";
+} from "../../shared/validation/index.js";
 import { z } from "zod";
 import {
   nullableEmailSchema as buildNullableEmailSchema,

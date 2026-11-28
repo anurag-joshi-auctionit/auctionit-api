@@ -1,4 +1,4 @@
-import { AuctionsValidationMessages } from "@auctionit/messages/auctions";
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import { isReverseAuction } from "./bid-direction.js";
 
 export const BID_STEP_LABEL_INCREMENT = "Bid Increment";

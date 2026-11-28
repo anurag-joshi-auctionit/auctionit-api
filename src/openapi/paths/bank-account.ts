@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BiddersValidationMessages } from "@auctionit/messages/bidders";
+import { BiddersValidationMessages } from "../../messages/bidders/messages.js";
 import { bidderBankAccountBodySchema } from "../../lib/bidders/schemas.js";
 import { BinaryFile, ErrorBody, IdParam, ValidationErrorBody } from "../common.js";
 import { documentRouter } from "../define.js";

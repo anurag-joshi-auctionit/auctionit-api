@@ -22,7 +22,7 @@ import {
   type EntityOptionIdsResult,
 } from "../lib/options-query.js";
 import { currentlyBlockedBidderIdsForClient } from "../lib/bidders/blocked-for-client.js";
-import { BiddersErrorMessages } from "@auctionit/messages/bidders";
+import { BiddersErrorMessages } from "../messages/bidders/messages.js";
 import type {
   BidderBlocksListParams,
   BidderExemptionsListParams,
@@ -46,7 +46,7 @@ import { clampPagination } from "./list-query.js";
 import { locationsService } from "./locations.service.js";
 import { bidderUsersService } from "./users.service.js";
 import { buildBidderVan } from "../lib/bidders/van.js";
-import { formatUtcNow, last30IstDateRange } from "@auctionit/lib/date";
+import { formatUtcNow, last30IstDateRange } from "../shared/date.js";
 import {
   detachBidderFromUnstartedLots,
   type DetachUnstartedResult,

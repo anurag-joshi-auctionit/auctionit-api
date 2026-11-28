@@ -1,4 +1,4 @@
-import type { WinnerRankLabel } from "@auctionit/lib/winner-rank";
+import type { WinnerRankLabel } from "../../shared/winner-rank.js";
 
 export type ServiceInvoiceAnnexureLine = {
   lineOrder: number;
