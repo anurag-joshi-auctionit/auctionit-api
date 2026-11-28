@@ -20,7 +20,7 @@
     "openapi:generate": "tsx src/scripts/openapi-generate.ts",
     "openapi:check": "tsx src/scripts/openapi-check.ts",
     "openapi:verify": "tsx src/scripts/openapi-verify.ts",
-    "test": "vitest run src",
+    "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:pull": "drizzle-kit pull",
     "db:push": "drizzle-kit push",
@@ -111,7 +111,8 @@
     "seed:notification-types": "tsx src/db/seed/seed-notification-types.ts",
     "seed:notification-email-backfill": "tsx src/db/seed/seed-notification-email-backfill.ts",
     "clean:db": "tsx src/db/seed/clean.ts",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "test:db": "VITEST_LOAD_DOTENV=1 vitest run --config vitest.db.config.ts"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^7.3.4",

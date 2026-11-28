@@ -1,6 +1,13 @@
 import dotenv from "dotenv";
-dotenv.config();
-dotenv.config({ path: ".env.local", override: true });
+
+// Tests must be hermetic: .env.local is loaded with override:true, so without
+// this guard a developer's real DATABASE_URL and LEGACY_* paths would clobber
+// whatever a test sets on process.env - pointing tests at the staging database
+// and at live HTTP endpoints. Test env comes from vitest.setup.ts instead.
+if (!process.env.VITEST || process.env.VITEST_LOAD_DOTENV === "1") {
+  dotenv.config();
+  dotenv.config({ path: ".env.local", override: true });
+}
 import { z } from "zod";
 
 const boolFromEnv = z
