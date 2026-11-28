@@ -111,10 +111,7 @@ export const requiredGstinSchema = requiredNormalized(
 );
 
 export const locationIdSchema = z
-  .number({
-    required_error: ClientsValidationMessages.LOCATION_REQUIRED,
-    invalid_type_error: ClientsValidationMessages.LOCATION_REQUIRED,
-  })
+  .number({ error: ClientsValidationMessages.LOCATION_REQUIRED })
   .int()
   .positive(ClientsValidationMessages.LOCATION_REQUIRED);
 
@@ -125,15 +122,9 @@ export const requiredMaterialIdsSchema = materialIdsSchema.min(
   ClientsValidationMessages.MATERIALS_REQUIRED,
 );
 
-export const serviceFeeTypeSchema = z.enum(SERVICE_FEE_TYPES, {
-  required_error: ClientsValidationMessages.SERVICE_FEE_TYPE_REQUIRED,
-  invalid_type_error: ClientsValidationMessages.SERVICE_FEE_TYPE_REQUIRED,
-});
+export const serviceFeeTypeSchema = z.enum(SERVICE_FEE_TYPES, { error: ClientsValidationMessages.SERVICE_FEE_TYPE_REQUIRED });
 
-export const requiredServiceFeeValueSchema = z.number({
-  required_error: ClientsValidationMessages.SERVICE_FEE_VALUE_REQUIRED,
-  invalid_type_error: ClientsValidationMessages.SERVICE_FEE_VALUE_REQUIRED,
-});
+export const requiredServiceFeeValueSchema = z.number({ error: ClientsValidationMessages.SERVICE_FEE_VALUE_REQUIRED });
 
 function serviceFeeValueIssueMessage(type: ServiceFeeType): string {
   if (type === "service_percentage") {
@@ -157,10 +148,7 @@ export const requiredCommaSeparatedEmails = (
   requiredMessage: string = ClientsValidationMessages.POC_EMAIL_REQUIRED,
 ) =>
   z
-    .string({
-      required_error: requiredMessage,
-      invalid_type_error: requiredMessage,
-    })
+    .string({ error: requiredMessage })
     .trim()
     .max(max)
     .superRefine((value, ctx) => {
@@ -497,10 +485,7 @@ export type CreateClientInput = z.infer<typeof createClientSchema>;
 
 export const clientDocumentUploadFieldsSchema = z.object({
   documentTypeId: z.coerce
-    .number({
-      required_error: ClientsValidationMessages.DOCUMENT_TYPE_REQUIRED,
-      invalid_type_error: ClientsValidationMessages.DOCUMENT_TYPE_REQUIRED,
-    })
+    .number({ error: ClientsValidationMessages.DOCUMENT_TYPE_REQUIRED })
     .int()
     .positive(ClientsValidationMessages.DOCUMENT_TYPE_REQUIRED),
 });
@@ -511,9 +496,7 @@ export type ClientDocumentUploadFields = z.infer<
 
 export const additionalFieldBodySchema = z.object({
   label: z
-    .string({
-      required_error: ClientsValidationMessages.ADDITIONAL_FIELD_LABEL_REQUIRED,
-    })
+    .string({ error: ClientsValidationMessages.ADDITIONAL_FIELD_LABEL_REQUIRED })
     .trim()
     .min(1, ClientsValidationMessages.ADDITIONAL_FIELD_LABEL_REQUIRED)
     .max(
@@ -521,14 +504,10 @@ export const additionalFieldBodySchema = z.object({
       ClientsValidationMessages.ADDITIONAL_FIELD_LABEL_MAX,
     ),
   scope: z.enum(ADDITIONAL_FIELD_SCOPES, {
-    errorMap: () => ({
-      message: ClientsValidationMessages.ADDITIONAL_FIELD_SCOPE_REQUIRED,
-    }),
+    error: ClientsValidationMessages.ADDITIONAL_FIELD_SCOPE_REQUIRED,
   }),
   dataType: z.enum(ADDITIONAL_FIELD_DATA_TYPES, {
-    errorMap: () => ({
-      message: ClientsValidationMessages.ADDITIONAL_FIELD_TYPE_REQUIRED,
-    }),
+    error: ClientsValidationMessages.ADDITIONAL_FIELD_TYPE_REQUIRED,
   }),
   displayOrder: z
     .number()

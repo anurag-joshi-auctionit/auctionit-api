@@ -1,3 +1,9 @@
+// Side-effect import: restores zod 3's default message wording under zod 4.
+// env.ts is the most universally imported module here, so this runs before any
+// schema parses in the server, the workers, the scripts and the tests.
+import { installZodErrorMap } from "./zod-setup.js";
+installZodErrorMap();
+
 import dotenv from "dotenv";
 
 // Tests must be hermetic: .env.local is loaded with override:true, so without

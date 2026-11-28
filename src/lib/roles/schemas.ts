@@ -6,7 +6,7 @@ import { PermissionsValidationMessages } from "../../messages/permissions/messag
 export const ROLE_CODE_RE = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
 
 const roleCodeSchema = z
-  .string({ required_error: RolesValidationMessages.CODE_REQUIRED })
+  .string({ error: RolesValidationMessages.CODE_REQUIRED })
   .trim()
   .min(1, RolesValidationMessages.CODE_REQUIRED)
   .max(64, RolesValidationMessages.CODE_TOO_LONG)

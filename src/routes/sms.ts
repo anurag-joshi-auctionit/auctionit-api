@@ -26,7 +26,7 @@ const sendSchema = z.object({
     .string()
     .trim()
     .regex(/^[0-9]{10,15}$/, SmsValidationMessages.MOBILE_INVALID),
-  variables: z.record(z.string()).default({}),
+  variables: z.record(z.string(), z.string()).default({}),
 });
 
 router.post("/send", async (req, res, next) => {

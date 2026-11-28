@@ -26,27 +26,18 @@ export function istTodayDateOnly(now = new Date()): string {
 
 const requiredPositiveInt = (message: string) =>
   z.coerce
-    .number({
-      required_error: message,
-      invalid_type_error: message,
-    })
+    .number({ error: message })
     .int(message)
     .positive(message);
 
 const requiredPositiveAmount = z.coerce
-  .number({
-    required_error: M.AMOUNT_REQUIRED,
-    invalid_type_error: M.AMOUNT_REQUIRED,
-  })
+  .number({ error: M.AMOUNT_REQUIRED })
   .finite()
   .positive(M.AMOUNT_MUST_BE_POSITIVE);
 
 const requiredIsoDate = (requiredMessage: string, invalidMessage: string) =>
   z
-    .string({
-      required_error: requiredMessage,
-      invalid_type_error: requiredMessage,
-    })
+    .string({ error: requiredMessage })
     .trim()
     .min(1, requiredMessage)
     .refine(isValidIsoDateOnly, invalidMessage);
@@ -54,7 +45,12 @@ const requiredIsoDate = (requiredMessage: string, invalidMessage: string) =>
 /** Empty / missing → null; otherwise must be a real calendar date. */
 const optionalIsoDate = (invalidMessage: string) =>
   z
-    .union([z.string(), z.null(), z.undefined()])
+    // .optional() rather than a z.undefined() union member: zod 4 requires the
+    // key to be *marked* optional, and a union that merely accepts undefined
+    // fails a missing key with "expected nonoptional". The transform still runs
+    // on undefined, so a missing key keeps normalising to null as before.
+    .union([z.string(), z.null()])
+    .optional()
     .transform((v) => {
       if (v == null) return null;
       const t = String(v).trim();
@@ -64,7 +60,12 @@ const optionalIsoDate = (invalidMessage: string) =>
 
 const optionalMaxString = (max: number, maxMessage: string) =>
   z
-    .union([z.string(), z.null(), z.undefined()])
+    // .optional() rather than a z.undefined() union member: zod 4 requires the
+    // key to be *marked* optional, and a union that merely accepts undefined
+    // fails a missing key with "expected nonoptional". The transform still runs
+    // on undefined, so a missing key keeps normalising to null as before.
+    .union([z.string(), z.null()])
+    .optional()
     .transform((v) => {
       if (v == null) return null;
       const t = String(v).trim();
@@ -78,10 +79,7 @@ const requiredMaxString = (
   maxMessage: string,
 ) =>
   z
-    .string({
-      required_error: requiredMessage,
-      invalid_type_error: requiredMessage,
-    })
+    .string({ error: requiredMessage })
     .trim()
     .min(1, requiredMessage)
     .max(max, maxMessage);
@@ -123,10 +121,7 @@ export const subscriptionsListQuerySchema = z.object({
 export type SubscriptionsListQuery = z.infer<typeof subscriptionsListQuerySchema>;
 
 export const accountsSubscriptionInvoiceActionSchema = z.object({
-  status: z.enum(["recheck", "cancelled"], {
-    required_error: M.STATUS_REQUIRED,
-    invalid_type_error: M.ACCOUNTS_STATUS_INVALID,
-  }),
+  status: z.enum(["recheck", "cancelled"], { error: (iss) => (iss.input === undefined ? M.STATUS_REQUIRED : M.ACCOUNTS_STATUS_INVALID) }),
 });
 
 export type AccountsSubscriptionInvoiceAction = z.infer<
@@ -134,10 +129,7 @@ export type AccountsSubscriptionInvoiceAction = z.infer<
 >;
 
 export const adminSubscriptionInvoiceStatusSchema = z.object({
-  status: z.enum(["requested"], {
-    required_error: M.STATUS_REQUIRED,
-    invalid_type_error: M.ADMIN_STATUS_INVALID,
-  }),
+  status: z.enum(["requested"], { error: (iss) => (iss.input === undefined ? M.STATUS_REQUIRED : M.ADMIN_STATUS_INVALID) }),
 });
 
 export type AdminSubscriptionInvoiceStatusAction = z.infer<
@@ -180,10 +172,7 @@ export function parseSubscriptionExportIds(
 
 export const subscriptionInvoiceUploadFieldsSchema = z.object({
   invoiceNumber: z
-    .string({
-      required_error: M.INVOICE_NUMBER_REQUIRED,
-      invalid_type_error: M.INVOICE_NUMBER_REQUIRED,
-    })
+    .string({ error: M.INVOICE_NUMBER_REQUIRED })
     .trim()
     .min(1, M.INVOICE_NUMBER_REQUIRED)
     .max(30, M.INVOICE_NUMBER_MAX)
@@ -277,12 +266,15 @@ export const subscriptionPaymentFieldsSchema =
   );
 
 /** Admin POST /admin/subscriptions — includes bidderId. */
+/** Unrefined base, exported so the OpenAPI layer can re-describe a field
+ *  without extending a refined object (zod 4 refuses that). */
+export const createSubscriptionBodyObjectSchema =
+  subscriptionPaymentFieldsObjectSchema.extend({
+    bidderId: requiredPositiveInt(M.BIDDER_REQUIRED),
+  });
+
 export const createSubscriptionBodySchema =
-  subscriptionPaymentFieldsObjectSchema
-    .extend({
-      bidderId: requiredPositiveInt(M.BIDDER_REQUIRED),
-    })
-    .superRefine(refinePeriodOnOrAfterPaymentMonth);
+  createSubscriptionBodyObjectSchema.superRefine(refinePeriodOnOrAfterPaymentMonth);
 
 export type CreateSubscriptionBody = z.infer<typeof createSubscriptionBodySchema>;
 
@@ -290,12 +282,14 @@ export type CreateSubscriptionBody = z.infer<typeof createSubscriptionBodySchema
  * Admin PATCH /admin/subscriptions/:id — payment fields only (bidder locked).
  * Saving a recheck invoice returns it to requested.
  */
+/** Unrefined base; see createSubscriptionBodyObjectSchema. */
+export const updateSubscriptionBodyObjectSchema =
+  subscriptionPaymentFieldsObjectSchema.extend({
+    status: z.enum(["requested"]).optional(),
+  });
+
 export const updateSubscriptionBodySchema =
-  subscriptionPaymentFieldsObjectSchema
-    .extend({
-      status: z.enum(["requested"]).optional(),
-    })
-    .superRefine(refinePeriodOnOrAfterPaymentMonth);
+  updateSubscriptionBodyObjectSchema.superRefine(refinePeriodOnOrAfterPaymentMonth);
 
 export type UpdateSubscriptionBody = z.infer<typeof updateSubscriptionBodySchema>;
 

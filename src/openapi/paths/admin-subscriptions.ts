@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   accountsSubscriptionInvoiceActionSchema,
   adminSubscriptionInvoiceStatusSchema,
+  createSubscriptionBodyObjectSchema,
   createSubscriptionBodySchema,
   sendSubscriptionPaymentLinkBodySchema,
   subscriptionBiddersListQuerySchema,
@@ -9,6 +10,7 @@ import {
   subscriptionStatsQuerySchema,
   subscriptionsExportQuerySchema,
   subscriptionsListQuerySchema,
+  updateSubscriptionBodyObjectSchema,
   updateSubscriptionBodySchema,
 } from "../../lib/subscriptions/schemas.js";
 import { BinaryFile, ErrorBody, IdParam, ValidationErrorBody } from "../common.js";
@@ -52,8 +54,8 @@ const remarksDoc = z
   .nullable()
   .optional()
   .openapi({ description: "Blank is stored as null." });
-const createSubscriptionBodyDoc = createSubscriptionBodySchema.innerType().extend({ remarks: remarksDoc });
-const updateSubscriptionBodyDoc = updateSubscriptionBodySchema.innerType().extend({ remarks: remarksDoc });
+const createSubscriptionBodyDoc = createSubscriptionBodyObjectSchema.extend({ remarks: remarksDoc });
+const updateSubscriptionBodyDoc = updateSubscriptionBodyObjectSchema.extend({ remarks: remarksDoc });
 
 const bulkSendEmailSchema = z.object({
   ids: z.array(z.coerce.number().int().positive()).min(1).max(200),

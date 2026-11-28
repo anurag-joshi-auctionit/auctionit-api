@@ -949,7 +949,11 @@ class BidderUsersService {
 
   async listForBidder(
     bidderId: number,
-    opts: EntityUsersListParams = { page: 1, pageSize: 10 },
+    // zod 4 types `isActive` as a required key of `boolean | undefined`
+    // because .optional().transform() is a pipe that always runs. At runtime
+    // parsing {} still omits the key entirely, so this is type-level only and
+    // reading opts.isActive is undefined either way.
+    opts: EntityUsersListParams = { page: 1, pageSize: 10, isActive: undefined },
   ): Promise<EntityUsersListResult> {
     await this.requireBidder(bidderId);
 
@@ -1084,7 +1088,11 @@ class ClientUsersService {
 
   async listForClient(
     clientId: number,
-    opts: EntityUsersListParams = { page: 1, pageSize: 10 },
+    // zod 4 types `isActive` as a required key of `boolean | undefined`
+    // because .optional().transform() is a pipe that always runs. At runtime
+    // parsing {} still omits the key entirely, so this is type-level only and
+    // reading opts.isActive is undefined either way.
+    opts: EntityUsersListParams = { page: 1, pageSize: 10, isActive: undefined },
   ): Promise<EntityUsersListResult> {
     await this.requireClient(clientId);
 

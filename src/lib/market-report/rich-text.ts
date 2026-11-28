@@ -26,24 +26,29 @@ const markSchema = z.object({
   type: z.enum(["bold", "italic", "underline", "strike"]),
 });
 
-export const richTextNodeSchema: z.ZodType<RichTextNode> = z.lazy(() =>
-  z.object({
-    type: z.enum([
-      "doc",
-      "paragraph",
-      "heading",
-      "bulletList",
-      "orderedList",
-      "listItem",
-      "text",
-      "hardBreak",
-    ]),
-    text: z.string().optional(),
-    attrs: z.record(z.unknown()).optional(),
-    marks: z.array(markSchema).optional(),
-    content: z.array(richTextNodeSchema).optional(),
-  }),
-);
+/**
+ * Recursive via a getter, which is zod 4's pattern for self-reference. The
+ * previous `z.ZodType<RichTextNode> = z.lazy(...)` form relied on an explicit
+ * annotation whose Input defaulted in a way that no longer satisfies .pipe().
+ */
+export const richTextNodeSchema = z.object({
+  type: z.enum([
+    "doc",
+    "paragraph",
+    "heading",
+    "bulletList",
+    "orderedList",
+    "listItem",
+    "text",
+    "hardBreak",
+  ]),
+  text: z.string().optional(),
+  attrs: z.record(z.string(), z.unknown()).optional(),
+  marks: z.array(markSchema).optional(),
+  get content() {
+    return z.array(richTextNodeSchema).optional();
+  },
+});
 
 function measure(node: RichTextNode): { nodes: number; textLength: number } {
   let nodes = 1;

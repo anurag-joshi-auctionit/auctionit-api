@@ -19,7 +19,9 @@ const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
  * flat object, so the docs merge the same fields (the from/to refinements are described in prose).
  */
 function rangeWith<T extends z.ZodRawShape>(extra: z.ZodObject<T>) {
-  return closedDateRangeQuerySchema.innerType().merge(extra);
+  // .safeExtend, not .merge/.extend: zod 4 refuses both on an object that
+  // carries refinements, and closedDateRangeQuerySchema refines from/to.
+  return closedDateRangeQuerySchema.safeExtend(extra.shape);
 }
 
 // Recreated from src/routes/client-reports.ts.

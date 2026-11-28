@@ -25,9 +25,7 @@ function preprocessLoadingScope(v: unknown): unknown {
 }
 
 const loadingScopeEnumZod = z.enum(LOADING_SCOPE_VALUES, {
-  errorMap: () => ({
-    message: AuctionsValidationMessages.LOADING_SCOPE_INVALID,
-  }),
+  error: AuctionsValidationMessages.LOADING_SCOPE_INVALID,
 });
 
 /** Empty string → null. Accepts `null` or `buyer` | `seller`. */
@@ -74,10 +72,7 @@ export function lotTimeOfDayZod(requiredMessage: string) {
       return normalizeLotTimeOfDay(trimmed) ?? trimmed;
     },
     z
-      .string({
-        required_error: requiredMessage,
-        invalid_type_error: requiredMessage,
-      })
+      .string({ error: requiredMessage })
       .superRefine((val, ctx) => {
         if (!val) {
           ctx.addIssue({
@@ -127,31 +122,18 @@ export function createAuctionLotWriteSchema(
         .optional(),
       gstPercentage: gstRateZod,
       tcsPercentage: z
-        .number({
-          required_error: AuctionsValidationMessages.TCS_PERCENTAGE_REQUIRED,
-          invalid_type_error: AuctionsValidationMessages.TCS_PERCENTAGE_REQUIRED,
-        })
+        .number({ error: AuctionsValidationMessages.TCS_PERCENTAGE_REQUIRED })
         .nonnegative(
           AuctionsValidationMessages.TCS_PERCENTAGE_MUST_BE_NON_NEGATIVE,
         ),
       startBidPrice: z
-        .number({
-          required_error: AuctionsValidationMessages.START_BID_PRICE_REQUIRED,
-          invalid_type_error: AuctionsValidationMessages.START_BID_PRICE_REQUIRED,
-        })
+        .number({ error: AuctionsValidationMessages.START_BID_PRICE_REQUIRED })
         .positive(AuctionsValidationMessages.START_BID_PRICE_MUST_BE_POSITIVE),
       bidLimit: z
-        .number({
-          required_error: AuctionsValidationMessages.BID_LIMIT_REQUIRED,
-          invalid_type_error: AuctionsValidationMessages.BID_LIMIT_REQUIRED,
-        })
+        .number({ error: AuctionsValidationMessages.BID_LIMIT_REQUIRED })
         .positive(AuctionsValidationMessages.BID_LIMIT_MUST_BE_POSITIVE),
       bidIncrement: z
-        .number({
-          required_error: AuctionsValidationMessages.BID_STEP_MUST_BE_POSITIVE(label),
-          invalid_type_error:
-            AuctionsValidationMessages.BID_STEP_MUST_BE_POSITIVE(label),
-        })
+        .number({ error: AuctionsValidationMessages.BID_STEP_MUST_BE_POSITIVE(label) })
         .positive(AuctionsValidationMessages.BID_STEP_MUST_BE_POSITIVE(label)),
       lotStartTime: lotTimeOfDayZod(
         AuctionsValidationMessages.LOT_START_TIME_REQUIRED,
@@ -161,10 +143,7 @@ export function createAuctionLotWriteSchema(
       ),
       loadingScope: loadingScopeZod,
       displayOrder: z
-        .number({
-          required_error: AuctionsValidationMessages.DISPLAY_ORDER_REQUIRED,
-          invalid_type_error: AuctionsValidationMessages.DISPLAY_ORDER_REQUIRED,
-        })
+        .number({ error: AuctionsValidationMessages.DISPLAY_ORDER_REQUIRED })
         .positive(AuctionsValidationMessages.DISPLAY_ORDER_MUST_BE_POSITIVE),
       remark: z.string().trim().max(200),
       itemId: z
@@ -172,10 +151,7 @@ export function createAuctionLotWriteSchema(
         .int()
         .positive(AuctionsValidationMessages.ITEM_REQUIRED),
       quantity: z
-        .number({
-          required_error: AuctionsValidationMessages.QUANTITY_REQUIRED,
-          invalid_type_error: AuctionsValidationMessages.QUANTITY_REQUIRED,
-        })
+        .number({ error: AuctionsValidationMessages.QUANTITY_REQUIRED })
         .nonnegative(AuctionsValidationMessages.QUANTITY_MUST_BE_NON_NEGATIVE),
       uomCode: z
         .string()

@@ -33,10 +33,7 @@ export function nullableNormalized(
 
 export function requiredString(message: string) {
   return z
-    .string({
-      required_error: message,
-      invalid_type_error: message,
-    })
+    .string({ error: message })
     .trim()
     .min(1, message);
 }

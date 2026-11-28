@@ -15,7 +15,7 @@ const r = documentRouter("/auctions/me");
 // Recreated from `listQuerySchema` in src/routes/bidder-auctions.ts (defined inline there as
 // `closedDateRangeQuerySchema.and(z.object({ bucket }))`). Flattened to one object here because
 // OpenAPI query params can't be derived from an intersection; the from/to pairing refinement still applies.
-const bidderAuctionsListQuerySchema = closedDateRangeQuerySchema.innerType().extend({
+const bidderAuctionsListQuerySchema = closedDateRangeQuerySchema.extend({
   bucket: z.enum(["today", "future", "closed"]).default("today"),
 });
 

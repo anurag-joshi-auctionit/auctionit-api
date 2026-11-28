@@ -119,7 +119,7 @@ export const AuthFlowErrorBody = z
     error: z.string(),
     code: AuthErrorCode,
     fieldErrors: z
-      .record(z.array(z.string()))
+      .record(z.string(), z.array(z.string()))
       .optional()
       .openapi({
         description:

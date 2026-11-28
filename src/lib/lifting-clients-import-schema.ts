@@ -56,20 +56,14 @@ export const liftingClientsImportRowSchema = z.object({
   auctionName: z.string().trim().min(1, V.AUCTION_NAME_REQUIRED),
   lotNumber: z.string().trim().min(1, V.LOT_NUMBER_REQUIRED),
   liftedQty: z
-    .number({
-      required_error: V.LIFTED_QTY_REQUIRED,
-      invalid_type_error: V.LIFTED_QTY_NOT_NUMBER,
-    })
+    .number({ error: (iss) => (iss.input === undefined ? V.LIFTED_QTY_REQUIRED : V.LIFTED_QTY_NOT_NUMBER) })
     .min(0, V.LIFTED_QTY_CANNOT_BE_NEGATIVE),
   liftedDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, V.LIFTED_DATE_MUST_BE_ISO)
     .refine((v) => v <= istTodayDateOnly(), V.LIFTED_DATE_FUTURE),
   dispositionStatus: z.coerce
-    .number({
-      required_error: V.DISPOSITION_INVALID,
-      invalid_type_error: V.DISPOSITION_INVALID,
-    })
+    .number({ error: V.DISPOSITION_INVALID })
     .int(V.DISPOSITION_INVALID)
     .positive(V.DISPOSITION_INVALID)
     .optional(),

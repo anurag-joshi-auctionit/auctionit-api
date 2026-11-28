@@ -175,7 +175,7 @@ export const AdminReportAuctionDetails = z
         winningBidder: z.string().nullable(),
         bidCount: z.number().int(),
         bidderCount: z.number().int(),
-        additionalValues: z.record(z.string()).openapi({
+        additionalValues: z.record(z.string(), z.string()).openapi({
           description: "Display values keyed by `additionalFields[].key` (dates as DD-MM-YYYY); auction-level values repeat on every lot.",
         }),
       }),
@@ -274,7 +274,7 @@ export const AdminReportBenchmark = z
       .array(
         z.object({
           date: z.string().openapi({ description: "`YYYY-MM-DD`." }),
-          prices: z.record(z.number()).openapi({
+          prices: z.record(z.string(), z.number()).openapi({
             description: "INR price keyed by `comboId`; a missing key means no price was entered for that date.",
           }),
         }),

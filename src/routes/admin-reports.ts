@@ -217,10 +217,7 @@ const MAX_BENCHMARK_RANGE_DAYS = 366;
 const benchmarkReportQuerySchema = closedDateRangeQuerySchema.and(
   z.object({
     material: z
-      .string({
-        required_error: AdminReportsMessages.BENCHMARK_MATERIAL_REQUIRED,
-        invalid_type_error: AdminReportsMessages.BENCHMARK_MATERIAL_REQUIRED,
-      })
+      .string({ error: AdminReportsMessages.BENCHMARK_MATERIAL_REQUIRED })
       .trim()
       .min(1, AdminReportsMessages.BENCHMARK_MATERIAL_REQUIRED)
       .max(500, AdminReportsMessages.BENCHMARK_MATERIAL_REQUIRED),
@@ -271,16 +268,13 @@ const marketAuctionsQuerySchema = z.object({
 
 function requiredIdSchema(message: string) {
   return z.coerce
-    .number({ required_error: message, invalid_type_error: message })
+    .number({ error: message })
     .int(message)
     .positive(message);
 }
 
 const requiredDateSchema = z
-  .string({
-    required_error: AdminReportsMessages.DATE_RANGE_REQUIRED,
-    invalid_type_error: AdminReportsMessages.DATE_RANGE_REQUIRED,
-  })
+  .string({ error: AdminReportsMessages.DATE_RANGE_REQUIRED })
   .min(1, AdminReportsMessages.DATE_RANGE_REQUIRED);
 
 const marketBenchmarkRowSchema = z.object({
@@ -297,10 +291,7 @@ const marketBenchmarkRowSchema = z.object({
  * Resolves to the selected combo ids.
  */
 const marketBenchmarksSchema = z
-  .array(marketBenchmarkRowSchema, {
-    required_error: AdminReportsMessages.MARKET_BENCHMARK_ROW_REQUIRED,
-    invalid_type_error: AdminReportsMessages.MARKET_BENCHMARK_ROW_REQUIRED,
-  })
+  .array(marketBenchmarkRowSchema, { error: AdminReportsMessages.MARKET_BENCHMARK_ROW_REQUIRED })
   .max(MAX_MARKET_BENCHMARK_ROWS, AdminReportsMessages.MARKET_BENCHMARK_ROWS_MAX)
   .superRefine((rows, ctx) => {
     if (rows.some((r) => r.material && r.comboId == null)) {

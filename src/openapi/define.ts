@@ -1,4 +1,4 @@
-import type { AnyZodObject, ZodTypeAny } from "zod";
+import type { ZodObject, ZodTypeAny } from "zod";
 
 export type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
 
@@ -17,7 +17,7 @@ export type RouteDoc = {
   /** Markdown. Access requirements are appended automatically from the middleware. */
   description?: string;
   /** Overrides the auto-derived path params (`:id`-style names ending in "id" become positive ints). */
-  params?: AnyZodObject;
+  params?: ZodObject;
   /** Usually the exact schema the handler `safeParse`s `req.query` with. */
   query?: ZodTypeAny;
   /** Usually the exact schema the handler `safeParse`s `req.body` with. */

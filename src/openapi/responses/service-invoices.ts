@@ -121,7 +121,7 @@ export const ServiceInvoiceImportIssue = z
     rowNumber: z.number().int(),
     kind: z.enum(["error", "skipped", "uploaded"]),
     reason: z.string(),
-    fieldErrors: z.record(z.array(z.string())).optional(),
+    fieldErrors: z.record(z.string(), z.array(z.string())).optional(),
   })
   .openapi("ServiceInvoiceImportIssue");
 

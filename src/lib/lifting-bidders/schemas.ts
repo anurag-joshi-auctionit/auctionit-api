@@ -5,10 +5,7 @@ const V = LiftingBidderValidationMessages;
 
 export const liftingEngagementBodySchema = z.object({
   dispositionStatus: z.coerce
-    .number({
-      required_error: V.DISPOSITION_REQUIRED,
-      invalid_type_error: V.DISPOSITION_INVALID,
-    })
+    .number({ error: (iss) => (iss.input === undefined ? V.DISPOSITION_REQUIRED : V.DISPOSITION_INVALID) })
     .int(V.DISPOSITION_INVALID)
     .positive(V.DISPOSITION_INVALID),
   notes: z.string().trim().min(1, V.NOTES_REQUIRED).max(4000, V.NOTES_MAX),

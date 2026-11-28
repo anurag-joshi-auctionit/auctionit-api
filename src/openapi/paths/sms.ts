@@ -15,7 +15,7 @@ const smsSendSchema = z.object({
     .trim()
     .regex(/^[0-9]{10,15}$/, SmsValidationMessages.MOBILE_INVALID),
   variables: z
-    .record(z.string())
+    .record(z.string(), z.string())
     .default({})
     .describe("Values for the template's `{placeholder}` variables, keyed by name."),
 });

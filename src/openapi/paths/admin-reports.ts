@@ -31,7 +31,9 @@ const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.doc
  * flat object, so the docs merge the same fields (the from/to refinements are described in prose).
  */
 function rangeWith<T extends z.ZodRawShape>(extra: z.ZodObject<T>) {
-  return closedDateRangeQuerySchema.innerType().merge(extra);
+  // .safeExtend, not .merge/.extend: zod 4 refuses both on an object that
+  // carries refinements, and closedDateRangeQuerySchema refines from/to.
+  return closedDateRangeQuerySchema.safeExtend(extra.shape);
 }
 
 // ---- Request schemas recreated from src/routes/admin-reports.ts ----
@@ -106,7 +108,7 @@ const marketAuctionsQuerySchema = z.object({
 
 const reportRangeBodySchema = closedDateRangeQuerySchema;
 
-const liftingExportBodySchema = closedDateRangeQuerySchema.innerType().extend({
+const liftingExportBodySchema = closedDateRangeQuerySchema.extend({
   clientIds: z
     .array(z.number().int().positive())
     .optional()
@@ -117,7 +119,7 @@ const liftingExportBodySchema = closedDateRangeQuerySchema.innerType().extend({
 const richTextDoc = z
   .object({
     type: z.literal("doc"),
-    content: z.array(z.record(z.unknown())).optional(),
+    content: z.array(z.record(z.string(), z.unknown())).optional(),
   })
   .passthrough()
   .describe(

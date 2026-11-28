@@ -62,10 +62,7 @@ export const requiredStr = (max: number, message: string) =>
   requiredString(message).max(max);
 
 export const locationIdSchema = z
-  .number({
-    required_error: BiddersValidationMessages.LOCATION_REQUIRED,
-    invalid_type_error: BiddersValidationMessages.LOCATION_REQUIRED,
-  })
+  .number({ error: BiddersValidationMessages.LOCATION_REQUIRED })
   .int()
   .positive(BiddersValidationMessages.LOCATION_REQUIRED);
 
@@ -294,10 +291,7 @@ export type BidderInfoInput = z.infer<typeof bidderInfoSchema>;
 
 const requiredPositiveInt = (message: string) =>
   z.coerce
-    .number({
-      required_error: message,
-      invalid_type_error: message,
-    })
+    .number({ error: message })
     .int(message)
     .positive(message);
 
@@ -366,10 +360,7 @@ export type BidderBankAccountBody = z.infer<typeof bidderBankAccountBodySchema>;
 
 export const bidderDocumentUploadFieldsSchema = z.object({
   documentTypeId: z.coerce
-    .number({
-      required_error: BiddersValidationMessages.DOCUMENT_TYPE_REQUIRED,
-      invalid_type_error: BiddersValidationMessages.DOCUMENT_TYPE_REQUIRED,
-    })
+    .number({ error: BiddersValidationMessages.DOCUMENT_TYPE_REQUIRED })
     .int()
     .positive(BiddersValidationMessages.DOCUMENT_TYPE_REQUIRED),
 });

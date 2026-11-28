@@ -4,10 +4,7 @@ import { z } from "zod";
 
 const requiredString = (message: string) =>
   z
-    .string({
-      required_error: message,
-      invalid_type_error: message,
-    })
+    .string({ error: message })
     .trim()
     .min(1, message);
 
@@ -50,10 +47,7 @@ export type ItemsStatsParams = z.infer<typeof itemsStatsQuerySchema>;
 
 export const createItemSchema = z.object({
   clientId: z
-    .number({
-      required_error: ItemsValidationMessages.CLIENT_REQUIRED,
-      invalid_type_error: ItemsValidationMessages.CLIENT_REQUIRED,
-    })
+    .number({ error: ItemsValidationMessages.CLIENT_REQUIRED })
     .int()
     .positive(ItemsValidationMessages.CLIENT_REQUIRED),
   name: requiredString(ItemsValidationMessages.NAME_REQUIRED).max(
@@ -61,10 +55,7 @@ export const createItemSchema = z.object({
     ItemsValidationMessages.NAME_MAX,
   ),
   materialId: z
-    .number({
-      required_error: ItemsValidationMessages.MATERIAL_REQUIRED,
-      invalid_type_error: ItemsValidationMessages.MATERIAL_REQUIRED,
-    })
+    .number({ error: ItemsValidationMessages.MATERIAL_REQUIRED })
     .int()
     .positive(ItemsValidationMessages.MATERIAL_REQUIRED),
   benchmarkMaterialId: z
@@ -82,10 +73,7 @@ export const patchItemSchema = z
       .max(1000, ItemsValidationMessages.NAME_MAX)
       .optional(),
     materialId: z
-      .number({
-        required_error: ItemsValidationMessages.MATERIAL_REQUIRED,
-        invalid_type_error: ItemsValidationMessages.MATERIAL_REQUIRED,
-      })
+      .number({ error: ItemsValidationMessages.MATERIAL_REQUIRED })
       .int()
       .positive(ItemsValidationMessages.MATERIAL_REQUIRED)
       .optional(),

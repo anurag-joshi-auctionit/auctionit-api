@@ -65,7 +65,7 @@ export const BidderRaStageDetail = z
     rejectionReason: z.string().nullable(),
     questions: z.array(BidderRaStageQuestion),
     answers: z
-      .record(z.union([z.string(), z.array(z.string()), z.null()]))
+      .record(z.string(), z.union([z.string(), z.array(z.string()), z.null()]))
       .openapi({ description: "Question id -> previously submitted answer, for resuming a draft." }),
   })
   .openapi("BidderRaStageDetail");

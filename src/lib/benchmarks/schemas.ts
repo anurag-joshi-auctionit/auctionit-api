@@ -4,15 +4,12 @@ import { z } from "zod";
 import { BENCHMARK_CURRENCIES } from "../../db/schema/benchmark-material-locations.js";
 
 const currencySchema = z.enum(BENCHMARK_CURRENCIES, {
-  errorMap: () => ({ message: BenchmarksValidationMessages.CURRENCY_INVALID }),
+  error: BenchmarksValidationMessages.CURRENCY_INVALID,
 });
 
 const requiredString = (message: string, max?: number) => {
   let schema = z
-    .string({
-      required_error: message,
-      invalid_type_error: message,
-    })
+    .string({ error: message })
     .trim()
     .min(1, message);
   if (max != null) schema = schema.max(max, message);
@@ -61,17 +58,11 @@ export type BenchmarkCombosListParams = z.infer<
 
 export const createBenchmarkComboSchema = z.object({
   materialId: z
-    .number({
-      required_error: BenchmarksValidationMessages.MATERIAL_REQUIRED,
-      invalid_type_error: BenchmarksValidationMessages.MATERIAL_REQUIRED,
-    })
+    .number({ error: BenchmarksValidationMessages.MATERIAL_REQUIRED })
     .int()
     .positive(BenchmarksValidationMessages.MATERIAL_REQUIRED),
   locationId: z
-    .number({
-      required_error: BenchmarksValidationMessages.LOCATION_REQUIRED,
-      invalid_type_error: BenchmarksValidationMessages.LOCATION_REQUIRED,
-    })
+    .number({ error: BenchmarksValidationMessages.LOCATION_REQUIRED })
     .int()
     .positive(BenchmarksValidationMessages.LOCATION_REQUIRED),
   currency: currencySchema.optional().default("INR"),
@@ -168,10 +159,7 @@ export type BenchmarkPriceHistoryParams = z.infer<
 >;
 
 const priceValueSchema = z
-  .number({
-    required_error: BenchmarksValidationMessages.PRICE_REQUIRED,
-    invalid_type_error: BenchmarksValidationMessages.PRICE_INVALID,
-  })
+  .number({ error: (iss) => (iss.input === undefined ? BenchmarksValidationMessages.PRICE_REQUIRED : BenchmarksValidationMessages.PRICE_INVALID) })
   .positive(BenchmarksValidationMessages.PRICE_INVALID);
 
 export const benchmarkPriceBulkItemSchema = z.object({

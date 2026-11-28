@@ -11,7 +11,7 @@ export const ValidationErrorBody = z
   .object({
     error: z.string().openapi({ example: "Please fix the highlighted fields." }),
     fieldErrors: z
-      .record(z.array(z.string()))
+      .record(z.string(), z.array(z.string()))
       .openapi({
         description: "Field path (dot-joined) → messages.",
         example: { pageSize: ["Number must be less than or equal to 100"] },

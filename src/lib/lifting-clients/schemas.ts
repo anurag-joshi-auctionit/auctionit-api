@@ -8,10 +8,7 @@ import { parseAuctionIdsFromComma } from "../lifting-lot-id.js";
 const V = LiftingClientsValidationMessages;
 
 const dispositionStatusSchema = z.coerce
-  .number({
-    required_error: V.DISPOSITION_INVALID,
-    invalid_type_error: V.DISPOSITION_INVALID,
-  })
+  .number({ error: V.DISPOSITION_INVALID })
   .int(V.DISPOSITION_INVALID)
   .positive(V.DISPOSITION_INVALID);
 
@@ -49,10 +46,7 @@ const liftedDateSchema = z
 
 export const liftingClientLogBodySchema = z.object({
   liftedQty: z
-    .number({
-      required_error: V.LIFTED_QTY_REQUIRED,
-      invalid_type_error: V.LIFTED_QTY_NOT_NUMBER,
-    })
+    .number({ error: (iss) => (iss.input === undefined ? V.LIFTED_QTY_REQUIRED : V.LIFTED_QTY_NOT_NUMBER) })
     .min(0, V.LIFTED_QTY_CANNOT_BE_NEGATIVE),
   liftedDate: liftedDateSchema,
   dispositionStatus: dispositionStatusSchema,

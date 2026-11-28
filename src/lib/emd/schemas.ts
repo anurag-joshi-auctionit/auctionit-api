@@ -10,13 +10,10 @@ import {
 import { EMD_SETTLEMENT_JOB_STATUSES } from "../../db/schema/emd-settlement-jobs.js";
 import { EMD_LIST_DEFAULT_PAGE_SIZE } from "./constants.js";
 
-const id = (message: string) => z.coerce.number({ invalid_type_error: message, required_error: message }).int(message).positive(message);
+const id = (message: string) => z.coerce.number({ error: message }).int(message).positive(message);
 
 const amount = z.coerce
-  .number({
-    invalid_type_error: EmdValidationMessages.AMOUNT_REQUIRED,
-    required_error: EmdValidationMessages.AMOUNT_REQUIRED,
-  })
+  .number({ error: EmdValidationMessages.AMOUNT_REQUIRED })
   .positive(EmdValidationMessages.AMOUNT_REQUIRED)
   .multipleOf(0.01, EmdValidationMessages.AMOUNT_REQUIRED);
 
@@ -28,14 +25,14 @@ const optionalRemarks = z
   .transform((v) => v || null);
 
 const requiredRemarks = z
-  .string({ required_error: EmdValidationMessages.REMARKS_REQUIRED, invalid_type_error: EmdValidationMessages.REMARKS_REQUIRED })
+  .string({ error: EmdValidationMessages.REMARKS_REQUIRED })
   .trim()
   .min(1, EmdValidationMessages.REMARKS_REQUIRED)
   .max(500, EmdValidationMessages.REMARKS_MAX);
 
 /** Same shape as `requiredRemarks`, for fields the UI labels "Reason". */
 const requiredReason = z
-  .string({ required_error: EmdValidationMessages.REASON_REQUIRED, invalid_type_error: EmdValidationMessages.REASON_REQUIRED })
+  .string({ error: EmdValidationMessages.REASON_REQUIRED })
   .trim()
   .min(1, EmdValidationMessages.REASON_REQUIRED)
   .max(500, EmdValidationMessages.REASON_MAX);
@@ -130,7 +127,7 @@ export const emdCreditSchema = z.object({
   amount,
   paymentTypeId: id(EmdValidationMessages.PAYMENT_MODE_REQUIRED),
   valueDate: z
-    .string({ required_error: EmdValidationMessages.TRANSACTION_DATE_REQUIRED, invalid_type_error: EmdValidationMessages.TRANSACTION_DATE_REQUIRED })
+    .string({ error: EmdValidationMessages.TRANSACTION_DATE_REQUIRED })
     .trim()
     .min(1, EmdValidationMessages.TRANSACTION_DATE_REQUIRED)
     .refine((v) => {
@@ -138,7 +135,7 @@ export const emdCreditSchema = z.object({
       return Number.isNaN(d.getTime()) || istDateOnly(d) <= istDateOnly();
     }, EmdValidationMessages.TRANSACTION_DATE_IN_FUTURE),
   txnRefNo: z
-    .string({ required_error: EmdValidationMessages.TXN_REF_NO_REQUIRED, invalid_type_error: EmdValidationMessages.TXN_REF_NO_REQUIRED })
+    .string({ error: EmdValidationMessages.TXN_REF_NO_REQUIRED })
     .trim()
     .min(1, EmdValidationMessages.TXN_REF_NO_REQUIRED)
     .max(100, EmdValidationMessages.TXN_REF_NO_MAX),
@@ -169,10 +166,7 @@ export const emdReleaseLotsSchema = z.object({
         lotId: id(EmdValidationMessages.LOT_ID_INVALID),
         remarks: z.string().trim().max(2000, EmdValidationMessages.REMARKS_MAX),
       }),
-      {
-        required_error: EmdErrorMessages.RELEASE_LOTS_REQUIRED,
-        invalid_type_error: EmdErrorMessages.RELEASE_LOTS_REQUIRED,
-      },
+      { error: EmdErrorMessages.RELEASE_LOTS_REQUIRED },
     )
     .min(1, EmdErrorMessages.RELEASE_LOTS_REQUIRED)
     .max(500),
@@ -202,18 +196,12 @@ export const emdRefundDecisionSchema = z.object({
 
 export const emdRefundPaySchema = z.object({
   txnRefNo: z
-    .string({
-      required_error: EmdValidationMessages.TXN_REF_NO_REQUIRED,
-      invalid_type_error: EmdValidationMessages.TXN_REF_NO_REQUIRED,
-    })
+    .string({ error: EmdValidationMessages.TXN_REF_NO_REQUIRED })
     .trim()
     .min(1, EmdValidationMessages.TXN_REF_NO_REQUIRED)
     .max(100, EmdValidationMessages.TXN_REF_NO_MAX),
   paymentDate: z
-    .string({
-      required_error: EmdValidationMessages.PAYMENT_DATE_REQUIRED,
-      invalid_type_error: EmdValidationMessages.PAYMENT_DATE_REQUIRED,
-    })
+    .string({ error: EmdValidationMessages.PAYMENT_DATE_REQUIRED })
     .trim()
     .regex(/^\d{4}-\d{2}-\d{2}$/, EmdValidationMessages.PAYMENT_DATE_REQUIRED),
   remarks: requiredRemarks,
@@ -288,7 +276,7 @@ export const emdForfeitureReviewSchema = z.object({
 export const emdForfeiturePayClientSchema = z.object({
   ids: forfeitureIds,
   txnRefNo: z
-    .string({ required_error: EmdValidationMessages.UTR_REQUIRED, invalid_type_error: EmdValidationMessages.UTR_REQUIRED })
+    .string({ error: EmdValidationMessages.UTR_REQUIRED })
     .trim()
     .min(1, EmdValidationMessages.UTR_REQUIRED)
     .max(100, EmdValidationMessages.UTR_MAX),

@@ -5,7 +5,7 @@ import {
   type ResponseConfig,
   type RouteConfig,
 } from "@asteasolutions/zod-to-openapi";
-import type { AnyZodObject, ZodTypeAny } from "zod";
+import type { ZodObject, ZodTypeAny } from "zod";
 import type { AuthzGate } from "../auth/middleware.js";
 import { AuthErrorBody, BinaryFile, ErrorBody, ValidationErrorBody } from "./common.js";
 import { routeDocs, type ResponseDoc } from "./define.js";
@@ -94,7 +94,7 @@ function accessOf(gates: AuthzGate[]) {
   return { needsLogin, forbiddenPossible, text: lines.join("\n"), extensions };
 }
 
-function autoParams(route: InventoryRoute): AnyZodObject | undefined {
+function autoParams(route: InventoryRoute): ZodObject | undefined {
   if (route.pathParams.length === 0) return undefined;
   const shape: Record<string, ZodTypeAny> = {};
   for (const name of route.pathParams) {

@@ -8,35 +8,23 @@ import { z } from "zod";
 
 const requiredString = (message: string) =>
   z
-    .string({
-      required_error: message,
-      invalid_type_error: message,
-    })
+    .string({ error: message })
     .trim()
     .min(1, message);
 
 const nonNegNumber = (requiredMessage: string, invalidMessage: string) =>
   z.coerce
-    .number({
-      required_error: requiredMessage,
-      invalid_type_error: requiredMessage,
-    })
+    .number({ error: requiredMessage })
     .finite()
     .min(0, invalidMessage);
 
 const requiredFeeValue = z.coerce
-  .number({
-    required_error: M.FEE_VALUE_REQUIRED,
-    invalid_type_error: M.FEE_VALUE_REQUIRED,
-  })
+  .number({ error: M.FEE_VALUE_REQUIRED })
   .finite()
   .min(0, M.FEE_VALUE_POSITIVE);
 
 const requiredGracePeriod = z.coerce
-  .number({
-    required_error: M.GRACE_PERIOD_REQUIRED,
-    invalid_type_error: M.GRACE_PERIOD_REQUIRED,
-  })
+  .number({ error: M.GRACE_PERIOD_REQUIRED })
   .int({ message: M.GRACE_PERIOD_INVALID })
   .min(0, M.GRACE_PERIOD_INVALID);
 
@@ -74,7 +62,7 @@ function requiredStringEnum<const T extends readonly [string, ...string[]]>(
   return z.preprocess(
     (v) => (v === "" || v === null ? undefined : v),
     z.enum(values, {
-      errorMap: () => ({ message }),
+      error: message,
     }),
   );
 }
@@ -87,7 +75,7 @@ function optionalStringEnum<const T extends readonly [string, ...string[]]>(
     (v) => (v === "" || v === null ? undefined : v),
     z
       .enum(values, {
-        errorMap: () => ({ message }),
+        error: message,
       })
       .optional(),
   );
@@ -185,10 +173,7 @@ export type ServiceInvoiceStatsQuery = z.infer<
 
 export const serviceInvoicePaymentLogBodySchema = z.object({
   paidAmount: z.coerce
-    .number({
-      required_error: M.PAID_AMOUNT_REQUIRED,
-      invalid_type_error: M.PAID_AMOUNT_INVALID,
-    })
+    .number({ error: (iss) => (iss.input === undefined ? M.PAID_AMOUNT_REQUIRED : M.PAID_AMOUNT_INVALID) })
     .finite()
     .positive(M.PAID_AMOUNT_POSITIVE),
   paidAt: requiredString(M.PAID_AT_REQUIRED)
@@ -229,17 +214,11 @@ export const annexureAutoQuerySchema = z.object({
 export const createServiceInvoiceSchema = z
   .object({
     clientId: z
-      .number({
-        required_error: M.CLIENT_REQUIRED,
-        invalid_type_error: M.CLIENT_REQUIRED,
-      })
+      .number({ error: M.CLIENT_REQUIRED })
       .int()
       .positive(M.CLIENT_REQUIRED),
     plantLocationId: z
-      .number({
-        required_error: M.PLANT_REQUIRED,
-        invalid_type_error: M.PLANT_REQUIRED,
-      })
+      .number({ error: M.PLANT_REQUIRED })
       .int()
       .positive(M.PLANT_REQUIRED),
     fromDate: requiredIsoDate(M.FROM_DATE_REQUIRED, M.FROM_DATE_INVALID),
@@ -254,10 +233,7 @@ export const createServiceInvoiceSchema = z
     ),
     /** Manual: raw xlsx as base64; persisted to R2 only on create with invoice id. */
     annexureFileBase64: z.string().trim().min(1).optional(),
-    status: z.enum(["draft", "requested"], {
-      required_error: M.STATUS_REQUIRED,
-      invalid_type_error: M.STATUS_INVALID,
-    }),
+    status: z.enum(["draft", "requested"], { error: (iss) => (iss.input === undefined ? M.STATUS_REQUIRED : M.STATUS_INVALID) }),
     ...feeFields,
   })
   .refine((d) => new Date(d.toDate) >= new Date(d.fromDate), {
@@ -277,10 +253,7 @@ export const createServiceInvoiceSchema = z
 export const patchServiceInvoiceSchema = z
   .object({
     plantLocationId: z
-      .number({
-        required_error: M.PLANT_REQUIRED,
-        invalid_type_error: M.PLANT_REQUIRED,
-      })
+      .number({ error: M.PLANT_REQUIRED })
       .int()
       .positive(M.PLANT_REQUIRED)
       .optional(),
@@ -311,10 +284,7 @@ export const patchServiceInvoiceSchema = z
       M.GST_PERCENT_INVALID,
     ).optional(),
     status: z
-      .enum(["draft", "requested"], {
-        required_error: M.STATUS_REQUIRED,
-        invalid_type_error: M.STATUS_INVALID,
-      })
+      .enum(["draft", "requested"], { error: (iss) => (iss.input === undefined ? M.STATUS_REQUIRED : M.STATUS_INVALID) })
       .optional(),
     annexureFileBase64: z.string().trim().min(1).optional(),
   })
@@ -336,20 +306,14 @@ export const patchServiceInvoiceSchema = z
   });
 
 const accountsInvoiceNumberSchema = z
-  .string({
-    required_error: M.INVOICE_NUMBER_REQUIRED,
-    invalid_type_error: M.INVOICE_NUMBER_REQUIRED,
-  })
+  .string({ error: M.INVOICE_NUMBER_REQUIRED })
   .trim()
   .min(1, M.INVOICE_NUMBER_REQUIRED)
   .max(30, M.INVOICE_NUMBER_MAX)
   .regex(/^[A-Za-z0-9][A-Za-z0-9\s\-/#.]*$/, M.INVOICE_NUMBER_INVALID);
 
 const accountsInvoiceDateSchema = z
-  .string({
-    required_error: M.INVOICE_DATE_REQUIRED,
-    invalid_type_error: M.INVOICE_DATE_REQUIRED,
-  })
+  .string({ error: M.INVOICE_DATE_REQUIRED })
   .trim()
   .min(1, M.INVOICE_DATE_REQUIRED)
   .regex(/^\d{4}-\d{2}-\d{2}$/, M.INVOICE_DATE_INVALID)
@@ -357,10 +321,7 @@ const accountsInvoiceDateSchema = z
   .refine((v) => v <= istTodayDateOnly(), M.INVOICE_DATE_FUTURE);
 
 const accountsPaymentDueDateSchema = z
-  .string({
-    required_error: M.PAYMENT_DUE_DATE_REQUIRED,
-    invalid_type_error: M.PAYMENT_DUE_DATE_REQUIRED,
-  })
+  .string({ error: M.PAYMENT_DUE_DATE_REQUIRED })
   .trim()
   .min(1, M.PAYMENT_DUE_DATE_REQUIRED)
   .regex(/^\d{4}-\d{2}-\d{2}$/, M.PAYMENT_DUE_DATE_INVALID)
@@ -372,9 +333,7 @@ export const accountsServiceInvoiceActionSchema = z
     invoiceDate: accountsInvoiceDateSchema.optional(),
     paymentDueDate: accountsPaymentDueDateSchema.optional(),
     status: z
-      .enum(["generated", "recheck", "cancelled"], {
-        invalid_type_error: M.ACCOUNTS_STATUS_INVALID,
-      })
+      .enum(["generated", "recheck", "cancelled"], { error: M.ACCOUNTS_STATUS_INVALID })
       .optional(),
   })
   .refine((d) => Object.values(d).some((v) => v !== undefined), {

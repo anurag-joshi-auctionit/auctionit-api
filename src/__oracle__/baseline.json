@@ -64,12 +64,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'id' | 'name' | 'fileNamePrefix' | 'isActive' | 'createdAt' | 'updatedAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -132,7 +132,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'id' | 'name' | 'fileNamePrefix' | 'isActive' | 'createdAt' | 'updatedAt', received ''"
     }
    ]
@@ -152,7 +152,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -749,7 +749,7 @@
    "issues": [
     {
      "path": "<root>",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Loading scope must be Buyer or Seller"
     }
    ]
@@ -763,7 +763,7 @@
    "issues": [
     {
      "path": "<root>",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Loading scope must be Buyer or Seller"
     }
    ]
@@ -893,7 +893,7 @@
     },
     {
      "path": "entryStage",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'rfi' | 'rfp' | 'rfq', received number"
     }
    ]
@@ -931,7 +931,7 @@
    "issues": [
     {
      "path": "entryStage",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'rfi' | 'rfp' | 'rfq', received ''"
     }
    ]
@@ -1270,12 +1270,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'documentTypeName' | 'fileName' | 'createDatetime' | 'uploadedByName', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -1313,7 +1313,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'documentTypeName' | 'fileName' | 'createDatetime' | 'uploadedByName', received ''"
     }
    ]
@@ -1332,7 +1332,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -1344,7 +1344,7 @@
    "issues": [
     {
      "path": "<root>",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Required"
     }
    ]
@@ -1354,7 +1354,7 @@
    "issues": [
     {
      "path": "<root>",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'all_active' | 'draft' | 'archived' | 'published' | 'closed' | 'future' | 'upcoming' | 'live', received null"
     }
    ]
@@ -1368,7 +1368,7 @@
    "issues": [
     {
      "path": "<root>",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'all_active' | 'draft' | 'archived' | 'published' | 'closed' | 'future' | 'upcoming' | 'live', received object"
     }
    ]
@@ -1380,7 +1380,7 @@
    "issues": [
     {
      "path": "<root>",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Required"
     }
    ]
@@ -1390,7 +1390,7 @@
    "issues": [
     {
      "path": "<root>",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'draft' | 'archived' | 'published' | 'closed', received null"
     }
    ]
@@ -1404,7 +1404,7 @@
    "issues": [
     {
      "path": "<root>",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'draft' | 'archived' | 'published' | 'closed', received object"
     }
    ]
@@ -2059,7 +2059,7 @@
    "issues": [
     {
      "path": "type",
-     "code": "invalid_union_discriminator",
+     "code": "invalid_union",
      "message": "Invalid discriminator value. Expected 'remove_all_bids' | 'remove_winning_bid' | 'reopen_lot' | 'update_lot'"
     }
    ]
@@ -2075,7 +2075,7 @@
    "issues": [
     {
      "path": "type",
-     "code": "invalid_union_discriminator",
+     "code": "invalid_union",
      "message": "Invalid discriminator value. Expected 'remove_all_bids' | 'remove_winning_bid' | 'reopen_lot' | 'update_lot'"
     }
    ]
@@ -2085,7 +2085,7 @@
    "issues": [
     {
      "path": "type",
-     "code": "invalid_union_discriminator",
+     "code": "invalid_union",
      "message": "Invalid discriminator value. Expected 'remove_all_bids' | 'remove_winning_bid' | 'reopen_lot' | 'update_lot'"
     }
    ]
@@ -2095,7 +2095,7 @@
    "issues": [
     {
      "path": "type",
-     "code": "invalid_union_discriminator",
+     "code": "invalid_union",
      "message": "Invalid discriminator value. Expected 'remove_all_bids' | 'remove_winning_bid' | 'reopen_lot' | 'update_lot'"
     }
    ]
@@ -2245,7 +2245,7 @@
    "issues": [
     {
      "path": "catalogueType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Select catalogue type"
     },
     {
@@ -2273,7 +2273,7 @@
    "issues": [
     {
      "path": "catalogueType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Select catalogue type"
     },
     {
@@ -2334,7 +2334,7 @@
    "issues": [
     {
      "path": "catalogueType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Select catalogue type"
     }
    ]
@@ -2344,8 +2344,8 @@
    "issues": [
     {
      "path": "catalogueType",
-     "code": "invalid_enum_value",
-     "message": "Invalid enum value. Expected 'new' | 'revised', received ''"
+     "code": "invalid_value",
+     "message": "Select catalogue type"
     }
    ]
   },
@@ -2585,12 +2585,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'id' | 'name' | 'isActive' | 'createdAt' | 'updatedAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -2653,7 +2653,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'id' | 'name' | 'isActive' | 'createdAt' | 'updatedAt', received ''"
     }
    ]
@@ -2673,7 +2673,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -2896,12 +2896,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'id' | 'name' | 'isActive' | 'createdAt' | 'updatedAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -2964,7 +2964,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'id' | 'name' | 'isActive' | 'createdAt' | 'updatedAt', received ''"
     }
    ]
@@ -2984,7 +2984,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -3207,17 +3207,17 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'material' | 'location' | 'isActive' | 'createdAt' | 'updatedAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     },
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'all' | 'active' | 'inactive', received number"
     }
    ]
@@ -3284,7 +3284,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'material' | 'location' | 'isActive' | 'createdAt' | 'updatedAt', received ''"
     }
    ]
@@ -3305,7 +3305,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -3326,7 +3326,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'all' | 'active' | 'inactive', received ''"
     }
    ]
@@ -3765,12 +3765,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'material' | 'location', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -3869,7 +3869,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'material' | 'location', received ''"
     }
    ]
@@ -3894,7 +3894,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -3988,12 +3988,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'benchmarkDate' | 'price' | 'material' | 'location' | 'createdAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -4186,7 +4186,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'benchmarkDate' | 'price' | 'material' | 'location' | 'createdAt', received ''"
     }
    ]
@@ -4210,7 +4210,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -4266,7 +4266,7 @@
    "issues": [
     {
      "path": "currency",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Currency must be INR or USD."
     },
     {
@@ -4390,7 +4390,7 @@
    "issues": [
     {
      "path": "currency",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Currency must be INR or USD."
     }
    ]
@@ -4514,12 +4514,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'id' | 'name' | 'fileNamePrefix' | 'isActive' | 'createdAt' | 'updatedAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -4582,7 +4582,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'id' | 'name' | 'fileNamePrefix' | 'isActive' | 'createdAt' | 'updatedAt', received ''"
     }
    ]
@@ -4602,7 +4602,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -4850,7 +4850,7 @@
    "issues": [
     {
      "path": "bankAccount",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Account number must contain only digits."
     },
     {
@@ -4875,7 +4875,7 @@
    "issues": [
     {
      "path": "bankIfsc",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "IFSC code format is invalid."
     },
     {
@@ -4982,12 +4982,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'blockedAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -5025,7 +5025,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'blockedAt', received ''"
     }
    ]
@@ -5044,7 +5044,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -5108,12 +5108,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'documentTypeName' | 'fileName' | 'createdAt' | 'createdByName', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -5151,7 +5151,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'documentTypeName' | 'fileName' | 'createdAt' | 'createdByName', received ''"
     }
    ]
@@ -5170,7 +5170,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -5370,12 +5370,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'exemptedAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -5413,7 +5413,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'exemptedAt', received ''"
     }
    ]
@@ -5432,7 +5432,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -6014,7 +6014,7 @@
    "issues": [
     {
      "path": "emailId",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Invalid email"
     },
     {
@@ -6306,7 +6306,7 @@
    "issues": [
     {
      "path": "dateField",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'createdAt' | 'lastAuctionDate', received number"
     },
     {
@@ -6336,17 +6336,17 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'companyName' | 'emd' | 'isActive' | 'createdAt' | 'auctionCount' | 'lastAuctionDate', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     },
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'all' | 'active' | 'inactive' | 'verified' | 'unverified' | 'subscribed' | 'unsubscribed', received number"
     }
    ]
@@ -6369,7 +6369,7 @@
    "issues": [
     {
      "path": "dateField",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'createdAt' | 'lastAuctionDate', received ''"
     }
    ]
@@ -6473,7 +6473,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'companyName' | 'emd' | 'isActive' | 'createdAt' | 'auctionCount' | 'lastAuctionDate', received ''"
     }
    ]
@@ -6496,7 +6496,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -6519,7 +6519,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'all' | 'active' | 'inactive' | 'verified' | 'unverified' | 'subscribed' | 'unsubscribed', received ''"
     }
    ]
@@ -7055,7 +7055,7 @@
    "issues": [
     {
      "path": "emailId",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Invalid email"
     },
     {
@@ -7459,12 +7459,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'companyName' | 'blockedAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -7502,7 +7502,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'companyName' | 'blockedAt', received ''"
     }
    ]
@@ -7521,7 +7521,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -8444,12 +8444,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'companyName' | 'exemptedAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -8487,7 +8487,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'companyName' | 'exemptedAt', received ''"
     }
    ]
@@ -8506,7 +8506,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -9123,12 +9123,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'id' | 'name' | 'fileNamePrefix' | 'isActive' | 'createdAt' | 'updatedAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -9191,7 +9191,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'id' | 'name' | 'fileNamePrefix' | 'isActive' | 'createdAt' | 'updatedAt', received ''"
     }
    ]
@@ -9211,7 +9211,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -9395,7 +9395,7 @@
    "issues": [
     {
      "path": "dataType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Type is required."
     },
     {
@@ -9405,7 +9405,7 @@
     },
     {
      "path": "scope",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Scope is required."
     }
    ]
@@ -9424,17 +9424,17 @@
    "issues": [
     {
      "path": "dataType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Type is required."
     },
     {
      "path": "label",
      "code": "invalid_type",
-     "message": "Expected string, received number"
+     "message": "Label is required."
     },
     {
      "path": "scope",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Scope is required."
     }
    ]
@@ -9444,7 +9444,7 @@
    "issues": [
     {
      "path": "dataType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Type is required."
     }
    ]
@@ -9454,7 +9454,7 @@
    "issues": [
     {
      "path": "dataType",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Type is required."
     }
    ]
@@ -9484,7 +9484,7 @@
    "issues": [
     {
      "path": "scope",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Scope is required."
     }
    ]
@@ -9494,7 +9494,7 @@
    "issues": [
     {
      "path": "scope",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Scope is required."
     }
    ]
@@ -9620,7 +9620,7 @@
     },
     {
      "path": "serviceFeeType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Service fee type is required."
     },
     {
@@ -9684,7 +9684,7 @@
     },
     {
      "path": "serviceFeeType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Service fee type is required."
     },
     {
@@ -9862,7 +9862,7 @@
    "issues": [
     {
      "path": "serviceFeeType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Service fee type is required."
     }
    ]
@@ -9872,8 +9872,8 @@
    "issues": [
     {
      "path": "serviceFeeType",
-     "code": "invalid_enum_value",
-     "message": "Invalid enum value. Expected 'service_percentage' | 'fixed_amount' | 'pmt', received ''"
+     "code": "invalid_value",
+     "message": "Service fee type is required."
     }
    ]
   },
@@ -9980,12 +9980,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'documentTypeName' | 'fileName' | 'createdAt' | 'createdByName', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -10023,7 +10023,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'documentTypeName' | 'fileName' | 'createdAt' | 'createdByName', received ''"
     }
    ]
@@ -10042,7 +10042,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -10231,7 +10231,7 @@
    "issues": [
     {
      "path": "dateField",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'createdAt', received number"
     },
     {
@@ -10261,17 +10261,17 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'companyName' | 'serviceFeeValue' | 'isActive' | 'createdAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     },
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'all' | 'active' | 'inactive', received number"
     }
    ]
@@ -10294,7 +10294,7 @@
    "issues": [
     {
      "path": "dateField",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'createdAt', received ''"
     }
    ]
@@ -10398,7 +10398,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'companyName' | 'serviceFeeValue' | 'isActive' | 'createdAt', received ''"
     }
    ]
@@ -10421,7 +10421,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -10444,7 +10444,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'all' | 'active' | 'inactive', received ''"
     }
    ]
@@ -10629,7 +10629,7 @@
    "issues": [
     {
      "path": "email",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Invalid email"
     },
     {
@@ -10931,7 +10931,7 @@
     },
     {
      "path": "serviceFeeType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Service fee type is required."
     },
     {
@@ -11006,7 +11006,7 @@
     },
     {
      "path": "serviceFeeType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Service fee type is required."
     },
     {
@@ -11051,7 +11051,7 @@
    "issues": [
     {
      "path": "email",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Invalid email"
     },
     {
@@ -11225,7 +11225,7 @@
    "issues": [
     {
      "path": "serviceFeeType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Service fee type is required."
     }
    ]
@@ -11235,8 +11235,8 @@
    "issues": [
     {
      "path": "serviceFeeType",
-     "code": "invalid_enum_value",
-     "message": "Invalid enum value. Expected 'service_percentage' | 'fixed_amount' | 'pmt', received ''"
+     "code": "invalid_value",
+     "message": "Service fee type is required."
     }
    ]
   },
@@ -11390,7 +11390,7 @@
     },
     {
      "path": "serviceFeeType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Service fee type is required."
     },
     {
@@ -11490,7 +11490,7 @@
     },
     {
      "path": "serviceFeeType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Service fee type is required."
     },
     {
@@ -11892,7 +11892,7 @@
    "issues": [
     {
      "path": "serviceFeeType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Service fee type is required."
     }
    ]
@@ -11902,8 +11902,8 @@
    "issues": [
     {
      "path": "serviceFeeType",
-     "code": "invalid_enum_value",
-     "message": "Invalid enum value. Expected 'service_percentage' | 'fixed_amount' | 'pmt', received ''"
+     "code": "invalid_value",
+     "message": "Service fee type is required."
     }
    ]
   },
@@ -12082,12 +12082,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'companyName' | 'auctionCount' | 'lastAuctionDate', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -12125,7 +12125,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'companyName' | 'auctionCount' | 'lastAuctionDate', received ''"
     }
    ]
@@ -12144,7 +12144,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -13749,7 +13749,7 @@
    "issues": [
     {
      "path": "<root>",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Service fee type is required."
     }
    ]
@@ -13759,7 +13759,7 @@
    "issues": [
     {
      "path": "<root>",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Service fee type is required."
     }
    ]
@@ -13773,7 +13773,7 @@
    "issues": [
     {
      "path": "<root>",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Service fee type is required."
     }
    ]
@@ -13830,7 +13830,7 @@
    "issues": [
     {
      "path": "from",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date range."
     }
    ]
@@ -13850,7 +13850,7 @@
    "issues": [
     {
      "path": "to",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date range."
     }
    ]
@@ -14377,7 +14377,7 @@
    "issues": [
     {
      "path": "from",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -14398,7 +14398,7 @@
    "issues": [
     {
      "path": "to",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -14488,7 +14488,7 @@
    "issues": [
     {
      "path": "from",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -14507,7 +14507,7 @@
    "issues": [
     {
      "path": "to",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -14828,7 +14828,7 @@
    "issues": [
     {
      "path": "from",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -14847,7 +14847,7 @@
    "issues": [
     {
      "path": "to",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -14944,7 +14944,7 @@
    "issues": [
     {
      "path": "from",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -14961,7 +14961,7 @@
    "issues": [
     {
      "path": "to",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -15120,7 +15120,7 @@
     },
     {
      "path": "view",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'requested' | 'forfeited' | 'payable' | 'paid' | 'rejected', received number"
     }
    ]
@@ -15230,7 +15230,7 @@
    "issues": [
     {
      "path": "from",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -15256,7 +15256,7 @@
    "issues": [
     {
      "path": "to",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -15282,7 +15282,7 @@
    "issues": [
     {
      "path": "view",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'requested' | 'forfeited' | 'payable' | 'paid' | 'rejected', received ''"
     }
    ]
@@ -15783,7 +15783,7 @@
    "issues": [
     {
      "path": "from",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -15806,7 +15806,7 @@
    "issues": [
     {
      "path": "to",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -16220,7 +16220,7 @@
     },
     {
      "path": "view",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'to_review' | 'to_verify' | 'to_pay' | 'paid' | 'cancelled' | 'rejected', received number"
     }
    ]
@@ -16289,7 +16289,7 @@
    "issues": [
     {
      "path": "from",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -16312,7 +16312,7 @@
    "issues": [
     {
      "path": "to",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -16335,7 +16335,7 @@
    "issues": [
     {
      "path": "view",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'to_review' | 'to_verify' | 'to_pay' | 'paid' | 'cancelled' | 'rejected', received ''"
     }
    ]
@@ -16425,7 +16425,7 @@
    "issues": [
     {
      "path": "paymentDate",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Payment date is required."
     }
    ]
@@ -16683,7 +16683,7 @@
    "issues": [
     {
      "path": "from",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -16703,7 +16703,7 @@
    "issues": [
     {
      "path": "to",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -16791,7 +16791,7 @@
    "issues": [
     {
      "path": "from",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -16829,7 +16829,7 @@
    "issues": [
     {
      "path": "to",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -17237,7 +17237,7 @@
     },
     {
      "path": "view",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'requested' | 'approved' | 'rejected', received number"
     }
    ]
@@ -17277,7 +17277,7 @@
    "issues": [
     {
      "path": "from",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -17297,7 +17297,7 @@
    "issues": [
     {
      "path": "to",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -17317,7 +17317,7 @@
    "issues": [
     {
      "path": "view",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'requested' | 'approved' | 'rejected', received ''"
     }
    ]
@@ -17619,7 +17619,7 @@
    "issues": [
     {
      "path": "from",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -17636,7 +17636,7 @@
    "issues": [
     {
      "path": "to",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid date."
     }
    ]
@@ -17852,7 +17852,7 @@
     },
     {
      "path": "dateField",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'createdAt' | 'updatedAt', received number"
     },
     {
@@ -17877,17 +17877,17 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'name' | 'clientName' | 'createdAt' | 'updatedAt' | 'itemId', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     },
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'all' | 'active' | 'inactive', received number"
     }
    ]
@@ -17933,7 +17933,7 @@
    "issues": [
     {
      "path": "dateField",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'createdAt' | 'updatedAt', received ''"
     }
    ]
@@ -18060,7 +18060,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'name' | 'clientName' | 'createdAt' | 'updatedAt' | 'itemId', received ''"
     }
    ]
@@ -18083,7 +18083,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -18106,7 +18106,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'all' | 'active' | 'inactive', received ''"
     }
    ]
@@ -18166,7 +18166,7 @@
     },
     {
      "path": "dateField",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'createdAt' | 'updatedAt', received number"
     },
     {
@@ -18201,17 +18201,17 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'name' | 'clientName' | 'createdAt' | 'updatedAt' | 'itemId', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     },
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'all' | 'active' | 'inactive', received number"
     }
    ]
@@ -18261,7 +18261,7 @@
    "issues": [
     {
      "path": "dateField",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'createdAt' | 'updatedAt', received ''"
     }
    ]
@@ -18404,7 +18404,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'name' | 'clientName' | 'createdAt' | 'updatedAt' | 'itemId', received ''"
     }
    ]
@@ -18429,7 +18429,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -18454,7 +18454,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'all' | 'active' | 'inactive', received ''"
     }
    ]
@@ -18699,7 +18699,7 @@
     },
     {
      "path": "dateField",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'auctionDate' | 'lotConfirmation' | 'liftingDue' | 'nextFollowup' | 'lastModified', received number"
     },
     {
@@ -18739,7 +18739,7 @@
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -18832,7 +18832,7 @@
    "issues": [
     {
      "path": "dateField",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'auctionDate' | 'lotConfirmation' | 'liftingDue' | 'nextFollowup' | 'lastModified', received ''"
     }
    ]
@@ -18859,7 +18859,7 @@
    "issues": [
     {
      "path": "dateFrom",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Invalid"
     }
    ]
@@ -18886,7 +18886,7 @@
    "issues": [
     {
      "path": "dateTo",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Invalid"
     }
    ]
@@ -19010,7 +19010,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -19066,7 +19066,7 @@
    "issues": [
     {
      "path": "todayDate",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Invalid"
     }
    ]
@@ -19438,7 +19438,7 @@
    "issues": [
     {
      "path": "liftedDate",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Lifted date must be YYYY-MM-DD."
     }
    ]
@@ -19616,7 +19616,7 @@
    "issues": [
     {
      "path": "liftedDate",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Lifted date must be YYYY-MM-DD."
     }
    ]
@@ -19770,7 +19770,7 @@
    "issues": [
     {
      "path": "liftedDate",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Lifted date must be YYYY-MM-DD."
     }
    ]
@@ -19994,7 +19994,7 @@
    "issues": [
     {
      "path": "allRecentAuctions",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'true' | 'false', received ''"
     }
    ]
@@ -20189,7 +20189,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -20259,12 +20259,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'liftedDate' | 'loggedAt' | 'liftedQty', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -20325,7 +20325,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'liftedDate' | 'loggedAt' | 'liftedQty', received ''"
     }
    ]
@@ -20345,7 +20345,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -20411,7 +20411,7 @@
    "issues": [
     {
      "path": "type",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Required"
     }
    ]
@@ -20617,7 +20617,7 @@
    "issues": [
     {
      "path": "type",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Required"
     }
    ]
@@ -20627,7 +20627,7 @@
    "issues": [
     {
      "path": "type",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'doc' | 'paragraph' | 'heading' | 'bulletList' | 'orderedList' | 'listItem' | 'text' | 'hardBreak', received ''"
     }
    ]
@@ -20698,12 +20698,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'id' | 'name' | 'isActive' | 'createdAt' | 'updatedAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -20766,7 +20766,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'id' | 'name' | 'isActive' | 'createdAt' | 'updatedAt', received ''"
     }
    ]
@@ -20786,7 +20786,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -20857,12 +20857,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'id' | 'label' | 'description' | 'isActive', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -20925,7 +20925,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'id' | 'label' | 'description' | 'isActive', received ''"
     }
    ]
@@ -20945,7 +20945,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -21016,12 +21016,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'id' | 'name' | 'fileNamePrefix' | 'isActive' | 'createdAt' | 'updatedAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -21084,7 +21084,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'id' | 'name' | 'fileNamePrefix' | 'isActive' | 'createdAt' | 'updatedAt', received ''"
     }
    ]
@@ -21104,7 +21104,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -21252,17 +21252,17 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'label' | 'depth' | 'isActive' | 'createdAt' | 'updatedAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     },
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'all' | 'active' | 'inactive', received number"
     }
    ]
@@ -21297,7 +21297,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'label' | 'depth' | 'isActive' | 'createdAt' | 'updatedAt', received ''"
     }
    ]
@@ -21315,7 +21315,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -21333,7 +21333,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'all' | 'active' | 'inactive', received ''"
     }
    ]
@@ -21398,17 +21398,17 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'label' | 'depth' | 'isActive' | 'createdAt' | 'updatedAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     },
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'all' | 'active' | 'inactive', received number"
     }
    ]
@@ -21449,7 +21449,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'label' | 'depth' | 'isActive' | 'createdAt' | 'updatedAt', received ''"
     }
    ]
@@ -21469,7 +21469,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -21489,7 +21489,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'all' | 'active' | 'inactive', received ''"
     }
    ]
@@ -21905,7 +21905,7 @@
    "issues": [
     {
      "path": "answerType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Required"
     },
     {
@@ -21934,7 +21934,7 @@
    "issues": [
     {
      "path": "answerType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'short_text' | 'long_text' | 'number' | 'date' | 'single_choice' | 'multiple_choice' | 'file_upload', received number"
     },
     {
@@ -21969,7 +21969,7 @@
    "issues": [
     {
      "path": "answerType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Required"
     }
    ]
@@ -21979,7 +21979,7 @@
    "issues": [
     {
      "path": "answerType",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'short_text' | 'long_text' | 'number' | 'date' | 'single_choice' | 'multiple_choice' | 'file_upload', received ''"
     }
    ]
@@ -22212,12 +22212,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'id' | 'name' | 'isActive' | 'createdAt' | 'updatedAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     },
     {
@@ -22317,7 +22317,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'id' | 'name' | 'isActive' | 'createdAt' | 'updatedAt', received ''"
     }
    ]
@@ -22339,7 +22339,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -22418,7 +22418,7 @@
     {
      "path": "code",
      "code": "invalid_type",
-     "message": "Expected string, received number"
+     "message": "Code is required."
     },
     {
      "path": "description",
@@ -22452,7 +22452,7 @@
    "issues": [
     {
      "path": "code",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Code must use lowercase letters, numbers, and underscores only."
     },
     {
@@ -22846,7 +22846,7 @@
    "issues": [
     {
      "path": "paidAt",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Paid at must be a valid date."
     }
    ]
@@ -22922,7 +22922,7 @@
     },
     {
      "path": "invoiceDate",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Invoice date must be a valid date (YYYY-MM-DD)."
     },
     {
@@ -22947,7 +22947,7 @@
    "issues": [
     {
      "path": "invoiceNumber",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Invoice number may only contain letters, numbers, spaces, and - / # ."
     },
     {
@@ -22977,7 +22977,7 @@
     },
     {
      "path": "paymentDueDate",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Payment due date must be a valid date (YYYY-MM-DD)."
     },
     {
@@ -23000,8 +23000,8 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_enum_value",
-     "message": "Invalid enum value. Expected 'generated' | 'recheck' | 'cancelled', received ''"
+     "code": "invalid_value",
+     "message": "Status must be generated, recheck, or cancelled."
     }
    ]
   }
@@ -23233,7 +23233,7 @@
     },
     {
      "path": "serviceFeeType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Service fee type is required."
     },
     {
@@ -23243,7 +23243,7 @@
     },
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Status is required."
     },
     {
@@ -23263,7 +23263,7 @@
     },
     {
      "path": "type",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Type is required."
     }
    ]
@@ -23324,7 +23324,7 @@
     },
     {
      "path": "serviceFeeType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Service fee type is required."
     },
     {
@@ -23334,7 +23334,7 @@
     },
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Status is required."
     },
     {
@@ -23354,7 +23354,7 @@
     },
     {
      "path": "type",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Type is required."
     }
    ]
@@ -23628,7 +23628,7 @@
    "issues": [
     {
      "path": "serviceFeeType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Service fee type is required."
     }
    ]
@@ -23638,7 +23638,7 @@
    "issues": [
     {
      "path": "serviceFeeType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Service fee type is required."
     }
    ]
@@ -23679,7 +23679,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Status is required."
     }
    ]
@@ -23689,8 +23689,8 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_enum_value",
-     "message": "Invalid enum value. Expected 'draft' | 'requested', received ''"
+     "code": "invalid_value",
+     "message": "Status must be draft or requested."
     }
    ]
   },
@@ -23791,7 +23791,7 @@
    "issues": [
     {
      "path": "type",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Type is required."
     }
    ]
@@ -23801,7 +23801,7 @@
    "issues": [
     {
      "path": "type",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Type is required."
     }
    ]
@@ -24247,8 +24247,8 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_enum_value",
-     "message": "Invalid enum value. Expected 'draft' | 'requested', received ''"
+     "code": "invalid_value",
+     "message": "Status must be draft or requested."
     }
    ]
   },
@@ -24564,7 +24564,7 @@
     },
     {
      "path": "dateField",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'period' | 'createdAt' | 'requestedAt' | 'generatedAt' | 'recheckedAt' | 'cancelledAt', received number"
     },
     {
@@ -24599,27 +24599,27 @@
     },
     {
      "path": "serviceFeeType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'service_percentage' | 'fixed_amount' | 'pmt', received number"
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'id' | 'clientName' | 'fromDate' | 'toDate' | 'grandTotal' | 'status' | 'createdAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     },
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'draft' | 'requested' | 'generated' | 'recheck' | 'cancelled', received number"
     },
     {
      "path": "type",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'auto' | 'manual', received number"
     }
    ]
@@ -24673,7 +24673,7 @@
    "issues": [
     {
      "path": "dateField",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'period' | 'createdAt' | 'requestedAt' | 'generatedAt' | 'recheckedAt' | 'cancelledAt', received ''"
     }
    ]
@@ -24912,7 +24912,7 @@
    "issues": [
     {
      "path": "serviceFeeType",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'service_percentage' | 'fixed_amount' | 'pmt', received ''"
     }
    ]
@@ -24939,7 +24939,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'id' | 'clientName' | 'fromDate' | 'toDate' | 'grandTotal' | 'status' | 'createdAt', received ''"
     }
    ]
@@ -24966,7 +24966,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -24993,7 +24993,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'draft' | 'requested' | 'generated' | 'recheck' | 'cancelled', received ''"
     }
    ]
@@ -25020,7 +25020,7 @@
    "issues": [
     {
      "path": "type",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'auto' | 'manual', received ''"
     }
    ]
@@ -25085,7 +25085,7 @@
     },
     {
      "path": "dateField",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'period' | 'createdAt' | 'requestedAt' | 'generatedAt' | 'recheckedAt' | 'cancelledAt', received number"
     },
     {
@@ -25125,27 +25125,27 @@
     },
     {
      "path": "serviceFeeType",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'service_percentage' | 'fixed_amount' | 'pmt', received number"
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'id' | 'clientName' | 'fromDate' | 'toDate' | 'grandTotal' | 'status' | 'createdAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     },
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'draft' | 'requested' | 'generated' | 'recheck' | 'cancelled', received number"
     },
     {
      "path": "type",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'auto' | 'manual', received number"
     }
    ]
@@ -25201,7 +25201,7 @@
    "issues": [
     {
      "path": "dateField",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'period' | 'createdAt' | 'requestedAt' | 'generatedAt' | 'recheckedAt' | 'cancelledAt', received ''"
     }
    ]
@@ -25416,7 +25416,7 @@
    "issues": [
     {
      "path": "serviceFeeType",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'service_percentage' | 'fixed_amount' | 'pmt', received ''"
     }
    ]
@@ -25444,7 +25444,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'id' | 'clientName' | 'fromDate' | 'toDate' | 'grandTotal' | 'status' | 'createdAt', received ''"
     }
    ]
@@ -25472,7 +25472,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -25500,7 +25500,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'draft' | 'requested' | 'generated' | 'recheck' | 'cancelled', received ''"
     }
    ]
@@ -25528,7 +25528,7 @@
    "issues": [
     {
      "path": "type",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'auto' | 'manual', received ''"
     }
    ]
@@ -26079,7 +26079,7 @@
    "issues": [
     {
      "path": "invoiceNo",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid invoice number."
     },
     {
@@ -26136,7 +26136,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Status is required."
     }
    ]
@@ -26152,7 +26152,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Status must be recheck or cancelled."
     }
    ]
@@ -26162,7 +26162,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Status is required."
     }
    ]
@@ -26172,8 +26172,8 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_enum_value",
-     "message": "Invalid enum value. Expected 'recheck' | 'cancelled', received ''"
+     "code": "invalid_value",
+     "message": "Status must be recheck or cancelled."
     }
    ]
   }
@@ -26204,7 +26204,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Status is required."
     }
    ]
@@ -26220,7 +26220,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Status must be requested."
     }
    ]
@@ -26230,7 +26230,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Status is required."
     }
    ]
@@ -26240,8 +26240,8 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_enum_value",
-     "message": "Invalid enum value. Expected 'requested', received ''"
+     "code": "invalid_value",
+     "message": "Status must be requested."
     }
    ]
   }
@@ -26975,7 +26975,7 @@
    "issues": [
     {
      "path": "cohort",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Required"
     }
    ]
@@ -26996,7 +26996,7 @@
    "issues": [
     {
      "path": "cohort",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'subscribed' | 'unsubscribed', received number"
     },
     {
@@ -27016,12 +27016,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'companyName' | 'bidderId', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -27031,7 +27031,7 @@
    "issues": [
     {
      "path": "cohort",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Required"
     }
    ]
@@ -27041,7 +27041,7 @@
    "issues": [
     {
      "path": "cohort",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'subscribed' | 'unsubscribed', received ''"
     }
    ]
@@ -27082,7 +27082,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'companyName' | 'bidderId', received ''"
     }
    ]
@@ -27102,7 +27102,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -27206,7 +27206,7 @@
    "issues": [
     {
      "path": "invoiceNumber",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Enter a valid invoice number."
     },
     {
@@ -27865,7 +27865,7 @@
    "issues": [
     {
      "path": "dateField",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'paymentDate' | 'fromDate' | 'toDate' | 'createdAt', received number"
     },
     {
@@ -27885,7 +27885,7 @@
     },
     {
      "path": "invoiceStatus",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'requested' | 'recheck' | 'generated' | 'cancelled', received number"
     },
     {
@@ -27900,12 +27900,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'paymentDate' | 'createdAt' | 'amount' | 'fromDate' | 'toDate', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -27928,7 +27928,7 @@
    "issues": [
     {
      "path": "dateField",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'paymentDate' | 'fromDate' | 'toDate' | 'createdAt', received ''"
     }
    ]
@@ -28032,7 +28032,7 @@
    "issues": [
     {
      "path": "invoiceStatus",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'requested' | 'recheck' | 'generated' | 'cancelled', received ''"
     }
    ]
@@ -28110,7 +28110,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'paymentDate' | 'createdAt' | 'amount' | 'fromDate' | 'toDate', received ''"
     }
    ]
@@ -28133,7 +28133,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -28188,7 +28188,7 @@
    "issues": [
     {
      "path": "dateField",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'paymentDate' | 'fromDate' | 'toDate' | 'createdAt', received number"
     },
     {
@@ -28203,7 +28203,7 @@
     },
     {
      "path": "invoiceStatus",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'requested' | 'recheck' | 'generated' | 'cancelled', received number"
     },
     {
@@ -28228,12 +28228,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'paymentDate' | 'createdAt' | 'amount' | 'fromDate' | 'toDate', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -28257,7 +28257,7 @@
    "issues": [
     {
      "path": "dateField",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'paymentDate' | 'fromDate' | 'toDate' | 'createdAt', received ''"
     }
    ]
@@ -28339,7 +28339,7 @@
    "issues": [
     {
      "path": "invoiceStatus",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'requested' | 'recheck' | 'generated' | 'cancelled', received ''"
     }
    ]
@@ -28422,7 +28422,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'paymentDate' | 'createdAt' | 'amount' | 'fromDate' | 'toDate', received ''"
     }
    ]
@@ -28446,7 +28446,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -28490,7 +28490,7 @@
    "issues": [
     {
      "path": "dateField",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'paymentDate' | 'fromDate' | 'toDate' | 'createdAt', received number"
     },
     {
@@ -28517,7 +28517,7 @@
    "issues": [
     {
      "path": "dateField",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'paymentDate' | 'fromDate' | 'toDate' | 'createdAt', received ''"
     }
    ]
@@ -28809,7 +28809,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'requested', received ''"
     }
    ]
@@ -29097,12 +29097,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'id' | 'code' | 'isActive', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -29165,7 +29165,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'id' | 'code' | 'isActive', received ''"
     }
    ]
@@ -29185,7 +29185,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -29327,7 +29327,7 @@
    "issues": [
     {
      "path": "emailId",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Invalid email"
     },
     {
@@ -29670,7 +29670,7 @@
    "issues": [
     {
      "path": "emailId",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Invalid email"
     },
     {
@@ -29838,7 +29838,7 @@
    "issues": [
     {
      "path": "isActive",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'true' | 'false', received number"
     },
     {
@@ -29858,12 +29858,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'name' | 'lastLoginAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -29883,7 +29883,7 @@
    "issues": [
     {
      "path": "isActive",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'true' | 'false', received ''"
     }
    ]
@@ -29924,7 +29924,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'name' | 'lastLoginAt', received ''"
     }
    ]
@@ -29944,7 +29944,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -30027,17 +30027,17 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'name' | 'lastLoginAt' | 'createdAt', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     },
     {
      "path": "status",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'all' | 'active' | 'inactive', received number"
     }
    ]
@@ -30160,7 +30160,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'name' | 'lastLoginAt' | 'createdAt', received ''"
     }
    ]
@@ -30183,7 +30183,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]
@@ -30206,7 +30206,7 @@
    "issues": [
     {
      "path": "status",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'all' | 'active' | 'inactive', received ''"
     }
    ]
@@ -30376,7 +30376,7 @@
    "issues": [
     {
      "path": "emailId",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Invalid email"
     },
     {
@@ -30668,7 +30668,7 @@
    "issues": [
     {
      "path": "emailId",
-     "code": "invalid_string",
+     "code": "invalid_format",
      "message": "Invalid email"
     },
     {
@@ -31080,12 +31080,12 @@
     },
     {
      "path": "sortBy",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'id' | 'label' | 'description' | 'isActive', received number"
     },
     {
      "path": "sortOrder",
-     "code": "invalid_type",
+     "code": "invalid_value",
      "message": "Expected 'asc' | 'desc', received number"
     }
    ]
@@ -31148,7 +31148,7 @@
    "issues": [
     {
      "path": "sortBy",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'id' | 'label' | 'description' | 'isActive', received ''"
     }
    ]
@@ -31168,7 +31168,7 @@
    "issues": [
     {
      "path": "sortOrder",
-     "code": "invalid_enum_value",
+     "code": "invalid_value",
      "message": "Invalid enum value. Expected 'asc' | 'desc', received ''"
     }
    ]

@@ -654,7 +654,7 @@ export const AuctionAdditionalFieldLots = paginated(
     lotNumber: z.string(),
     displayOrder: z.string(),
     values: z
-      .record(z.string().nullable())
+      .record(z.string(), z.string().nullable())
       .openapi({ description: "fieldId → stored value (ISO for dates); a missing key means no value row." }),
   }),
 ).openapi("AuctionAdditionalFieldLots");
@@ -663,7 +663,7 @@ const ImportIssue = z.object({
   rowNumber: int(),
   kind: z.enum(["error", "skipped", "uploaded"]),
   reason: z.string(),
-  fieldErrors: z.record(z.array(z.string())).optional(),
+  fieldErrors: z.record(z.string(), z.array(z.string())).optional(),
 });
 
 const ImportResultShape = {

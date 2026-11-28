@@ -78,7 +78,7 @@ export const BankAccountIssuesErrorBody = z
     error: z.string(),
     issues: z.object({
       formErrors: z.array(z.string()),
-      fieldErrors: z.record(z.array(z.string())),
+      fieldErrors: z.record(z.string(), z.array(z.string())),
     }),
   })
   .openapi("BankAccountIssuesErrorBody");

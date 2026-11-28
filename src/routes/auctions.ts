@@ -1466,11 +1466,7 @@ router.put("/:id/emd-ranges", async (req, res, next) => {
   const body = z
     .object({
       consolidatedEmd: z
-        .number({
-          required_error: AuctionsValidationMessages.CONSOLIDATED_EMD_REQUIRED,
-          invalid_type_error:
-            AuctionsValidationMessages.CONSOLIDATED_EMD_REQUIRED,
-        })
+        .number({ error: AuctionsValidationMessages.CONSOLIDATED_EMD_REQUIRED })
         .positive(AuctionsValidationMessages.CONSOLIDATED_EMD_MUST_BE_POSITIVE),
       ranges: z
         .array(

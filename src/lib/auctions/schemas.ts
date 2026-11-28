@@ -221,12 +221,7 @@ export const lotCorrectionSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("remove_winning_bid"),
     bidderId: z
-      .number({
-        required_error:
-          AuctionsValidationMessages.REMOVE_WINNING_BID_BIDDER_REQUIRED,
-        invalid_type_error:
-          AuctionsValidationMessages.REMOVE_WINNING_BID_BIDDER_REQUIRED,
-      })
+      .number({ error: AuctionsValidationMessages.REMOVE_WINNING_BID_BIDDER_REQUIRED })
       .int()
       .positive(AuctionsValidationMessages.REMOVE_WINNING_BID_BIDDER_REQUIRED),
   }),
@@ -237,9 +232,7 @@ export const lotCorrectionSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("update_lot"),
     winnerBidderId: z
-      .number({
-        invalid_type_error: AuctionsValidationMessages.WINNER_BIDDER_REQUIRED,
-      })
+      .number({ error: AuctionsValidationMessages.WINNER_BIDDER_REQUIRED })
       .int()
       .positive(AuctionsValidationMessages.WINNER_BIDDER_REQUIRED)
       .nullable()
@@ -247,37 +240,27 @@ export const lotCorrectionSchema = z.discriminatedUnion("type", [
     // Allow 0 through so the service can return bid-floor messages
     // (manualBidAmountError) instead of a misleading "required".
     winningAmount: z
-      .number({
-        invalid_type_error: AuctionsValidationMessages.WINNING_AMOUNT_REQUIRED,
-      })
+      .number({ error: AuctionsValidationMessages.WINNING_AMOUNT_REQUIRED })
       .nullable()
       .optional(),
     // Positivity is checked in the service so it is reported alongside
     // winning-price errors in a single response.
     quantity: z
-      .number({
-        invalid_type_error: AuctionsValidationMessages.CORRECTION_QUANTITY_REQUIRED,
-      })
+      .number({ error: AuctionsValidationMessages.CORRECTION_QUANTITY_REQUIRED })
       .nullable()
       .optional(),
     // Requiredness/existence of these is checked in the service, same as
     // winningAmount/quantity above.
     uomCode: z
-      .string({
-        invalid_type_error: AuctionsValidationMessages.UOM_CODE_REQUIRED,
-      })
+      .string({ error: AuctionsValidationMessages.UOM_CODE_REQUIRED })
       .nullable()
       .optional(),
     plantLocationId: z
-      .number({
-        invalid_type_error: AuctionsValidationMessages.PLANT_LOCATION_REQUIRED,
-      })
+      .number({ error: AuctionsValidationMessages.PLANT_LOCATION_REQUIRED })
       .nullable()
       .optional(),
     materialLocationId: z
-      .number({
-        invalid_type_error: AuctionsValidationMessages.MATERIAL_LOCATION_REQUIRED,
-      })
+      .number({ error: AuctionsValidationMessages.MATERIAL_LOCATION_REQUIRED })
       .nullable()
       .optional(),
     // Required only when the correction actually changes the winner; the
@@ -350,10 +333,7 @@ export const CATALOGUE_NOTIFICATION_TYPES = ["new", "revised"] as const;
 
 export const sendCatalogueNotificationSchema = z
   .object({
-    catalogueType: z.enum(CATALOGUE_NOTIFICATION_TYPES, {
-      required_error: AuctionsValidationMessages.CATALOGUE_TYPE_REQUIRED,
-      invalid_type_error: AuctionsValidationMessages.CATALOGUE_TYPE_REQUIRED,
-    }),
+    catalogueType: z.enum(CATALOGUE_NOTIFICATION_TYPES, { error: AuctionsValidationMessages.CATALOGUE_TYPE_REQUIRED }),
     materialsSummary: z
       .string()
       .trim()

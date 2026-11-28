@@ -264,7 +264,7 @@ export const LiveProxyAccepted = z
   .object({ ok: z.literal(true), maxAmount: z.number(), ...bidOutcome })
   .openapi("LiveProxyAccepted");
 
-export const LiveLotAmountMap = z.record(z.number()).openapi("LiveLotAmountMap", {
+export const LiveLotAmountMap = z.record(z.string(), z.number()).openapi("LiveLotAmountMap", {
   description: "Lot id → active proxy max amount.",
   example: { "101": 125000, "102": 98000 },
 });

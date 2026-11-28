@@ -4,12 +4,12 @@ import { env } from "../../env.js";
 const singleRateSchema = z.object({
   base: z.string(),
   date: z.string(),
-  rates: z.record(z.number().positive()),
+  rates: z.record(z.string(), z.number().positive()),
 });
 
 const rangeRatesSchema = z.object({
   base: z.string(),
-  rates: z.record(z.record(z.number().positive())),
+  rates: z.record(z.string(), z.record(z.string(), z.number().positive())),
 });
 
 export type FxRatePoint = { rateDate: string; rate: number };

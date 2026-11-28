@@ -18,6 +18,11 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+// The server installs this via src/env.ts; the oracle must model the server,
+// otherwise it would freeze messages the app never actually produces.
+import { installZodErrorMap } from "../zod-setup.js";
+
+installZodErrorMap();
 
 export const ORACLE_DIR = path.join(process.cwd(), "src/__oracle__");
 export const PROBES_PATH = path.join(ORACLE_DIR, "probes.json");

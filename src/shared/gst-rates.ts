@@ -30,10 +30,14 @@ export const GST_RATE_OPTIONS: ReadonlyArray<{ value: GstRate; label: string }> 
     label: `${value}%`,
   }));
 
-export const gstRateZod = z.custom<GstRate>(
-  (v) => typeof v === "number" && isGstRate(v),
-  { message: `GST% must be one of: ${GST_RATE_VALUES.join(", ")}` },
-);
+export const gstRateZod = z
+  .custom<GstRate>((v) => typeof v === "number" && isGstRate(v), {
+    message: `GST% must be one of: ${GST_RATE_VALUES.join(", ")}`,
+  })
+  // z.custom has no inherent JSON-Schema representation, so the OpenAPI
+  // generator cannot render it. zod 4's native .meta() supplies one; this is
+  // documentation only and does not affect parsing.
+  .meta({ type: "number", enum: [...GST_RATE_VALUES] });
 
 /** Coerces string/number input then checks against allowed GST rates. */
 export const gstRateCoerceZod = z.coerce
