@@ -12,7 +12,7 @@ export const UserRoleOptions = z
   })
   .openapi("UserRoleOptions");
 
-const UserBidderCompany = z
+export const UserBidderCompany = z
   .object({ bidderId: z.number().int(), companyName: z.string() })
   .openapi("UserBidderCompany");
 

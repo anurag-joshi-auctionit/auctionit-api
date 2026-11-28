@@ -222,6 +222,296 @@
           "error"
         ]
       },
+      "BidderBankAccount": {
+        "type": "object",
+        "properties": {
+          "bankAccount": {
+            "type": "string",
+            "nullable": true
+          },
+          "bankName": {
+            "type": "string",
+            "nullable": true
+          },
+          "bankIfsc": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelledChequeFileName": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelledCheckUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Signed URL of the latest cancelled cheque."
+          },
+          "isVerified": {
+            "type": "boolean"
+          },
+          "reviewedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewedBy": {
+            "type": "integer",
+            "nullable": true
+          },
+          "reviewedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "bankAccount",
+          "bankName",
+          "bankIfsc",
+          "cancelledChequeFileName",
+          "cancelledCheckUrl",
+          "isVerified",
+          "reviewedAt",
+          "reviewedBy",
+          "reviewedByName",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "BankAccountUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "bidderId": {
+            "type": "integer"
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true
+          },
+          "bankAccount": {
+            "type": "string"
+          },
+          "bankName": {
+            "type": "string"
+          },
+          "bankIfsc": {
+            "type": "string"
+          },
+          "cancelledChequeFileName": {
+            "type": "string"
+          },
+          "cancelledChequeUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Signed inline URL of the uploaded cheque; null if signing failed."
+          },
+          "isVerified": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "`null` = pending, `true` = accepted, `false` = rejected."
+          },
+          "requestedAt": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": "integer",
+            "nullable": true
+          },
+          "requestedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewedBy": {
+            "type": "integer",
+            "nullable": true
+          },
+          "reviewedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewRemark": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "bidderId",
+          "companyName",
+          "bankAccount",
+          "bankName",
+          "bankIfsc",
+          "cancelledChequeFileName",
+          "cancelledChequeUrl",
+          "isVerified",
+          "requestedAt",
+          "requestedBy",
+          "requestedByName",
+          "reviewedAt",
+          "reviewedBy",
+          "reviewedByName",
+          "reviewRemark"
+        ]
+      },
+      "EmdBidderBankAccount": {
+        "type": "object",
+        "properties": {
+          "bankAccount": {
+            "type": "string",
+            "nullable": true
+          },
+          "bankName": {
+            "type": "string",
+            "nullable": true
+          },
+          "bankIfsc": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelledChequeFileName": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelledCheckUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Short-lived signed URL of the cancelled cheque."
+          },
+          "isVerified": {
+            "type": "boolean"
+          },
+          "reviewedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewedBy": {
+            "type": "integer",
+            "nullable": true
+          },
+          "reviewedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "bankAccount",
+          "bankName",
+          "bankIfsc",
+          "cancelledChequeFileName",
+          "cancelledCheckUrl",
+          "isVerified",
+          "reviewedAt",
+          "reviewedBy",
+          "reviewedByName",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UserBidderCompany": {
+        "type": "object",
+        "properties": {
+          "bidderId": {
+            "type": "integer"
+          },
+          "companyName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bidderId",
+          "companyName"
+        ]
+      },
+      "AuctionAdditionalFieldsImportResult": {
+        "type": "object",
+        "properties": {
+          "imported": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "integer"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rowNumber": {
+                  "type": "integer"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "error",
+                    "skipped",
+                    "uploaded"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "fieldErrors": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "required": [
+                "rowNumber",
+                "kind",
+                "reason"
+              ]
+            }
+          },
+          "issuesTruncated": {
+            "type": "boolean"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "updated": {
+            "type": "integer"
+          },
+          "deleted": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imported",
+          "failed",
+          "skipped",
+          "issues",
+          "created",
+          "updated",
+          "deleted"
+        ]
+      },
       "HealthStatus": {
         "type": "object",
         "properties": {
@@ -5886,7 +6176,18 @@
             ]
           },
           "result": {
-            "$ref": "#/components/schemas/AuctionAdditionalFieldsImportResult"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuctionAdditionalFieldsImportResult"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
           },
           "lastError": {
             "type": "string",
@@ -5908,78 +6209,6 @@
           "lastError",
           "createdAt",
           "finishedAt"
-        ]
-      },
-      "AuctionAdditionalFieldsImportResult": {
-        "type": "object",
-        "nullable": true,
-        "properties": {
-          "imported": {
-            "type": "integer"
-          },
-          "failed": {
-            "type": "integer"
-          },
-          "skipped": {
-            "type": "integer"
-          },
-          "issues": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "rowNumber": {
-                  "type": "integer"
-                },
-                "kind": {
-                  "type": "string",
-                  "enum": [
-                    "error",
-                    "skipped",
-                    "uploaded"
-                  ]
-                },
-                "reason": {
-                  "type": "string"
-                },
-                "fieldErrors": {
-                  "type": "object",
-                  "additionalProperties": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  }
-                }
-              },
-              "required": [
-                "rowNumber",
-                "kind",
-                "reason"
-              ]
-            }
-          },
-          "issuesTruncated": {
-            "type": "boolean"
-          },
-          "created": {
-            "type": "integer"
-          },
-          "updated": {
-            "type": "integer"
-          },
-          "deleted": {
-            "type": "integer"
-          }
-        },
-        "required": [
-          "imported",
-          "failed",
-          "skipped",
-          "issues",
-          "created",
-          "updated",
-          "deleted"
         ]
       },
       "AuctionLotBidderMapSubmitResult": {
@@ -8185,73 +8414,22 @@
         "type": "object",
         "properties": {
           "bankAccount": {
-            "$ref": "#/components/schemas/BidderBankAccount"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BidderBankAccount"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
           }
         },
         "required": [
           "bankAccount"
-        ]
-      },
-      "BidderBankAccount": {
-        "type": "object",
-        "nullable": true,
-        "properties": {
-          "bankAccount": {
-            "type": "string",
-            "nullable": true
-          },
-          "bankName": {
-            "type": "string",
-            "nullable": true
-          },
-          "bankIfsc": {
-            "type": "string",
-            "nullable": true
-          },
-          "cancelledChequeFileName": {
-            "type": "string",
-            "nullable": true
-          },
-          "cancelledCheckUrl": {
-            "type": "string",
-            "nullable": true,
-            "description": "Signed URL of the latest cancelled cheque."
-          },
-          "isVerified": {
-            "type": "boolean"
-          },
-          "reviewedAt": {
-            "type": "string",
-            "nullable": true
-          },
-          "reviewedBy": {
-            "type": "integer",
-            "nullable": true
-          },
-          "reviewedByName": {
-            "type": "string",
-            "nullable": true
-          },
-          "createdAt": {
-            "type": "string"
-          },
-          "updatedAt": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "bankAccount",
-          "bankName",
-          "bankIfsc",
-          "cancelledChequeFileName",
-          "cancelledCheckUrl",
-          "isVerified",
-          "reviewedAt",
-          "reviewedBy",
-          "reviewedByName",
-          "createdAt",
-          "updatedAt"
         ]
       },
       "BidderBankAccountResponse": {
@@ -8797,102 +8975,27 @@
                 "$ref": "#/components/schemas/BidderBankAccount"
               },
               {
+                "nullable": true,
                 "description": "Live bank details; null if none on file."
               }
             ]
           },
           "pendingRequest": {
-            "$ref": "#/components/schemas/BankAccountUpdateRequest"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BankAccountUpdateRequest"
+              },
+              {
+                "nullable": true,
+                "description": "The bidder's pending update request, if any."
+              }
+            ]
           }
         },
         "required": [
           "account",
           "pendingRequest"
         ]
-      },
-      "BankAccountUpdateRequest": {
-        "type": "object",
-        "nullable": true,
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "bidderId": {
-            "type": "integer"
-          },
-          "companyName": {
-            "type": "string",
-            "nullable": true
-          },
-          "bankAccount": {
-            "type": "string"
-          },
-          "bankName": {
-            "type": "string"
-          },
-          "bankIfsc": {
-            "type": "string"
-          },
-          "cancelledChequeFileName": {
-            "type": "string"
-          },
-          "cancelledChequeUrl": {
-            "type": "string",
-            "nullable": true,
-            "description": "Signed inline URL of the uploaded cheque; null if signing failed."
-          },
-          "isVerified": {
-            "type": "boolean",
-            "nullable": true,
-            "description": "`null` = pending, `true` = accepted, `false` = rejected."
-          },
-          "requestedAt": {
-            "type": "string"
-          },
-          "requestedBy": {
-            "type": "integer",
-            "nullable": true
-          },
-          "requestedByName": {
-            "type": "string",
-            "nullable": true
-          },
-          "reviewedAt": {
-            "type": "string",
-            "nullable": true
-          },
-          "reviewedBy": {
-            "type": "integer",
-            "nullable": true
-          },
-          "reviewedByName": {
-            "type": "string",
-            "nullable": true
-          },
-          "reviewRemark": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "bidderId",
-          "companyName",
-          "bankAccount",
-          "bankName",
-          "bankIfsc",
-          "cancelledChequeFileName",
-          "cancelledChequeUrl",
-          "isVerified",
-          "requestedAt",
-          "requestedBy",
-          "requestedByName",
-          "reviewedAt",
-          "reviewedBy",
-          "reviewedByName",
-          "reviewRemark"
-        ],
-        "description": "The bidder's pending update request, if any."
       },
       "BankAccountHistory": {
         "type": "object",
@@ -10926,75 +11029,20 @@
         "type": "object",
         "properties": {
           "bankAccount": {
-            "$ref": "#/components/schemas/EmdBidderBankAccount"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmdBidderBankAccount"
+              },
+              {
+                "nullable": true,
+                "description": "Null when the bidder has no bank account."
+              }
+            ]
           }
         },
         "required": [
           "bankAccount"
         ]
-      },
-      "EmdBidderBankAccount": {
-        "type": "object",
-        "nullable": true,
-        "properties": {
-          "bankAccount": {
-            "type": "string",
-            "nullable": true
-          },
-          "bankName": {
-            "type": "string",
-            "nullable": true
-          },
-          "bankIfsc": {
-            "type": "string",
-            "nullable": true
-          },
-          "cancelledChequeFileName": {
-            "type": "string",
-            "nullable": true
-          },
-          "cancelledCheckUrl": {
-            "type": "string",
-            "nullable": true,
-            "description": "Short-lived signed URL of the cancelled cheque."
-          },
-          "isVerified": {
-            "type": "boolean"
-          },
-          "reviewedAt": {
-            "type": "string",
-            "nullable": true
-          },
-          "reviewedBy": {
-            "type": "integer",
-            "nullable": true
-          },
-          "reviewedByName": {
-            "type": "string",
-            "nullable": true
-          },
-          "createdAt": {
-            "type": "string"
-          },
-          "updatedAt": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "bankAccount",
-          "bankName",
-          "bankIfsc",
-          "cancelledChequeFileName",
-          "cancelledCheckUrl",
-          "isVerified",
-          "reviewedAt",
-          "reviewedBy",
-          "reviewedByName",
-          "createdAt",
-          "updatedAt"
-        ],
-        "description": "Null when the bidder has no bank account."
       },
       "EmdBidderReport": {
         "type": "object",
@@ -16851,7 +16899,15 @@
             "type": "string"
           },
           "bidder": {
-            "$ref": "#/components/schemas/UserBidderCompany"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserBidderCompany"
+              },
+              {
+                "nullable": true,
+                "description": "Linked bidder company (bidder-portal users)."
+              }
+            ]
           },
           "clients": {
             "type": "array",
@@ -16876,23 +16932,6 @@
           "bidder",
           "clients"
         ]
-      },
-      "UserBidderCompany": {
-        "type": "object",
-        "nullable": true,
-        "properties": {
-          "bidderId": {
-            "type": "integer"
-          },
-          "companyName": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "bidderId",
-          "companyName"
-        ],
-        "description": "Linked bidder company (bidder-portal users)."
       },
       "UserClientCompany": {
         "type": "object",
@@ -16998,7 +17037,15 @@
             "type": "string"
           },
           "bidder": {
-            "$ref": "#/components/schemas/UserBidderCompany"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserBidderCompany"
+              },
+              {
+                "nullable": true,
+                "description": "Linked bidder company (bidder-portal users)."
+              }
+            ]
           },
           "clients": {
             "type": "array",

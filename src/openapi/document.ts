@@ -8,6 +8,11 @@ import {
 import type { ZodObject, ZodTypeAny } from "zod";
 import type { AuthzGate } from "../auth/middleware.js";
 import { AuthErrorBody, BinaryFile, ErrorBody, ValidationErrorBody } from "./common.js";
+import { BidderBankAccount } from "./responses/bidders.js";
+import { UserBidderCompany } from "./responses/users.js";
+import { BankAccountUpdateRequest } from "./responses/bank-account.js";
+import { EmdBidderBankAccount } from "./responses/emd.js";
+import { AuctionAdditionalFieldsImportResult } from "./responses/auctions.js";
 import { routeDocs, type ResponseDoc } from "./define.js";
 import { collectRoutes, type InventoryRoute } from "./route-inventory.js";
 import { z } from "./zod.js";
@@ -248,6 +253,24 @@ export function buildOpenApi(): OpenApiBuild {
   registry.register("ErrorBody", ErrorBody);
   registry.register("ValidationErrorBody", ValidationErrorBody);
   registry.register("AuthErrorBody", AuthErrorBody);
+
+  // A schema that enters the document ONLY by reference is emitted from the
+  // first reference that resolves it - so if that reference is `X.nullable()`,
+  // the shared component itself comes out with `nullable: true` and every other
+  // field that $refs it is documented as nullable too. These five were hit:
+  // `BidderBankAccountResponse` and `BidderBankAccountNullableResponse` had
+  // become byte-identical in the spec, erasing a distinction the API draws.
+  // Registering the base explicitly makes the nullable usage emit the correct
+  // `allOf: [$ref, { nullable: true }]` instead. Reproduced in isolation before
+  // fixing: the mutation happens only for unregistered bases.
+  registry.register("BidderBankAccount", BidderBankAccount);
+  registry.register("BankAccountUpdateRequest", BankAccountUpdateRequest);
+  registry.register("EmdBidderBankAccount", EmdBidderBankAccount);
+  registry.register("UserBidderCompany", UserBidderCompany);
+  registry.register(
+    "AuctionAdditionalFieldsImportResult",
+    AuctionAdditionalFieldsImportResult,
+  );
 
   const routes = collectRoutes();
   for (const route of routes) {
