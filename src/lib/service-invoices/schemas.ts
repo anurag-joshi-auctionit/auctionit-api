@@ -267,7 +267,7 @@ export const createServiceInvoiceSchema = z
   .superRefine((d, ctx) => {
     if (d.type === "manual" && !d.annexureFileBase64) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: M.ANNEXURE_REQUIRED,
         path: ["annexureFileBase64"],
       });
@@ -328,7 +328,7 @@ export const patchServiceInvoiceSchema = z
       new Date(d.toDate) < new Date(d.fromDate)
     ) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: M.DATE_RANGE_INVALID,
         path: ["toDate"],
       });
@@ -388,21 +388,21 @@ export const accountsServiceInvoiceActionSchema = z
     if (!allOrNone) {
       if (!hasNumber) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: M.INVOICE_DETAILS_BOTH_REQUIRED,
           path: ["invoiceNumber"],
         });
       }
       if (!hasDate) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: M.INVOICE_DETAILS_BOTH_REQUIRED,
           path: ["invoiceDate"],
         });
       }
       if (!hasDue) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: M.INVOICE_DETAILS_BOTH_REQUIRED,
           path: ["paymentDueDate"],
         });
@@ -414,7 +414,7 @@ export const accountsServiceInvoiceActionSchema = z
       d.paymentDueDate < d.invoiceDate
     ) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: M.PAYMENT_DUE_DATE_BEFORE_INVOICE_DATE,
         path: ["paymentDueDate"],
       });

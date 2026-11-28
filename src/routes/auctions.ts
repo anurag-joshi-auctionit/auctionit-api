@@ -1487,7 +1487,7 @@ router.put("/:id/emd-ranges", async (req, res, next) => {
       const rangeEmdSum = data.ranges.reduce((sum, r) => sum + r.emd, 0);
       if (rangeEmdSum + 0.005 < data.consolidatedEmd) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: ["ranges"],
           message: AuctionsValidationMessages.EMD_TOTAL_BELOW_CONSOLIDATED,
         });

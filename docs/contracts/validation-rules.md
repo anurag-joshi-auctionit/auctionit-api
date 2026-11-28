@@ -51,7 +51,7 @@ survives a port to another language, where schema paths will not.
 | 37 | `AuctionsValidationMessages.REASON_FOR_REVISION_REQUIRED` | Reason for revision is required | — | auctions/schemas.ts:368 (superRefine)<br>auctions/schemas.ts:372 (addIssue) | ref only |
 | 38 | `AuctionsValidationMessages.REMOVE_WINNING_BID_BIDDER_REQUIRED` | Select the winning bidder whose bid should be removed | — | — | ref only |
 | 39 | `AuctionsValidationMessages.REOPEN_LOTS_REQUIRED` | Select at least one lot to reopen | `reopenLotsCorrectionSchema` → `lots` | — | oracle |
-| 40 | `AuctionsValidationMessages.REQUIRED` | Required | `auctionDocumentTypesListQuerySchema` → `<root>`<br>`createAuctionDocumentTypeSchema` → `<root>`<br>`createAuctionDocumentTypeSchema` → `name`<br>…+230 | — | oracle |
+| 40 | `AuctionsValidationMessages.REQUIRED` | Required | `auctionDocumentTypesListQuerySchema` → `<root>`<br>`createAuctionDocumentTypeSchema` → `<root>`<br>`createAuctionDocumentTypeSchema` → `name`<br>…+231 | — | oracle |
 | 41 | `AuctionsValidationMessages.SEALED_BID_DATE_AFTER_AUCTION_DATE` | Sealed-bid date must be on or before the auction date | — | auctions/schemas.ts:151 (addIssue) | ref only |
 | 42 | `AuctionsValidationMessages.SEALED_BID_DATE_REQUIRED` | Sealed-bid date is required | `createAuctionSchema` → `sealedBidDate` | auctions/schemas.ts:115 (addIssue) | oracle |
 | 43 | `AuctionsValidationMessages.SEALED_BID_END_BEFORE_START` | Sealed-bid end time must be after the start time | — | auctions/schemas.ts:140 (addIssue) | ref only |
@@ -249,12 +249,12 @@ survives a port to another language, where schema paths will not.
 | 235 | `ServiceInvoicesValidationMessages.TYPE_REQUIRED` | Type is required. | `createServiceInvoiceSchema` → `type` | — | oracle |
 | 236 | `SubscriptionsValidationMessages.ACCOUNTS_STATUS_INVALID` | Status must be recheck or cancelled. | `accountsSubscriptionInvoiceActionSchema` → `status` | — | oracle |
 | 237 | `SubscriptionsValidationMessages.ADMIN_STATUS_INVALID` | Status must be requested. | `adminSubscriptionInvoiceStatusSchema` → `status` | — | oracle |
-| 238 | `SubscriptionsValidationMessages.AMOUNT_MUST_BE_POSITIVE` | Amount must be greater than 0. | `bidderSubscriptionBodySchema` → `amount`<br>`createSubscriptionBodySchema` → `amount`<br>`subscriptionPaymentFieldsSchema` → `amount`<br>…+1 | — | oracle |
-| 239 | `SubscriptionsValidationMessages.AMOUNT_REQUIRED` | Amount is required. | `bidderSubscriptionBodySchema` → `amount`<br>`createSubscriptionBodySchema` → `amount`<br>`subscriptionPaymentFieldsSchema` → `amount`<br>…+1 | — | oracle |
+| 238 | `SubscriptionsValidationMessages.AMOUNT_MUST_BE_POSITIVE` | Amount must be greater than 0. | `bidderSubscriptionBodySchema` → `amount`<br>`createSubscriptionBodySchema` → `amount`<br>`subscriptionPaymentFieldsObjectSchema` → `amount`<br>…+2 | — | oracle |
+| 239 | `SubscriptionsValidationMessages.AMOUNT_REQUIRED` | Amount is required. | `bidderSubscriptionBodySchema` → `amount`<br>`createSubscriptionBodySchema` → `amount`<br>`subscriptionPaymentFieldsObjectSchema` → `amount`<br>…+2 | — | oracle |
 | 240 | `SubscriptionsValidationMessages.BIDDER_REQUIRED` | Bidder is required. | `createSubscriptionBodySchema` → `bidderId`<br>`createSubscriptionBodySchema` → `bidderId` | — | oracle |
 | 241 | `SubscriptionsValidationMessages.FROM_DATE_BEFORE_PAYMENT_MONTH` | Subscription period cannot start before the payment month. | `bidderSubscriptionBodySchema` → `fromDate`<br>`bidderSubscriptionBodySchema` → `fromDate`<br>`createSubscriptionBodySchema` → `fromDate`<br>…+2 | — | oracle |
-| 242 | `SubscriptionsValidationMessages.FROM_DATE_INVALID` | From date must be a valid date (YYYY-MM-DD). | `bidderSubscriptionBodySchema` → `fromDate`<br>`createSubscriptionBodySchema` → `fromDate`<br>`subscriptionPaymentFieldsSchema` → `fromDate`<br>…+1 | — | oracle |
-| 243 | `SubscriptionsValidationMessages.FROM_DATE_REQUIRED` | From date is required. | `bidderSubscriptionBodySchema` → `fromDate`<br>`bidderSubscriptionBodySchema` → `fromDate`<br>`createSubscriptionBodySchema` → `fromDate`<br>…+5 | — | oracle |
+| 242 | `SubscriptionsValidationMessages.FROM_DATE_INVALID` | From date must be a valid date (YYYY-MM-DD). | `bidderSubscriptionBodySchema` → `fromDate`<br>`createSubscriptionBodySchema` → `fromDate`<br>`subscriptionPaymentFieldsObjectSchema` → `fromDate`<br>…+2 | — | oracle |
+| 243 | `SubscriptionsValidationMessages.FROM_DATE_REQUIRED` | From date is required. | `bidderSubscriptionBodySchema` → `fromDate`<br>`bidderSubscriptionBodySchema` → `fromDate`<br>`createSubscriptionBodySchema` → `fromDate`<br>…+7 | — | oracle |
 | 244 | `SubscriptionsValidationMessages.INVOICE_DATE_INVALID` | Invoice date must be a valid date (YYYY-MM-DD). | `subscriptionInvoiceImportRowSchema` → `invoiceDate`<br>`subscriptionInvoiceUploadFieldsSchema` → `invoiceDate` | — | oracle |
 | 245 | `SubscriptionsValidationMessages.INVOICE_DATE_REQUIRED` | Invoice date is required. | `subscriptionInvoiceImportRowSchema` → `invoiceDate`<br>`subscriptionInvoiceImportRowSchema` → `invoiceDate`<br>`subscriptionInvoiceUploadFieldsSchema` → `invoiceDate`<br>…+1 | — | oracle |
 | 246 | `SubscriptionsValidationMessages.INVOICE_IMPORT_BIDDER_ID_INVALID` | Bidder ID must be a positive integer. | `subscriptionInvoiceImportRowSchema` → `bidderId` | — | oracle |
@@ -265,14 +265,14 @@ survives a port to another language, where schema paths will not.
 | 251 | `SubscriptionsValidationMessages.INVOICE_NUMBER_INVALID` | Enter a valid invoice number. | `subscriptionInvoiceImportRowSchema` → `invoiceNo`<br>`subscriptionInvoiceUploadFieldsSchema` → `invoiceNumber` | — | oracle |
 | 252 | `SubscriptionsValidationMessages.INVOICE_NUMBER_REQUIRED` | Invoice number is required. | `subscriptionInvoiceImportRowSchema` → `invoiceNo`<br>`subscriptionInvoiceImportRowSchema` → `invoiceNo`<br>`subscriptionInvoiceUploadFieldsSchema` → `invoiceNumber`<br>…+1 | — | oracle |
 | 253 | `SubscriptionsValidationMessages.MONTHS_MUST_BE_POSITIVE_INTEGER` | Enter a whole number of months (≥ 1). | `createSubscriptionTypeSchema` → `months`<br>`patchSubscriptionTypeSchema` → `months` | — | oracle |
-| 254 | `SubscriptionsValidationMessages.PAYMENT_DATE_INVALID` | Payment date must be a valid date (YYYY-MM-DD). | `bidderSubscriptionBodySchema` → `paymentDate`<br>`bidderSubscriptionBodySchema` → `paymentDate`<br>`createSubscriptionBodySchema` → `paymentDate`<br>…+2 | — | oracle |
-| 255 | `SubscriptionsValidationMessages.PAYMENT_DATE_REQUIRED` | Payment date is required. | `bidderSubscriptionBodySchema` → `paymentDate`<br>`bidderSubscriptionBodySchema` → `paymentDate`<br>`createSubscriptionBodySchema` → `paymentDate`<br>…+5 | — | oracle |
-| 256 | `SubscriptionsValidationMessages.PAYMENT_MODE_REQUIRED` | Payment mode is required. | `bidderSubscriptionBodySchema` → `paymentMode`<br>`bidderSubscriptionBodySchema` → `paymentMode`<br>`createSubscriptionBodySchema` → `paymentMode`<br>…+5 | — | oracle |
+| 254 | `SubscriptionsValidationMessages.PAYMENT_DATE_INVALID` | Payment date must be a valid date (YYYY-MM-DD). | `bidderSubscriptionBodySchema` → `paymentDate`<br>`bidderSubscriptionBodySchema` → `paymentDate`<br>`createSubscriptionBodySchema` → `paymentDate`<br>…+3 | — | oracle |
+| 255 | `SubscriptionsValidationMessages.PAYMENT_DATE_REQUIRED` | Payment date is required. | `bidderSubscriptionBodySchema` → `paymentDate`<br>`bidderSubscriptionBodySchema` → `paymentDate`<br>`createSubscriptionBodySchema` → `paymentDate`<br>…+7 | — | oracle |
+| 256 | `SubscriptionsValidationMessages.PAYMENT_MODE_REQUIRED` | Payment mode is required. | `bidderSubscriptionBodySchema` → `paymentMode`<br>`bidderSubscriptionBodySchema` → `paymentMode`<br>`createSubscriptionBodySchema` → `paymentMode`<br>…+7 | — | oracle |
 | 257 | `SubscriptionsValidationMessages.STATUS_REQUIRED` | Status is required. | `accountsSubscriptionInvoiceActionSchema` → `status`<br>`adminSubscriptionInvoiceStatusSchema` → `status` | — | oracle |
-| 258 | `SubscriptionsValidationMessages.SUBSCRIPTION_TYPE_REQUIRED` | Subscription type is required. | `bidderSubscriptionBodySchema` → `subscriptionTypeId`<br>`bidderSubscriptionBodySchema` → `subscriptionTypeId`<br>`bidderSubscriptionBodySchema` → `subscriptionTypeId`<br>…+7 | — | oracle |
-| 259 | `SubscriptionsValidationMessages.TO_DATE_INVALID` | To date must be a valid date (YYYY-MM-DD). | `bidderSubscriptionBodySchema` → `toDate`<br>`createSubscriptionBodySchema` → `toDate`<br>`subscriptionPaymentFieldsSchema` → `toDate`<br>…+1 | — | oracle |
-| 260 | `SubscriptionsValidationMessages.TO_DATE_REQUIRED` | To date is required. | `bidderSubscriptionBodySchema` → `toDate`<br>`bidderSubscriptionBodySchema` → `toDate`<br>`createSubscriptionBodySchema` → `toDate`<br>…+5 | — | oracle |
-| 261 | `SubscriptionsValidationMessages.TRANSACTION_ID_REQUIRED` | Transaction reference is required. | `bidderSubscriptionBodySchema` → `transactionId`<br>`bidderSubscriptionBodySchema` → `transactionId`<br>`bidderSubscriptionBodySchema` → `transactionId`<br>…+7 | — | oracle |
+| 258 | `SubscriptionsValidationMessages.SUBSCRIPTION_TYPE_REQUIRED` | Subscription type is required. | `bidderSubscriptionBodySchema` → `subscriptionTypeId`<br>`bidderSubscriptionBodySchema` → `subscriptionTypeId`<br>`bidderSubscriptionBodySchema` → `subscriptionTypeId`<br>…+9 | — | oracle |
+| 259 | `SubscriptionsValidationMessages.TO_DATE_INVALID` | To date must be a valid date (YYYY-MM-DD). | `bidderSubscriptionBodySchema` → `toDate`<br>`createSubscriptionBodySchema` → `toDate`<br>`subscriptionPaymentFieldsObjectSchema` → `toDate`<br>…+2 | — | oracle |
+| 260 | `SubscriptionsValidationMessages.TO_DATE_REQUIRED` | To date is required. | `bidderSubscriptionBodySchema` → `toDate`<br>`bidderSubscriptionBodySchema` → `toDate`<br>`createSubscriptionBodySchema` → `toDate`<br>…+7 | — | oracle |
+| 261 | `SubscriptionsValidationMessages.TRANSACTION_ID_REQUIRED` | Transaction reference is required. | `bidderSubscriptionBodySchema` → `transactionId`<br>`bidderSubscriptionBodySchema` → `transactionId`<br>`bidderSubscriptionBodySchema` → `transactionId`<br>…+9 | — | oracle |
 | 262 | `UsersValidationMessages.EMAIL_REQUIRED` | Email is required | `createEntityUserSchema` → `emailId`<br>`createEntityUserSchema` → `emailId`<br>`createStaffUserSchema` → `emailId`<br>…+5 | — | oracle |
 | 263 | `UsersValidationMessages.INVALID_EMAIL` | Invalid email | `createEntityUserSchema` → `emailId`<br>`createStaffUserSchema` → `emailId`<br>`updateEntityUserSchema` → `emailId`<br>…+1 | — | oracle |
 | 264 | `UsersValidationMessages.INVALID_PHONE` | Phone number must be exactly 10 digits | — | — | ref only |
@@ -329,11 +329,11 @@ the scan cannot attribute them. They need a hand-written `condition`.
 | subscriptions/schemas.ts | 63 | refine | — |
 | subscriptions/schemas.ts | 73 | refine | — |
 | subscriptions/schemas.ts | 194 | refine | — |
-| subscriptions/schemas.ts | 249 | refine | — |
-| subscriptions/schemas.ts | 261 | addIssue | fromDate |
-| subscriptions/schemas.ts | 270 | superRefine | — |
-| subscriptions/schemas.ts | 280 | superRefine | — |
-| subscriptions/schemas.ts | 293 | superRefine | — |
+| subscriptions/schemas.ts | 254 | refine | — |
+| subscriptions/schemas.ts | 266 | addIssue | fromDate |
+| subscriptions/schemas.ts | 275 | superRefine | — |
+| subscriptions/schemas.ts | 285 | superRefine | — |
+| subscriptions/schemas.ts | 298 | superRefine | — |
 | validation/normalized-string.ts | 27 | refine | — |
 | validation/normalized-string.ts | 52 | refine | — |
 

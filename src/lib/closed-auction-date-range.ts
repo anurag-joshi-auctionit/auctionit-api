@@ -15,7 +15,7 @@ export const closedDateRangeQuerySchema = z
     const hasTo = data.to != null;
     if (hasFrom !== hasTo) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: AuctionsValidationMessages.DATE_RANGE_INVALID,
         path: [hasFrom ? "to" : "from"],
       });
@@ -23,7 +23,7 @@ export const closedDateRangeQuerySchema = z
     }
     if (data.from && data.to && data.from > data.to) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: AuctionsValidationMessages.DATE_RANGE_ORDER,
         path: ["to"],
       });

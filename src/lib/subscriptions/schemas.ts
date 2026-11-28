@@ -234,7 +234,12 @@ export type SubscriptionStatsQuery = z.infer<typeof subscriptionStatsQuerySchema
  * the subscription type plan amount. `toDate` is accepted for form
  * compatibility; the service derives toDate from fromDate + plan months.
  */
-const subscriptionPaymentFieldsObjectSchema = z.object({
+/**
+ * The object behind subscriptionPaymentFieldsSchema, exported so the OpenAPI
+ * layer can .extend() it without reaching into ZodEffects internals
+ * (_def.schema), which does not exist in zod 4.
+ */
+export const subscriptionPaymentFieldsObjectSchema = z.object({
   subscriptionTypeId: requiredPositiveInt(M.SUBSCRIPTION_TYPE_REQUIRED),
   amount: requiredPositiveAmount,
   paymentMode: requiredPositiveInt(M.PAYMENT_MODE_REQUIRED),
@@ -259,7 +264,7 @@ function refinePeriodOnOrAfterPaymentMonth<
   const paymentMonth = data.paymentDate.slice(0, 7);
   if (fromMonth < paymentMonth) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["fromDate"],
       message: M.FROM_DATE_BEFORE_PAYMENT_MONTH,
     });

@@ -167,14 +167,14 @@ export const requiredCommaSeparatedEmails = (
       const emails = parseCommaSeparated(value);
       if (emails.length === 0) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: requiredMessage,
         });
         return;
       }
       if (!emails.every((email) => EMAIL_REGEX.test(email))) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: ClientsValidationMessages.INVALID_EMAIL,
         });
       }
@@ -329,7 +329,7 @@ export const companyInfoUpdateSchema = companyInfoSchema
   .superRefine((data, ctx) => {
     if (!isValidServiceFeeValueForType(data.serviceFeeType, data.serviceFeeValue)) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["serviceFeeValue"],
         message: serviceFeeValueIssueMessage(data.serviceFeeType),
       });
@@ -372,7 +372,7 @@ export const auctionSettingsSchema = auctionSettingsBaseSchema.superRefine(
   (data, ctx) => {
     if (!isValidServiceFeeValueForType(data.serviceFeeType, data.serviceFeeValue)) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["serviceFeeValue"],
         message: serviceFeeValueIssueMessage(data.serviceFeeType),
       });
@@ -390,7 +390,7 @@ export const auctionSettingsSchema = auctionSettingsBaseSchema.superRefine(
         "lastBidExtensionCountMax",
       ] as const) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: [path],
           message: ClientsValidationMessages.LAST_BID_EXTENSION_TRIPLE,
         });
@@ -400,7 +400,7 @@ export const auctionSettingsSchema = auctionSettingsBaseSchema.superRefine(
     // Mirrors the clients_stagger_interval_required CHECK constraint.
     if (data.isStaggered && data.staggerInterval <= 0) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["staggerInterval"],
         message: ClientsValidationMessages.STAGGER_INTERVAL_REQUIRED,
       });
@@ -486,7 +486,7 @@ export const createClientSchema = z.object({
 }).superRefine((data, ctx) => {
   if (!isValidServiceFeeValueForType(data.serviceFeeType, data.serviceFeeValue)) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["serviceFeeValue"],
       message: serviceFeeValueIssueMessage(data.serviceFeeType),
     });

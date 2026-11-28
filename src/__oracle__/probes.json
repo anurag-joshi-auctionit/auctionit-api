@@ -21733,6 +21733,249 @@
  },
  {
   "module": "src/lib/subscriptions/schemas.ts",
+  "name": "subscriptionPaymentFieldsObjectSchema",
+  "probes": [
+   {
+    "label": "undefined"
+   },
+   {
+    "label": "null",
+    "input": null
+   },
+   {
+    "label": "empty-object",
+    "input": {}
+   },
+   {
+    "label": "synth-valid",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "wrong-types",
+    "input": {
+     "subscriptionTypeId": 0,
+     "amount": 0,
+     "paymentMode": 0,
+     "transactionId": 0,
+     "paymentDate": 0,
+     "fromDate": 0,
+     "toDate": 0,
+     "remarks": 0
+    }
+   },
+   {
+    "label": "omit:amount",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "degrade:amount",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "omit:fromDate",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "degrade:fromDate",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "omit:paymentDate",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "degrade:paymentDate",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "omit:paymentMode",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "degrade:paymentMode",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "omit:remarks",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01"
+    }
+   },
+   {
+    "label": "degrade:remarks",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": ""
+    }
+   },
+   {
+    "label": "omit:subscriptionTypeId",
+    "input": {
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "degrade:subscriptionTypeId",
+    "input": {
+     "subscriptionTypeId": "",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "omit:toDate",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "degrade:toDate",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "ABCDE1234F",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "omit:transactionId",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   },
+   {
+    "label": "degrade:transactionId",
+    "input": {
+     "subscriptionTypeId": "9876543210",
+     "amount": "9876543210",
+     "paymentMode": "9876543210",
+     "transactionId": "",
+     "paymentDate": "2020-01-01",
+     "fromDate": "2020-01-01",
+     "toDate": "2020-01-01",
+     "remarks": "ABCDE1234F"
+    }
+   }
+  ]
+ },
+ {
+  "module": "src/lib/subscriptions/schemas.ts",
   "name": "subscriptionPaymentFieldsSchema",
   "probes": [
    {

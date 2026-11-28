@@ -88,7 +88,7 @@ const forgotPasswordSchema = z
 
     if (data.email !== undefined && portal) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: AuthValidationMessages.EMAIL_REQUIRED,
         path: ["email"],
       });
@@ -98,13 +98,13 @@ const forgotPasswordSchema = z
     if (data.email !== undefined) {
       if (!data.email) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: AuthValidationMessages.EMAIL_REQUIRED,
           path: ["email"],
         });
       } else if (!z.string().email().safeParse(data.email).success) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: AuthValidationMessages.INVALID_EMAIL,
           path: ["email"],
         });
@@ -115,20 +115,20 @@ const forgotPasswordSchema = z
     if (portal) {
       if (!data.userLoginName) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: AuthValidationMessages.USERNAME_REQUIRED,
           path: ["userLoginName"],
         });
       }
       if (!data.phone) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: AuthValidationMessages.PHONE_REQUIRED,
           path: ["phone"],
         });
       } else if (!/^\d{10}$/.test(data.phone)) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: AuthValidationMessages.INVALID_PHONE,
           path: ["phone"],
         });
@@ -137,7 +137,7 @@ const forgotPasswordSchema = z
     }
 
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       message: AuthValidationMessages.EMAIL_REQUIRED,
       path: ["email"],
     });

@@ -27217,6 +27217,307 @@
    ]
   }
  },
+ "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema": {
+  "undefined": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "<root>",
+     "code": "invalid_type",
+     "message": "Required"
+    }
+   ]
+  },
+  "null": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "<root>",
+     "code": "invalid_type",
+     "message": "Expected object, received null"
+    }
+   ]
+  },
+  "empty-object": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "amount",
+     "code": "invalid_type",
+     "message": "Amount is required."
+    },
+    {
+     "path": "fromDate",
+     "code": "invalid_type",
+     "message": "From date is required."
+    },
+    {
+     "path": "paymentDate",
+     "code": "invalid_type",
+     "message": "Payment date is required."
+    },
+    {
+     "path": "paymentMode",
+     "code": "invalid_type",
+     "message": "Payment mode is required."
+    },
+    {
+     "path": "subscriptionTypeId",
+     "code": "invalid_type",
+     "message": "Subscription type is required."
+    },
+    {
+     "path": "toDate",
+     "code": "invalid_type",
+     "message": "To date is required."
+    },
+    {
+     "path": "transactionId",
+     "code": "invalid_type",
+     "message": "Transaction reference is required."
+    }
+   ]
+  },
+  "synth-valid": {
+   "ok": true,
+   "data": {
+    "amount": 9876543210,
+    "fromDate": "2020-01-01",
+    "paymentDate": "2020-01-01",
+    "paymentMode": 9876543210,
+    "remarks": "ABCDE1234F",
+    "subscriptionTypeId": 9876543210,
+    "toDate": "2020-01-01",
+    "transactionId": "ABCDE1234F"
+   }
+  },
+  "wrong-types": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "amount",
+     "code": "too_small",
+     "message": "Amount must be greater than 0."
+    },
+    {
+     "path": "fromDate",
+     "code": "invalid_type",
+     "message": "From date is required."
+    },
+    {
+     "path": "paymentDate",
+     "code": "invalid_type",
+     "message": "Payment date is required."
+    },
+    {
+     "path": "paymentMode",
+     "code": "too_small",
+     "message": "Payment mode is required."
+    },
+    {
+     "path": "remarks",
+     "code": "invalid_union",
+     "message": "Invalid input"
+    },
+    {
+     "path": "subscriptionTypeId",
+     "code": "too_small",
+     "message": "Subscription type is required."
+    },
+    {
+     "path": "toDate",
+     "code": "invalid_type",
+     "message": "To date is required."
+    },
+    {
+     "path": "transactionId",
+     "code": "invalid_type",
+     "message": "Transaction reference is required."
+    }
+   ]
+  },
+  "omit:amount": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "amount",
+     "code": "invalid_type",
+     "message": "Amount is required."
+    }
+   ]
+  },
+  "degrade:amount": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "amount",
+     "code": "too_small",
+     "message": "Amount must be greater than 0."
+    }
+   ]
+  },
+  "omit:fromDate": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "fromDate",
+     "code": "invalid_type",
+     "message": "From date is required."
+    }
+   ]
+  },
+  "degrade:fromDate": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "fromDate",
+     "code": "custom",
+     "message": "From date must be a valid date (YYYY-MM-DD)."
+    },
+    {
+     "path": "fromDate",
+     "code": "too_small",
+     "message": "From date is required."
+    }
+   ]
+  },
+  "omit:paymentDate": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "paymentDate",
+     "code": "invalid_type",
+     "message": "Payment date is required."
+    }
+   ]
+  },
+  "degrade:paymentDate": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "paymentDate",
+     "code": "custom",
+     "message": "Payment date must be a valid date (YYYY-MM-DD)."
+    },
+    {
+     "path": "paymentDate",
+     "code": "too_small",
+     "message": "Payment date is required."
+    }
+   ]
+  },
+  "omit:paymentMode": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "paymentMode",
+     "code": "invalid_type",
+     "message": "Payment mode is required."
+    }
+   ]
+  },
+  "degrade:paymentMode": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "paymentMode",
+     "code": "too_small",
+     "message": "Payment mode is required."
+    }
+   ]
+  },
+  "omit:remarks": {
+   "ok": true,
+   "data": {
+    "amount": 9876543210,
+    "fromDate": "2020-01-01",
+    "paymentDate": "2020-01-01",
+    "paymentMode": 9876543210,
+    "remarks": null,
+    "subscriptionTypeId": 9876543210,
+    "toDate": "2020-01-01",
+    "transactionId": "ABCDE1234F"
+   }
+  },
+  "degrade:remarks": {
+   "ok": true,
+   "data": {
+    "amount": 9876543210,
+    "fromDate": "2020-01-01",
+    "paymentDate": "2020-01-01",
+    "paymentMode": 9876543210,
+    "remarks": null,
+    "subscriptionTypeId": 9876543210,
+    "toDate": "2020-01-01",
+    "transactionId": "ABCDE1234F"
+   }
+  },
+  "omit:subscriptionTypeId": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "subscriptionTypeId",
+     "code": "invalid_type",
+     "message": "Subscription type is required."
+    }
+   ]
+  },
+  "degrade:subscriptionTypeId": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "subscriptionTypeId",
+     "code": "too_small",
+     "message": "Subscription type is required."
+    }
+   ]
+  },
+  "omit:toDate": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "toDate",
+     "code": "invalid_type",
+     "message": "To date is required."
+    }
+   ]
+  },
+  "degrade:toDate": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "toDate",
+     "code": "custom",
+     "message": "To date must be a valid date (YYYY-MM-DD)."
+    },
+    {
+     "path": "toDate",
+     "code": "too_small",
+     "message": "To date is required."
+    }
+   ]
+  },
+  "omit:transactionId": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "transactionId",
+     "code": "invalid_type",
+     "message": "Transaction reference is required."
+    }
+   ]
+  },
+  "degrade:transactionId": {
+   "ok": false,
+   "issues": [
+    {
+     "path": "transactionId",
+     "code": "too_small",
+     "message": "Transaction reference is required."
+    }
+   ]
+  }
+ },
  "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsSchema": {
   "undefined": {
    "ok": false,

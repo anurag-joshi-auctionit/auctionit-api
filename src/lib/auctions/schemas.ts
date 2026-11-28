@@ -47,12 +47,12 @@ function refineNoBidExtensionPair(
     data.noBidExtensionInterval === undefined
   ) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["noBidExtensionCountMax"],
       message: AuctionsValidationMessages.AUTO_INCREMENT_PAIR,
     });
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["noBidExtensionInterval"],
       message: AuctionsValidationMessages.AUTO_INCREMENT_PAIR,
     });
@@ -63,12 +63,12 @@ function refineNoBidExtensionPair(
   const interval = data.noBidExtensionInterval ?? 0;
   if ((count === 0) !== (interval === 0)) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["noBidExtensionCountMax"],
       message: AuctionsValidationMessages.AUTO_INCREMENT_PAIR,
     });
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["noBidExtensionInterval"],
       message: AuctionsValidationMessages.AUTO_INCREMENT_PAIR,
     });
@@ -113,21 +113,21 @@ function refineSealedBidWindow(
   if (data.isSealedBid !== true) return;
   if (!data.sealedBidDate) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["sealedBidDate"],
       message: AuctionsValidationMessages.SEALED_BID_DATE_REQUIRED,
     });
   }
   if (!data.sealedBidStartTime) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["sealedBidStartTime"],
       message: AuctionsValidationMessages.SEALED_BID_START_TIME_REQUIRED,
     });
   }
   if (!data.sealedBidEndTime) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["sealedBidEndTime"],
       message: AuctionsValidationMessages.SEALED_BID_END_TIME_REQUIRED,
     });
@@ -138,7 +138,7 @@ function refineSealedBidWindow(
     data.sealedBidEndTime <= data.sealedBidStartTime
   ) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["sealedBidEndTime"],
       message: AuctionsValidationMessages.SEALED_BID_END_BEFORE_START,
     });
@@ -149,7 +149,7 @@ function refineSealedBidWindow(
     data.sealedBidDate.slice(0, 10) > data.auctionDate.slice(0, 10)
   ) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["sealedBidDate"],
       message: AuctionsValidationMessages.SEALED_BID_DATE_AFTER_AUCTION_DATE,
     });
@@ -201,7 +201,7 @@ export const patchAuctionSchema = z
   .superRefine((data, ctx) => {
     if (data.clientId !== undefined) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["clientId"],
         message: AuctionsValidationMessages.CLIENT_CANNOT_CHANGE,
       });

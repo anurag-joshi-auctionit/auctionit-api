@@ -81,14 +81,14 @@ export function lotTimeOfDayZod(requiredMessage: string) {
       .superRefine((val, ctx) => {
         if (!val) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             message: requiredMessage,
           });
           return;
         }
         if (!/^\d{2}:\d{2}:\d{2}$/.test(val)) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             message: AuctionsValidationMessages.LOT_TIME_INVALID,
           });
         }
@@ -214,7 +214,7 @@ export function createAuctionLotWriteSchema(
           for (const [field, messages] of Object.entries(scheduleErrors)) {
             for (const message of messages) {
               ctx.addIssue({
-                code: z.ZodIssueCode.custom,
+                code: "custom",
                 path: [field],
                 message,
               });
@@ -228,7 +228,7 @@ export function createAuctionLotWriteSchema(
         );
         if (endVsStart) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             path: ["lotEndTime"],
             message: endVsStart,
           });
@@ -242,7 +242,7 @@ export function createAuctionLotWriteSchema(
       );
       if (bidLimitErr) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: ["bidLimit"],
           message: bidLimitErr,
         });
@@ -254,7 +254,7 @@ export function createAuctionLotWriteSchema(
       });
       if (err) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: ["bidIncrement"],
           message: err,
         });

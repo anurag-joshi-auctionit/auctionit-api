@@ -1712,6 +1712,11 @@
      "code": "invalid_type"
     },
     {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
+     "path": "<root>",
+     "code": "invalid_type"
+    },
+    {
      "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsSchema",
      "path": "<root>",
      "code": "invalid_type"
@@ -6812,6 +6817,11 @@
      "code": "too_small"
     },
     {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
+     "path": "amount",
+     "code": "too_small"
+    },
+    {
      "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsSchema",
      "path": "amount",
      "code": "too_small"
@@ -6838,6 +6848,11 @@
     },
     {
      "schema": "src/lib/subscriptions/schemas.ts#createSubscriptionBodySchema",
+     "path": "amount",
+     "code": "invalid_type"
+    },
+    {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
      "path": "amount",
      "code": "invalid_type"
     },
@@ -6927,6 +6942,11 @@
      "code": "custom"
     },
     {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
+     "path": "fromDate",
+     "code": "custom"
+    },
+    {
      "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsSchema",
      "path": "fromDate",
      "code": "custom"
@@ -6963,6 +6983,16 @@
     },
     {
      "schema": "src/lib/subscriptions/schemas.ts#createSubscriptionBodySchema",
+     "path": "fromDate",
+     "code": "too_small"
+    },
+    {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
+     "path": "fromDate",
+     "code": "invalid_type"
+    },
+    {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
      "path": "fromDate",
      "code": "too_small"
     },
@@ -7212,6 +7242,11 @@
      "code": "custom"
     },
     {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
+     "path": "paymentDate",
+     "code": "custom"
+    },
+    {
      "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsSchema",
      "path": "paymentDate",
      "code": "custom"
@@ -7248,6 +7283,16 @@
     },
     {
      "schema": "src/lib/subscriptions/schemas.ts#createSubscriptionBodySchema",
+     "path": "paymentDate",
+     "code": "too_small"
+    },
+    {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
+     "path": "paymentDate",
+     "code": "invalid_type"
+    },
+    {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
      "path": "paymentDate",
      "code": "too_small"
     },
@@ -7298,6 +7343,16 @@
     },
     {
      "schema": "src/lib/subscriptions/schemas.ts#createSubscriptionBodySchema",
+     "path": "paymentMode",
+     "code": "too_small"
+    },
+    {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
+     "path": "paymentMode",
+     "code": "invalid_type"
+    },
+    {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
      "path": "paymentMode",
      "code": "too_small"
     },
@@ -7382,6 +7437,16 @@
      "code": "too_small"
     },
     {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
+     "path": "subscriptionTypeId",
+     "code": "invalid_type"
+    },
+    {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
+     "path": "subscriptionTypeId",
+     "code": "too_small"
+    },
+    {
      "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsSchema",
      "path": "subscriptionTypeId",
      "code": "invalid_type"
@@ -7422,6 +7487,11 @@
      "code": "custom"
     },
     {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
+     "path": "toDate",
+     "code": "custom"
+    },
+    {
      "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsSchema",
      "path": "toDate",
      "code": "custom"
@@ -7458,6 +7528,16 @@
     },
     {
      "schema": "src/lib/subscriptions/schemas.ts#createSubscriptionBodySchema",
+     "path": "toDate",
+     "code": "too_small"
+    },
+    {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
+     "path": "toDate",
+     "code": "invalid_type"
+    },
+    {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
      "path": "toDate",
      "code": "too_small"
     },
@@ -7518,6 +7598,16 @@
     },
     {
      "schema": "src/lib/subscriptions/schemas.ts#createSubscriptionBodySchema",
+     "path": "transactionId",
+     "code": "too_small"
+    },
+    {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
+     "path": "transactionId",
+     "code": "invalid_type"
+    },
+    {
+     "schema": "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema",
      "path": "transactionId",
      "code": "too_small"
     },
@@ -17585,6 +17675,102 @@
      "trim",
      "min"
     ]
+   }
+  ],
+  "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsObjectSchema": [
+   {
+    "path": "subscriptionTypeId",
+    "type": "Number",
+    "required": true,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": false,
+    "checks": [
+     "int",
+     "min"
+    ]
+   },
+   {
+    "path": "amount",
+    "type": "Number",
+    "required": true,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": false,
+    "checks": [
+     "finite",
+     "min"
+    ]
+   },
+   {
+    "path": "paymentMode",
+    "type": "Number",
+    "required": true,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": false,
+    "checks": [
+     "int",
+     "min"
+    ]
+   },
+   {
+    "path": "transactionId",
+    "type": "String",
+    "required": true,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": false,
+    "checks": [
+     "trim",
+     "min",
+     "max"
+    ]
+   },
+   {
+    "path": "paymentDate",
+    "type": "String",
+    "required": true,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": false,
+    "checks": [
+     "trim",
+     "min"
+    ]
+   },
+   {
+    "path": "fromDate",
+    "type": "String",
+    "required": true,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": false,
+    "checks": [
+     "trim",
+     "min"
+    ]
+   },
+   {
+    "path": "toDate",
+    "type": "String",
+    "required": true,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": false,
+    "checks": [
+     "trim",
+     "min"
+    ]
+   },
+   {
+    "path": "remarks",
+    "type": "Union",
+    "required": true,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": true,
+    "checks": []
    }
   ],
   "src/lib/subscriptions/schemas.ts#subscriptionPaymentFieldsSchema": [

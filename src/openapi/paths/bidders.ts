@@ -1,4 +1,4 @@
-import { z, type AnyZodObject } from "zod";
+import { z } from "zod";
 import {
   bidderBankAccountBodySchema,
   bidderBlocksListQuerySchema,
@@ -17,6 +17,7 @@ import {
   exemptBidderCreateBodySchema,
   exemptedBiddersListQuerySchema,
 } from "../../lib/bidders/schemas.js";
+import { subscriptionPaymentFieldsObjectSchema } from "../../lib/subscriptions/schemas.js";
 import { entityOptionIdsQuerySchema, entityOptionsQuerySchema } from "../../lib/options-query.js";
 import {
   createEntityUserSchema,
@@ -64,8 +65,8 @@ const clientFilter = {
 
 // bidderSubscriptionBodySchema is a ZodEffects (superRefine) over an object whose `remarks` field is a
 // union including z.undefined(), which zod-to-openapi cannot render. Document the inner object with
-// `remarks` re-expressed; see subscriptionPaymentFieldsObjectSchema in lib/subscriptions/schemas.ts.
-const subscriptionPaymentBody = (bidderSubscriptionBodySchema._def.schema as AnyZodObject).extend({
+// `remarks` re-expressed.
+const subscriptionPaymentBody = subscriptionPaymentFieldsObjectSchema.extend({
   remarks: z.string().max(2000).nullable().optional().describe("Blank is stored as null."),
 });
 

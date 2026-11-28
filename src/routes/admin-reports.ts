@@ -305,7 +305,7 @@ const marketBenchmarksSchema = z
   .superRefine((rows, ctx) => {
     if (rows.some((r) => r.material && r.comboId == null)) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: AdminReportsMessages.MARKET_BENCHMARK_ROW_INCOMPLETE,
       });
       return;
@@ -313,12 +313,12 @@ const marketBenchmarksSchema = z
     const ids = rows.flatMap((r) => (r.comboId != null ? [r.comboId] : []));
     if (ids.length === 0) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: AdminReportsMessages.MARKET_BENCHMARK_ROW_REQUIRED,
       });
     } else if (new Set(ids).size !== ids.length) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: AdminReportsMessages.MARKET_BENCHMARK_DUPLICATE,
       });
     }

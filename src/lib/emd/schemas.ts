@@ -7,7 +7,7 @@ import {
   EmdErrorMessages,
   EmdValidationMessages,
 } from "../../messages/emd/messages.js";
-import { EMD_SETTLEMENT_JOB_STATUSES } from "../../db/schema/index.js";
+import { EMD_SETTLEMENT_JOB_STATUSES } from "../../db/schema/emd-settlement-jobs.js";
 import { EMD_LIST_DEFAULT_PAGE_SIZE } from "./constants.js";
 
 const id = (message: string) => z.coerce.number({ invalid_type_error: message, required_error: message }).int(message).positive(message);
@@ -67,7 +67,7 @@ function csvIds(message: string) {
         .filter(Boolean);
       const ids = parts.map(Number);
       if (ids.some((n) => !Number.isInteger(n) || n <= 0)) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+        ctx.addIssue({ code: "custom", message });
         return z.NEVER;
       }
       return ids.length ? [...new Set(ids)] : undefined;
