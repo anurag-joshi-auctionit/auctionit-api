@@ -152,8 +152,30 @@ for (const f of files) {
     }
     const valid = synth(s);
     probes.push({ label: "synth-valid", input: valid });
-    if (runProbe(s, valid).ok) synthOk++; else { synthFail++; failures.push(`${rel}#${name}`); }
+    const validOk = runProbe(s, valid).ok;
+    if (validOk) synthOk++; else { synthFail++; failures.push(`${rel}#${name}`); }
     probes.push({ label: "wrong-types", input: synthWrong(s) });
+
+    // Per-field degradations, derived from a base-valid payload.
+    //
+    // This matters because zod skips .superRefine when the base object parse
+    // fails, so the `{}` probe only ever surfaces base-level messages. Every
+    // cross-field rule needs a payload that is valid except for one field.
+    if (validOk && valid && typeof valid === "object" && !Array.isArray(valid)) {
+      for (const field of Object.keys(valid as Record<string, unknown>).sort()) {
+        const omitted = { ...(valid as Record<string, unknown>) };
+        delete omitted[field];
+        probes.push({ label: `omit:${field}`, input: omitted });
+
+        const cur = (valid as Record<string, unknown>)[field];
+        let degraded: unknown = null;
+        if (typeof cur === "string") degraded = "";
+        else if (typeof cur === "number") degraded = 0;
+        else if (typeof cur === "boolean") degraded = !cur;
+        else if (Array.isArray(cur)) degraded = [];
+        probes.push({ label: `degrade:${field}`, input: { ...(valid as Record<string, unknown>), [field]: degraded } });
+      }
+    }
     all.push({ module: rel, name, probes });
   }
 }
