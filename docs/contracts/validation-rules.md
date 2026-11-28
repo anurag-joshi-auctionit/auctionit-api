@@ -38,7 +38,7 @@ survives a port to another language, where schema paths will not.
 | 24 | `AuctionsValidationMessages.LOT_IMPORT_HEADER_MISSING` | (template, 1 arg) | — | — | ref only |
 | 25 | `AuctionsValidationMessages.LOT_NUMBER_REQUIRED` | Lot number is required | — | — | ref only |
 | 26 | `AuctionsValidationMessages.LOT_START_TIME_REQUIRED` | Lot start time is required | `auctionLotImportRowSchema` → `lotStartTime`<br>`auctionLotWriteSchema` → `lotStartTime` | — | oracle |
-| 27 | `AuctionsValidationMessages.LOT_TIME_INVALID` | Invalid time. Use 24-hour HH:mm (e.g. 13:30). | — | auction-lot-write-schema.ts:81 (superRefine)<br>auction-lot-write-schema.ts:83 (addIssue)<br>…+1 | ref only |
+| 27 | `AuctionsValidationMessages.LOT_TIME_INVALID` | Invalid time. Use 24-hour HH:mm (e.g. 13:30). | — | auction-lot-write-schema.ts:76 (superRefine)<br>auction-lot-write-schema.ts:78 (addIssue)<br>…+1 | ref only |
 | 28 | `AuctionsValidationMessages.MATERIAL_LIFTING_DAYS_MUST_BE_INTEGER` | Material lifting days must be an integer | — | — | ref only |
 | 29 | `AuctionsValidationMessages.MATERIAL_LIFTING_DAYS_MUST_BE_NON_NEGATIVE` | Material lifting days must be zero or greater | — | — | ref only |
 | 30 | `AuctionsValidationMessages.MATERIAL_LOCATION_REQUIRED` | Material location is required | — | — | ref only |
@@ -48,7 +48,7 @@ survives a port to another language, where schema paths will not.
 | 34 | `AuctionsValidationMessages.PLANT_LOCATION_REQUIRED` | Plant location is required | — | — | ref only |
 | 35 | `AuctionsValidationMessages.QUANTITY_MUST_BE_NON_NEGATIVE` | Quantity must be zero or greater | — | — | ref only |
 | 36 | `AuctionsValidationMessages.QUANTITY_REQUIRED` | Quantity is required | — | — | ref only |
-| 37 | `AuctionsValidationMessages.REASON_FOR_REVISION_REQUIRED` | Reason for revision is required | — | auctions/schemas.ts:368 (superRefine)<br>auctions/schemas.ts:372 (addIssue) | ref only |
+| 37 | `AuctionsValidationMessages.REASON_FOR_REVISION_REQUIRED` | Reason for revision is required | — | auctions/schemas.ts:348 (superRefine)<br>auctions/schemas.ts:352 (addIssue) | ref only |
 | 38 | `AuctionsValidationMessages.REMOVE_WINNING_BID_BIDDER_REQUIRED` | Select the winning bidder whose bid should be removed | — | — | ref only |
 | 39 | `AuctionsValidationMessages.REOPEN_LOTS_REQUIRED` | Select at least one lot to reopen | `reopenLotsCorrectionSchema` → `lots` | — | oracle |
 | 40 | `AuctionsValidationMessages.REQUIRED` | Required | `auctionDocumentTypesListQuerySchema` → `<root>`<br>`createAuctionDocumentTypeSchema` → `<root>`<br>`createAuctionDocumentTypeSchema` → `name`<br>…+231 | — | oracle |
@@ -95,12 +95,12 @@ survives a port to another language, where schema paths will not.
 | 81 | `BiddersValidationMessages.EXEMPT_REASON_MAX` | Reason must be at most 500 characters. | — | — | ref only |
 | 82 | `BiddersValidationMessages.EXEMPT_REASON_REQUIRED` | Reason is required. | — | — | ref only |
 | 83 | `BiddersValidationMessages.GSTIN_REQUIRED` | GSTIN is required. | `bidderInfoSchema` → `gstin`<br>`bidderInfoSchema` → `gstin`<br>`bidderSignupSchema` → `gstin`<br>…+4 | — | oracle |
-| 84 | `BiddersValidationMessages.INVALID_EMAIL` | Invalid email | `bidderSignupSchema` → `emailId`<br>`bidderUserCreateFieldsSchema` → `emailId` | bidders/schemas.ts:91 (refine) | oracle |
+| 84 | `BiddersValidationMessages.INVALID_EMAIL` | Invalid email | `bidderSignupSchema` → `emailId`<br>`bidderUserCreateFieldsSchema` → `emailId` | bidders/schemas.ts:88 (refine) | oracle |
 | 85 | `BiddersValidationMessages.INVALID_GSTIN` | GSTIN format is invalid | — | — | ref only |
 | 86 | `BiddersValidationMessages.INVALID_PAN` | PAN must match format ABCDE1234F | — | — | ref only |
 | 87 | `BiddersValidationMessages.INVALID_PHONE` | Phone number must be exactly 10 digits | — | — | ref only |
 | 88 | `BiddersValidationMessages.INVALID_PINCODE` | Pincode must be 6 digits | — | — | ref only |
-| 89 | `BiddersValidationMessages.INVALID_WEBSITE` | Enter a valid website (e.g. company.com) | — | bidders/schemas.ts:91 (refine) | ref only |
+| 89 | `BiddersValidationMessages.INVALID_WEBSITE` | Enter a valid website (e.g. company.com) | — | bidders/schemas.ts:88 (refine) | ref only |
 | 90 | `BiddersValidationMessages.LOCATION_REQUIRED` | Location is required. | `bidderInfoSchema` → `locationId`<br>`bidderInfoSchema` → `locationId`<br>`bidderSignupSchema` → `locationId`<br>…+4 | — | oracle |
 | 91 | `BiddersValidationMessages.MATERIALS_REQUIRED` | At least one material is required. | `bidderInfoSchema` → `materials`<br>`bidderSignupSchema` → `materials`<br>`createBidderSchema` → `materials` | — | oracle |
 | 92 | `BiddersValidationMessages.NAME_REQUIRED` | Name is required. | `bidderSignupSchema` → `name`<br>`bidderSignupSchema` → `name`<br>`bidderUserCreateFieldsSchema` → `name`<br>…+3 | — | oracle |
@@ -114,29 +114,29 @@ survives a port to another language, where schema paths will not.
 | 100 | `ClientsValidationMessages.ADDITIONAL_FIELD_DISPLAY_ORDER_RANGE` | Display order must be a whole number between 0 and 9999. | — | — | ref only |
 | 101 | `ClientsValidationMessages.ADDITIONAL_FIELD_LABEL_MAX` | Label must be at most 100 characters. | — | — | ref only |
 | 102 | `ClientsValidationMessages.ADDITIONAL_FIELD_LABEL_REQUIRED` | Label is required. | `additionalFieldBodySchema` → `label`<br>`additionalFieldBodySchema` → `label` | — | oracle |
-| 103 | `ClientsValidationMessages.ADDITIONAL_FIELD_SCOPE_REQUIRED` | Scope is required. | `additionalFieldBodySchema` → `scope`<br>`additionalFieldBodySchema` → `scope` | — | oracle |
-| 104 | `ClientsValidationMessages.ADDITIONAL_FIELD_TYPE_REQUIRED` | Type is required. | `additionalFieldBodySchema` → `dataType`<br>`additionalFieldBodySchema` → `dataType` | — | oracle |
+| 103 | `ClientsValidationMessages.ADDITIONAL_FIELD_SCOPE_REQUIRED` | Scope is required. | `additionalFieldBodySchema` → `scope` | — | oracle |
+| 104 | `ClientsValidationMessages.ADDITIONAL_FIELD_TYPE_REQUIRED` | Type is required. | `additionalFieldBodySchema` → `dataType` | — | oracle |
 | 105 | `ClientsValidationMessages.ADDRESS_MAX` | Address must be at most 200 characters. | — | — | ref only |
 | 106 | `ClientsValidationMessages.ADDRESS_REQUIRED` | Address is required. | `companyInfoSchema` → `address`<br>`companyInfoSchema` → `address`<br>`companyInfoUpdateSchema` → `address`<br>…+1 | — | oracle |
-| 107 | `ClientsValidationMessages.AUCTION_PREFIX_REQUIRED` | Auction prefix is required. | `auctionSettingsSchema` → `auctionPrefix`<br>`auctionSettingsSchema` → `auctionPrefix` | clients/schemas.ts:331 (addIssue) | oracle |
+| 107 | `ClientsValidationMessages.AUCTION_PREFIX_REQUIRED` | Auction prefix is required. | `auctionSettingsSchema` → `auctionPrefix`<br>`auctionSettingsSchema` → `auctionPrefix` | clients/schemas.ts:319 (addIssue) | oracle |
 | 108 | `ClientsValidationMessages.BILLING_EMAIL_TO_REQUIRED` | Billing email (To) is required. | `plantLocationBodySchema` → `billingEmailTo`<br>`plantLocationBodySchema` → `billingEmailTo` | — | oracle |
 | 109 | `ClientsValidationMessages.BILLING_NAME_REQUIRED` | Billing name is required. | `plantLocationBodySchema` → `billingName`<br>`plantLocationBodySchema` → `billingName` | — | oracle |
 | 110 | `ClientsValidationMessages.COMPANY_NAME_REQUIRED` | Company name is required. | `createClientSchema` → `companyName` | — | oracle |
-| 111 | `ClientsValidationMessages.DOCUMENT_TYPE_REQUIRED` | Document type is required. | `clientDocumentUploadBodySchema` → `documentTypeId`<br>`clientDocumentUploadBodySchema` → `documentTypeId`<br>`clientDocumentUploadFieldsSchema` → `documentTypeId`<br>…+1 | clients/schemas.ts:488 (addIssue) | oracle |
+| 111 | `ClientsValidationMessages.DOCUMENT_TYPE_REQUIRED` | Document type is required. | `clientDocumentUploadBodySchema` → `documentTypeId`<br>`clientDocumentUploadBodySchema` → `documentTypeId`<br>`clientDocumentUploadFieldsSchema` → `documentTypeId`<br>…+1 | clients/schemas.ts:476 (addIssue) | oracle |
 | 112 | `ClientsValidationMessages.EMAIL_REQUIRED` | Email is required. | `companyInfoSchema` → `email`<br>`companyInfoSchema` → `email`<br>`companyInfoUpdateSchema` → `email`<br>…+2 | — | oracle |
 | 113 | `ClientsValidationMessages.EXTEND_FREQUENCY_RANGE` | Maximum extensions must be a whole number of 0 or greater | — | — | ref only |
 | 114 | `ClientsValidationMessages.EXTEND_INTERVAL_RANGE` | Extension interval must be a whole number of 0 or greater | — | — | ref only |
 | 115 | `ClientsValidationMessages.EXTEND_WINDOW_RANGE` | Last bid window must be a whole number between 0 and 120 | — | — | ref only |
 | 116 | `ClientsValidationMessages.GSTIN_REQUIRED` | GSTIN is required. | `companyInfoSchema` → `gstin`<br>`companyInfoSchema` → `gstin`<br>`companyInfoUpdateSchema` → `gstin`<br>…+4 | — | oracle |
-| 117 | `ClientsValidationMessages.INVALID_EMAIL` | Invalid email | `companyInfoSchema` → `email`<br>`companyInfoUpdateSchema` → `email` | clients/schemas.ts:166 (superRefine)<br>clients/schemas.ts:169 (addIssue)<br>…+3 | oracle |
+| 117 | `ClientsValidationMessages.INVALID_EMAIL` | Invalid email | `companyInfoSchema` → `email`<br>`companyInfoUpdateSchema` → `email` | clients/schemas.ts:154 (superRefine)<br>clients/schemas.ts:157 (addIssue)<br>…+3 | oracle |
 | 118 | `ClientsValidationMessages.INVALID_GSTIN` | GSTIN format is invalid | — | — | ref only |
 | 119 | `ClientsValidationMessages.INVALID_PAN` | PAN must match format ABCDE1234F | — | — | ref only |
-| 120 | `ClientsValidationMessages.INVALID_PHONE` | Phone number must be exactly 10 digits | `plantLocationBodySchema` → `pocPhone` | clients/schemas.ts:187 (refine) | oracle |
+| 120 | `ClientsValidationMessages.INVALID_PHONE` | Phone number must be exactly 10 digits | `plantLocationBodySchema` → `pocPhone` | clients/schemas.ts:175 (refine) | oracle |
 | 121 | `ClientsValidationMessages.INVALID_PINCODE` | Pincode must be 6 digits | — | — | ref only |
 | 122 | `ClientsValidationMessages.INVALID_TAN` | TAN must match format ABCD12345E | — | — | ref only |
-| 123 | `ClientsValidationMessages.INVALID_WEBSITE` | Enter a valid website (e.g. company.com) | — | clients/schemas.ts:217 (refine) | ref only |
+| 123 | `ClientsValidationMessages.INVALID_WEBSITE` | Enter a valid website (e.g. company.com) | — | clients/schemas.ts:205 (refine) | ref only |
 | 124 | `ClientsValidationMessages.KAM_REQUIRED` | KAM is required. | `plantLocationBodySchema` → `kamId` | — | oracle |
-| 125 | `ClientsValidationMessages.LAST_BID_EXTENSION_TRIPLE` | Last bid window, extension interval, and maximum extensions must all be 0, or all greater  | `auctionSettingsSchema` → `lastBidExtensionCountMax`<br>`auctionSettingsSchema` → `lastBidExtensionInterval`<br>`auctionSettingsSchema` → `lastBidExtensionWindow` | clients/schemas.ts:392 (addIssue) | oracle |
+| 125 | `ClientsValidationMessages.LAST_BID_EXTENSION_TRIPLE` | Last bid window, extension interval, and maximum extensions must all be 0, or all greater  | `auctionSettingsSchema` → `lastBidExtensionCountMax`<br>`auctionSettingsSchema` → `lastBidExtensionInterval`<br>`auctionSettingsSchema` → `lastBidExtensionWindow` | clients/schemas.ts:380 (addIssue) | oracle |
 | 126 | `ClientsValidationMessages.LOCATION_REQUIRED` | Location is required. | `companyInfoSchema` → `locationId`<br>`companyInfoSchema` → `locationId`<br>`companyInfoUpdateSchema` → `locationId`<br>…+6 | — | oracle |
 | 127 | `ClientsValidationMessages.MATERIAL_NAME_REQUIRED` | Material name is required. | `materialLocationBodySchema` → `name` | — | oracle |
 | 128 | `ClientsValidationMessages.MATERIALS_REQUIRED` | At least one material is required. | `companyInfoSchema` → `materials`<br>`companyInfoUpdateSchema` → `materials` | — | oracle |
@@ -147,23 +147,23 @@ survives a port to another language, where schema paths will not.
 | 133 | `ClientsValidationMessages.PLANT_NAME_REQUIRED` | Plant name is required. | `plantLocationBodySchema` → `name` | — | oracle |
 | 134 | `ClientsValidationMessages.POC_EMAIL_REQUIRED` | Point of contact email is required. | `plantLocationBodySchema` → `pocEmail`<br>`plantLocationBodySchema` → `pocEmail` | — | oracle |
 | 135 | `ClientsValidationMessages.POC_NAME_REQUIRED` | Point of contact name is required. | `plantLocationBodySchema` → `pocName`<br>`plantLocationBodySchema` → `pocName` | — | oracle |
-| 136 | `ClientsValidationMessages.POC_PHONE_REQUIRED` | Point of contact phone is required. | `plantLocationBodySchema` → `pocPhone`<br>`plantLocationBodySchema` → `pocPhone` | clients/schemas.ts:176 (addIssue) | oracle |
+| 136 | `ClientsValidationMessages.POC_PHONE_REQUIRED` | Point of contact phone is required. | `plantLocationBodySchema` → `pocPhone`<br>`plantLocationBodySchema` → `pocPhone` | clients/schemas.ts:164 (addIssue) | oracle |
 | 137 | `ClientsValidationMessages.REQUIRED` | Required | `additionalFieldBodySchema` → `<root>`<br>`additionalFieldStatusSchema` → `<root>`<br>`additionalFieldStatusSchema` → `isActive`<br>…+27 | — | oracle |
 | 138 | `ClientsValidationMessages.SERVICE_FEE_PERCENTAGE_INVALID` | Service fee percentage must be between 0 and 5.000 with up to 3 decimal places | — | — | ref only |
 | 139 | `ClientsValidationMessages.SERVICE_FEE_TYPE_REQUIRED` | Service fee type is required. | `auctionSettingsSchema` → `serviceFeeType`<br>`companyInfoUpdateSchema` → `serviceFeeType`<br>`createClientSchema` → `serviceFeeType`<br>…+1 | — | oracle |
 | 140 | `ClientsValidationMessages.SERVICE_FEE_VALUE_POSITIVE` | Service fee value must be 0 or greater. | — | — | ref only |
 | 141 | `ClientsValidationMessages.SERVICE_FEE_VALUE_REQUIRED` | Service fee value is required. | `auctionSettingsSchema` → `serviceFeeValue`<br>`companyInfoUpdateSchema` → `serviceFeeValue`<br>`createClientSchema` → `serviceFeeValue`<br>…+1 | — | oracle |
 | 142 | `ClientsValidationMessages.STAGGER_INTERVAL_RANGE` | Stagger interval must be a whole number of 0 or greater | — | — | ref only |
-| 143 | `ClientsValidationMessages.STAGGER_INTERVAL_REQUIRED` | Stagger interval must be greater than 0 when staggering is enabled | `auctionSettingsSchema` → `staggerInterval` | clients/schemas.ts:392 (addIssue)<br>clients/schemas.ts:402 (addIssue) | oracle |
+| 143 | `ClientsValidationMessages.STAGGER_INTERVAL_REQUIRED` | Stagger interval must be greater than 0 when staggering is enabled | `auctionSettingsSchema` → `staggerInterval` | clients/schemas.ts:380 (addIssue)<br>clients/schemas.ts:390 (addIssue) | oracle |
 | 144 | `ClientsValidationMessages.VALIDATION_FAILED` | Please check the form and try again. | — | — | ref only |
 | 145 | `CommonValidationMessages.AT_LEAST_ONE_FIELD_REQUIRED` | At least one field is required | `patchAuctionDocumentTypeSchema` → `<root>`<br>`patchBenchmarkLocationMasterSchema` → `<root>`<br>`patchBenchmarkMaterialMasterSchema` → `<root>`<br>…+6 | auction-document-types/schemas.ts:21 (refine)<br>benchmark-locations/schemas.ts:21 (refine)<br>…+7 | oracle |
 | 146 | `EmdErrorMessages.RELEASE_LOTS_REQUIRED` | Select at least one lot to release. | `emdReleaseLotsSchema` → `lots`<br>`emdReleaseLotsSchema` → `lots` | — | oracle |
 | 147 | `EmdValidationMessages.AMOUNT_REQUIRED` | Enter a valid amount greater than 0. | `emdCreditSchema` → `amount`<br>`emdCreditSchema` → `amount`<br>`emdDepositUpdateSchema` → `amount`<br>…+4 | — | oracle |
-| 148 | `EmdValidationMessages.AUCTION_ID_INVALID` | Invalid auction id. | `emdAuctionIdParamSchema` → `<root>`<br>`emdAuctionIdParamSchema` → `<root>`<br>`emdForfeitureCandidatesQuerySchema` → `auctionId`<br>…+4 | emd/schemas.ts:246 (refine) | oracle |
+| 148 | `EmdValidationMessages.AUCTION_ID_INVALID` | Invalid auction id. | `emdAuctionIdParamSchema` → `<root>`<br>`emdAuctionIdParamSchema` → `<root>`<br>`emdForfeitureCandidatesQuerySchema` → `auctionId`<br>…+4 | emd/schemas.ts:234 (refine) | oracle |
 | 149 | `EmdValidationMessages.BIDDER_ID_INVALID` | Invalid bidder id. | `emdBidderIdParamSchema` → `<root>`<br>`emdBidderIdParamSchema` → `<root>`<br>`emdForfeitureListQuerySchema` → `bidderId`<br>…+9 | — | oracle |
 | 150 | `EmdValidationMessages.BIDDER_REQUIRED` | Bidder is required. | `emdCreditSchema` → `bidderId`<br>`emdCreditSchema` → `bidderId`<br>`emdDepositUpdateSchema` → `bidderId`<br>…+3 | — | oracle |
-| 151 | `EmdValidationMessages.CLIENT_ID_INVALID` | Invalid client id. | `emdForfeitureAuctionOptionsQuerySchema` → `clientIds`<br>`emdForfeitureCandidateAuctionsQuerySchema` → `clientId`<br>`emdForfeitureCandidateAuctionsQuerySchema` → `clientId` | emd/schemas.ts:246 (refine) | oracle |
-| 152 | `EmdValidationMessages.DATE_INVALID` | Enter a valid date. | `emdDepositsQuerySchema` → `from`<br>`emdDepositsQuerySchema` → `to`<br>`emdDepositsSummaryQuerySchema` → `from`<br>…+19 | emd/schemas.ts:70 (addIssue) | oracle |
+| 151 | `EmdValidationMessages.CLIENT_ID_INVALID` | Invalid client id. | `emdForfeitureAuctionOptionsQuerySchema` → `clientIds`<br>`emdForfeitureCandidateAuctionsQuerySchema` → `clientId`<br>`emdForfeitureCandidateAuctionsQuerySchema` → `clientId` | emd/schemas.ts:234 (refine) | oracle |
+| 152 | `EmdValidationMessages.DATE_INVALID` | Enter a valid date. | `emdDepositsQuerySchema` → `from`<br>`emdDepositsQuerySchema` → `to`<br>`emdDepositsSummaryQuerySchema` → `from`<br>…+19 | emd/schemas.ts:67 (addIssue) | oracle |
 | 153 | `EmdValidationMessages.FORFEITURE_DISPOSITION_REQUIRED` | Choose a disposition. | — | — | ref only |
 | 154 | `EmdValidationMessages.FORFEITURE_ID_INVALID` | Invalid forfeiture id. | `emdForfeiturePayClientSchema` → `ids`<br>`emdForfeitureReviewSchema` → `ids` | — | oracle |
 | 155 | `EmdValidationMessages.FORFEITURE_ROWS_REQUIRED` | Add a disposition and reason for at least one bidder. | `emdForfeitureRequestSchema` → `items` | — | oracle |
@@ -177,13 +177,13 @@ survives a port to another language, where schema paths will not.
 | 163 | `EmdValidationMessages.REMARKS_REQUIRED` | Please enter a remark and try again. | `emdForfeitureReviewSchema` → `remarks`<br>`emdForfeitureReviewSchema` → `remarks`<br>`emdRefundDecisionSchema` → `remarks`<br>…+7 | — | oracle |
 | 164 | `EmdValidationMessages.REQUEST_ID_INVALID` | Invalid request id. | `emdRefundIdParamSchema` → `<root>`<br>`emdRefundIdParamSchema` → `<root>` | — | oracle |
 | 165 | `EmdValidationMessages.SETTLEMENT_JOB_ID_INVALID` | Invalid settlement job id. | `emdSettlementJobIdParamSchema` → `<root>`<br>`emdSettlementJobIdParamSchema` → `<root>` | — | oracle |
-| 166 | `EmdValidationMessages.TRANSACTION_DATE_IN_FUTURE` | Transaction date cannot be in the future. | — | emd/schemas.ts:136 (refine) | ref only |
+| 166 | `EmdValidationMessages.TRANSACTION_DATE_IN_FUTURE` | Transaction date cannot be in the future. | — | emd/schemas.ts:133 (refine) | ref only |
 | 167 | `EmdValidationMessages.TRANSACTION_DATE_REQUIRED` | Transaction date is required. | `emdCreditSchema` → `valueDate`<br>`emdCreditSchema` → `valueDate`<br>`emdDepositUpdateSchema` → `valueDate`<br>…+1 | — | oracle |
 | 168 | `EmdValidationMessages.TRANSACTION_ID_INVALID` | Invalid transaction id. | `emdTransactionIdParamSchema` → `<root>`<br>`emdTransactionIdParamSchema` → `<root>` | — | oracle |
-| 169 | `EmdValidationMessages.TRANSFER_ID_INVALID` | Invalid transfer id. | `emdTransferIdParamSchema` → `<root>`<br>`emdTransferIdParamSchema` → `<root>`<br>`emdTransferReviewSchema` → `ids` | emd/schemas.ts:309 (refine) | oracle |
-| 170 | `EmdValidationMessages.TRANSFER_SAME_BIDDER` | Choose two different bidders. | `emdTransferRequestSchema` → `toBidderId` | emd/schemas.ts:309 (refine) | oracle |
-| 171 | `EmdValidationMessages.TXN_REF_NO_MAX` | Transaction reference no. must be at most 100 characters. | — | emd/schemas.ts:136 (refine) | ref only |
-| 172 | `EmdValidationMessages.TXN_REF_NO_REQUIRED` | Transaction reference no. is required. | `emdCreditSchema` → `txnRefNo`<br>`emdCreditSchema` → `txnRefNo`<br>`emdDepositUpdateSchema` → `txnRefNo`<br>…+5 | emd/schemas.ts:136 (refine) | oracle |
+| 169 | `EmdValidationMessages.TRANSFER_ID_INVALID` | Invalid transfer id. | `emdTransferIdParamSchema` → `<root>`<br>`emdTransferIdParamSchema` → `<root>`<br>`emdTransferReviewSchema` → `ids` | emd/schemas.ts:297 (refine) | oracle |
+| 170 | `EmdValidationMessages.TRANSFER_SAME_BIDDER` | Choose two different bidders. | `emdTransferRequestSchema` → `toBidderId` | emd/schemas.ts:297 (refine) | oracle |
+| 171 | `EmdValidationMessages.TXN_REF_NO_MAX` | Transaction reference no. must be at most 100 characters. | — | emd/schemas.ts:133 (refine) | ref only |
+| 172 | `EmdValidationMessages.TXN_REF_NO_REQUIRED` | Transaction reference no. is required. | `emdCreditSchema` → `txnRefNo`<br>`emdCreditSchema` → `txnRefNo`<br>`emdDepositUpdateSchema` → `txnRefNo`<br>…+5 | emd/schemas.ts:133 (refine) | oracle |
 | 173 | `EmdValidationMessages.UTR_MAX` | Transaction reference no. must be at most 100 characters. | — | — | ref only |
 | 174 | `EmdValidationMessages.UTR_REQUIRED` | Transaction reference no. is required. | — | — | ref only |
 | 175 | `EmdValidationMessages.VALIDATION_FAILED` | Please check the form and try again. | — | — | ref only |
@@ -216,70 +216,72 @@ survives a port to another language, where schema paths will not.
 | 202 | `RolesValidationMessages.NAME_REQUIRED` | Name is required. | `createRoleSchema` → `name`<br>`patchRoleSchema` → `name` | — | oracle |
 | 203 | `RolesValidationMessages.NAME_TOO_LONG` | Name must be at most 100 characters. | — | — | ref only |
 | 204 | `ServiceInvoicesValidationMessages.ACCOUNTS_ACTION_EMPTY` | Provide invoice fields and/or a status change. | `accountsServiceInvoiceActionSchema` → `<root>` | — | oracle |
-| 205 | `ServiceInvoicesValidationMessages.CLIENT_REQUIRED` | Client is required. | `annexureAutoQuerySchema` → `clientId`<br>`createServiceInvoiceSchema` → `clientId`<br>`createServiceInvoiceSchema` → `clientId` | — | oracle |
-| 206 | `ServiceInvoicesValidationMessages.DATE_RANGE_INVALID` | To date cannot be earlier than from date. | `createServiceInvoiceSchema` → `toDate` | — | oracle |
-| 207 | `ServiceInvoicesValidationMessages.DESCRIPTION_REQUIRED` | Service charge description is required. | `createServiceInvoiceSchema` → `serviceChargeDescription`<br>`createServiceInvoiceSchema` → `serviceChargeDescription`<br>`patchServiceInvoiceSchema` → `serviceChargeDescription` | — | oracle |
-| 208 | `ServiceInvoicesValidationMessages.FEE_TYPE_REQUIRED` | Service fee type is required. | `createServiceInvoiceSchema` → `serviceFeeType` | — | oracle |
-| 209 | `ServiceInvoicesValidationMessages.FEE_VALUE_REQUIRED` | Service fee value is required. | `createServiceInvoiceSchema` → `serviceFeeValue` | — | oracle |
-| 210 | `ServiceInvoicesValidationMessages.FROM_DATE_INVALID` | From date must be a valid date (YYYY-MM-DD). | `bidderSubscriptionBodySchema` → `fromDate`<br>`annexureAutoQuerySchema` → `fromDate`<br>`createServiceInvoiceSchema` → `fromDate`<br>…+1 | — | oracle |
-| 211 | `ServiceInvoicesValidationMessages.FROM_DATE_REQUIRED` | From date is required. | `bidderSubscriptionBodySchema` → `fromDate`<br>`bidderSubscriptionBodySchema` → `fromDate`<br>`annexureAutoQuerySchema` → `fromDate`<br>…+4 | — | oracle |
-| 212 | `ServiceInvoicesValidationMessages.GRACE_PERIOD_REQUIRED` | Grace period is required. | `createServiceInvoiceSchema` → `gracePeriod` | — | oracle |
-| 213 | `ServiceInvoicesValidationMessages.GST_PERCENT_REQUIRED` | GST % is required. | `createServiceInvoiceSchema` → `gstPercent` | — | oracle |
-| 214 | `ServiceInvoicesValidationMessages.INVOICE_DATE_INVALID` | Invoice date must be a valid date (YYYY-MM-DD). | `accountsServiceInvoiceActionSchema` → `invoiceDate`<br>`accountsServiceInvoiceActionSchema` → `invoiceDate` | — | oracle |
-| 215 | `ServiceInvoicesValidationMessages.INVOICE_DATE_REQUIRED` | Invoice date is required. | `accountsServiceInvoiceActionSchema` → `invoiceDate` | — | oracle |
-| 216 | `ServiceInvoicesValidationMessages.INVOICE_DETAILS_BOTH_REQUIRED` | Invoice number, invoice date, and payment due date are all required. | `accountsServiceInvoiceActionSchema` → `invoiceDate`<br>`accountsServiceInvoiceActionSchema` → `invoiceNumber`<br>`accountsServiceInvoiceActionSchema` → `paymentDueDate` | — | oracle |
-| 217 | `ServiceInvoicesValidationMessages.INVOICE_NUMBER_INVALID` | Invoice number may only contain letters, numbers, spaces, and - / # . | `accountsServiceInvoiceActionSchema` → `invoiceNumber` | — | oracle |
-| 218 | `ServiceInvoicesValidationMessages.INVOICE_NUMBER_REQUIRED` | Invoice number is required. | `serviceInvoicePaymentImportRowSchema` → `invoiceNo`<br>`serviceInvoicePaymentImportRowSchema` → `invoiceNo`<br>`accountsServiceInvoiceActionSchema` → `invoiceNumber` | — | oracle |
-| 219 | `ServiceInvoicesValidationMessages.PAID_AMOUNT_INVALID` | Paid amount must be a valid number. | `serviceInvoicePaymentLogBodySchema` → `paidAmount` | — | oracle |
-| 220 | `ServiceInvoicesValidationMessages.PAID_AMOUNT_POSITIVE` | Paid amount must be greater than 0. | `serviceInvoicePaymentImportRowSchema` → `paidAmount`<br>`serviceInvoicePaymentLogBodySchema` → `paidAmount` | — | oracle |
-| 221 | `ServiceInvoicesValidationMessages.PAID_AMOUNT_REQUIRED` | Paid amount is required. | `serviceInvoicePaymentImportRowSchema` → `paidAmount` | — | oracle |
-| 222 | `ServiceInvoicesValidationMessages.PAID_AT_INVALID` | Paid at must be a valid date. | `serviceInvoicePaymentImportRowSchema` → `paidAt`<br>`serviceInvoicePaymentLogBodySchema` → `paidAt` | — | oracle |
-| 223 | `ServiceInvoicesValidationMessages.PAID_AT_REQUIRED` | Paid at date is required. | `serviceInvoicePaymentImportRowSchema` → `paidAt`<br>`serviceInvoicePaymentLogBodySchema` → `paidAt`<br>`serviceInvoicePaymentLogBodySchema` → `paidAt` | — | oracle |
-| 224 | `ServiceInvoicesValidationMessages.PATCH_EMPTY` | At least one field is required | `patchServiceInvoiceSchema` → `<root>` | — | oracle |
-| 225 | `ServiceInvoicesValidationMessages.PAYMENT_DUE_DATE_INVALID` | Payment due date must be a valid date (YYYY-MM-DD). | `accountsServiceInvoiceActionSchema` → `paymentDueDate`<br>`accountsServiceInvoiceActionSchema` → `paymentDueDate` | — | oracle |
-| 226 | `ServiceInvoicesValidationMessages.PAYMENT_DUE_DATE_REQUIRED` | Payment due date is required. | `accountsServiceInvoiceActionSchema` → `paymentDueDate` | — | oracle |
-| 227 | `ServiceInvoicesValidationMessages.PAYMENT_IMPORT_INVOICE_ID_INVALID` | Invoice ID must be a positive integer. | `serviceInvoicePaymentImportRowSchema` → `invoiceId` | — | oracle |
-| 228 | `ServiceInvoicesValidationMessages.PAYMENT_IMPORT_INVOICE_ID_REQUIRED` | Invoice ID is required. | `serviceInvoicePaymentImportRowSchema` → `invoiceId` | — | oracle |
-| 229 | `ServiceInvoicesValidationMessages.PLANT_REQUIRED` | Plant location is required. | `annexureAutoQuerySchema` → `plantLocationId`<br>`createServiceInvoiceSchema` → `plantLocationId`<br>`createServiceInvoiceSchema` → `plantLocationId`<br>…+1 | — | oracle |
-| 230 | `ServiceInvoicesValidationMessages.STATUS_REQUIRED` | Status is required. | `createServiceInvoiceSchema` → `status` | — | oracle |
-| 231 | `ServiceInvoicesValidationMessages.TO_DATE_INVALID` | To date must be a valid date (YYYY-MM-DD). | `bidderSubscriptionBodySchema` → `toDate`<br>`annexureAutoQuerySchema` → `toDate`<br>`createServiceInvoiceSchema` → `toDate`<br>…+1 | — | oracle |
-| 232 | `ServiceInvoicesValidationMessages.TO_DATE_REQUIRED` | To date is required. | `bidderSubscriptionBodySchema` → `toDate`<br>`bidderSubscriptionBodySchema` → `toDate`<br>`annexureAutoQuerySchema` → `toDate`<br>…+4 | — | oracle |
-| 233 | `ServiceInvoicesValidationMessages.TOTAL_AMOUNT_REQUIRED` | Total amount is required. | `createServiceInvoiceSchema` → `totalAmount` | — | oracle |
-| 234 | `ServiceInvoicesValidationMessages.TOTAL_QUANTITY_REQUIRED` | Total quantity is required. | `createServiceInvoiceSchema` → `totalQuantity` | — | oracle |
-| 235 | `ServiceInvoicesValidationMessages.TYPE_REQUIRED` | Type is required. | `createServiceInvoiceSchema` → `type` | — | oracle |
-| 236 | `SubscriptionsValidationMessages.ACCOUNTS_STATUS_INVALID` | Status must be recheck or cancelled. | `accountsSubscriptionInvoiceActionSchema` → `status` | — | oracle |
-| 237 | `SubscriptionsValidationMessages.ADMIN_STATUS_INVALID` | Status must be requested. | `adminSubscriptionInvoiceStatusSchema` → `status` | — | oracle |
-| 238 | `SubscriptionsValidationMessages.AMOUNT_MUST_BE_POSITIVE` | Amount must be greater than 0. | `bidderSubscriptionBodySchema` → `amount`<br>`createSubscriptionBodySchema` → `amount`<br>`subscriptionPaymentFieldsObjectSchema` → `amount`<br>…+2 | — | oracle |
-| 239 | `SubscriptionsValidationMessages.AMOUNT_REQUIRED` | Amount is required. | `bidderSubscriptionBodySchema` → `amount`<br>`createSubscriptionBodySchema` → `amount`<br>`subscriptionPaymentFieldsObjectSchema` → `amount`<br>…+2 | — | oracle |
-| 240 | `SubscriptionsValidationMessages.BIDDER_REQUIRED` | Bidder is required. | `createSubscriptionBodySchema` → `bidderId`<br>`createSubscriptionBodySchema` → `bidderId` | — | oracle |
-| 241 | `SubscriptionsValidationMessages.FROM_DATE_BEFORE_PAYMENT_MONTH` | Subscription period cannot start before the payment month. | `bidderSubscriptionBodySchema` → `fromDate`<br>`bidderSubscriptionBodySchema` → `fromDate`<br>`createSubscriptionBodySchema` → `fromDate`<br>…+2 | — | oracle |
-| 242 | `SubscriptionsValidationMessages.FROM_DATE_INVALID` | From date must be a valid date (YYYY-MM-DD). | `bidderSubscriptionBodySchema` → `fromDate`<br>`createSubscriptionBodySchema` → `fromDate`<br>`subscriptionPaymentFieldsObjectSchema` → `fromDate`<br>…+2 | — | oracle |
-| 243 | `SubscriptionsValidationMessages.FROM_DATE_REQUIRED` | From date is required. | `bidderSubscriptionBodySchema` → `fromDate`<br>`bidderSubscriptionBodySchema` → `fromDate`<br>`createSubscriptionBodySchema` → `fromDate`<br>…+7 | — | oracle |
-| 244 | `SubscriptionsValidationMessages.INVOICE_DATE_INVALID` | Invoice date must be a valid date (YYYY-MM-DD). | `subscriptionInvoiceImportRowSchema` → `invoiceDate`<br>`subscriptionInvoiceUploadFieldsSchema` → `invoiceDate` | — | oracle |
-| 245 | `SubscriptionsValidationMessages.INVOICE_DATE_REQUIRED` | Invoice date is required. | `subscriptionInvoiceImportRowSchema` → `invoiceDate`<br>`subscriptionInvoiceImportRowSchema` → `invoiceDate`<br>`subscriptionInvoiceUploadFieldsSchema` → `invoiceDate`<br>…+1 | — | oracle |
-| 246 | `SubscriptionsValidationMessages.INVOICE_IMPORT_BIDDER_ID_INVALID` | Bidder ID must be a positive integer. | `subscriptionInvoiceImportRowSchema` → `bidderId` | — | oracle |
-| 247 | `SubscriptionsValidationMessages.INVOICE_IMPORT_BIDDER_ID_REQUIRED` | Bidder ID is required. | `subscriptionInvoiceImportRowSchema` → `bidderId` | — | oracle |
-| 248 | `SubscriptionsValidationMessages.INVOICE_IMPORT_INVOICE_ID_INVALID` | Invoice ID must be a positive integer. | `subscriptionInvoiceImportRowSchema` → `invoiceId` | — | oracle |
-| 249 | `SubscriptionsValidationMessages.INVOICE_IMPORT_INVOICE_ID_REQUIRED` | Invoice ID is required. | `subscriptionInvoiceImportRowSchema` → `invoiceId` | — | oracle |
-| 250 | `SubscriptionsValidationMessages.INVOICE_IMPORT_PDF_FILENAME_REQUIRED` | Invoice PDF filename is required. | `subscriptionInvoiceImportRowSchema` → `invoicePdfFilename`<br>`subscriptionInvoiceImportRowSchema` → `invoicePdfFilename` | — | oracle |
-| 251 | `SubscriptionsValidationMessages.INVOICE_NUMBER_INVALID` | Enter a valid invoice number. | `subscriptionInvoiceImportRowSchema` → `invoiceNo`<br>`subscriptionInvoiceUploadFieldsSchema` → `invoiceNumber` | — | oracle |
-| 252 | `SubscriptionsValidationMessages.INVOICE_NUMBER_REQUIRED` | Invoice number is required. | `subscriptionInvoiceImportRowSchema` → `invoiceNo`<br>`subscriptionInvoiceImportRowSchema` → `invoiceNo`<br>`subscriptionInvoiceUploadFieldsSchema` → `invoiceNumber`<br>…+1 | — | oracle |
-| 253 | `SubscriptionsValidationMessages.MONTHS_MUST_BE_POSITIVE_INTEGER` | Enter a whole number of months (≥ 1). | `createSubscriptionTypeSchema` → `months`<br>`patchSubscriptionTypeSchema` → `months` | — | oracle |
-| 254 | `SubscriptionsValidationMessages.PAYMENT_DATE_INVALID` | Payment date must be a valid date (YYYY-MM-DD). | `bidderSubscriptionBodySchema` → `paymentDate`<br>`bidderSubscriptionBodySchema` → `paymentDate`<br>`createSubscriptionBodySchema` → `paymentDate`<br>…+3 | — | oracle |
-| 255 | `SubscriptionsValidationMessages.PAYMENT_DATE_REQUIRED` | Payment date is required. | `bidderSubscriptionBodySchema` → `paymentDate`<br>`bidderSubscriptionBodySchema` → `paymentDate`<br>`createSubscriptionBodySchema` → `paymentDate`<br>…+7 | — | oracle |
-| 256 | `SubscriptionsValidationMessages.PAYMENT_MODE_REQUIRED` | Payment mode is required. | `bidderSubscriptionBodySchema` → `paymentMode`<br>`bidderSubscriptionBodySchema` → `paymentMode`<br>`createSubscriptionBodySchema` → `paymentMode`<br>…+7 | — | oracle |
-| 257 | `SubscriptionsValidationMessages.STATUS_REQUIRED` | Status is required. | `accountsSubscriptionInvoiceActionSchema` → `status`<br>`adminSubscriptionInvoiceStatusSchema` → `status` | — | oracle |
-| 258 | `SubscriptionsValidationMessages.SUBSCRIPTION_TYPE_REQUIRED` | Subscription type is required. | `bidderSubscriptionBodySchema` → `subscriptionTypeId`<br>`bidderSubscriptionBodySchema` → `subscriptionTypeId`<br>`bidderSubscriptionBodySchema` → `subscriptionTypeId`<br>…+9 | — | oracle |
-| 259 | `SubscriptionsValidationMessages.TO_DATE_INVALID` | To date must be a valid date (YYYY-MM-DD). | `bidderSubscriptionBodySchema` → `toDate`<br>`createSubscriptionBodySchema` → `toDate`<br>`subscriptionPaymentFieldsObjectSchema` → `toDate`<br>…+2 | — | oracle |
-| 260 | `SubscriptionsValidationMessages.TO_DATE_REQUIRED` | To date is required. | `bidderSubscriptionBodySchema` → `toDate`<br>`bidderSubscriptionBodySchema` → `toDate`<br>`createSubscriptionBodySchema` → `toDate`<br>…+7 | — | oracle |
-| 261 | `SubscriptionsValidationMessages.TRANSACTION_ID_REQUIRED` | Transaction reference is required. | `bidderSubscriptionBodySchema` → `transactionId`<br>`bidderSubscriptionBodySchema` → `transactionId`<br>`bidderSubscriptionBodySchema` → `transactionId`<br>…+9 | — | oracle |
-| 262 | `UsersValidationMessages.EMAIL_REQUIRED` | Email is required | `createEntityUserSchema` → `emailId`<br>`createEntityUserSchema` → `emailId`<br>`createStaffUserSchema` → `emailId`<br>…+5 | — | oracle |
-| 263 | `UsersValidationMessages.INVALID_EMAIL` | Invalid email | `createEntityUserSchema` → `emailId`<br>`createStaffUserSchema` → `emailId`<br>`updateEntityUserSchema` → `emailId`<br>…+1 | — | oracle |
-| 264 | `UsersValidationMessages.INVALID_PHONE` | Phone number must be exactly 10 digits | — | — | ref only |
-| 265 | `UsersValidationMessages.NAME_REQUIRED` | Name is required | `createEntityUserSchema` → `name`<br>`createStaffUserSchema` → `name`<br>`updateEntityUserSchema` → `name`<br>…+1 | — | oracle |
-| 266 | `UsersValidationMessages.PHONE_REQUIRED` | Phone number is required | `createEntityUserSchema` → `phoneNumber`<br>`createEntityUserSchema` → `phoneNumber`<br>`createStaffUserSchema` → `phoneNumber`<br>…+5 | — | oracle |
-| 267 | `UsersValidationMessages.ROLE_REQUIRED` | Role is required | `createStaffUserSchema` → `role`<br>`updateStaffUserSchema` → `role` | — | oracle |
-| 268 | `UsersValidationMessages.USERNAME_REQUIRED` | Username is required | `createEntityUserSchema` → `userLoginName`<br>`createStaffUserSchema` → `userLoginName` | — | oracle |
+| 205 | `ServiceInvoicesValidationMessages.ACCOUNTS_STATUS_INVALID` | Status must be generated, recheck, or cancelled. | `accountsServiceInvoiceActionSchema` → `status` | — | oracle |
+| 206 | `ServiceInvoicesValidationMessages.CLIENT_REQUIRED` | Client is required. | `annexureAutoQuerySchema` → `clientId`<br>`createServiceInvoiceSchema` → `clientId`<br>`createServiceInvoiceSchema` → `clientId` | — | oracle |
+| 207 | `ServiceInvoicesValidationMessages.DATE_RANGE_INVALID` | To date cannot be earlier than from date. | `createServiceInvoiceSchema` → `toDate` | — | oracle |
+| 208 | `ServiceInvoicesValidationMessages.DESCRIPTION_REQUIRED` | Service charge description is required. | `createServiceInvoiceSchema` → `serviceChargeDescription`<br>`createServiceInvoiceSchema` → `serviceChargeDescription`<br>`patchServiceInvoiceSchema` → `serviceChargeDescription` | — | oracle |
+| 209 | `ServiceInvoicesValidationMessages.FEE_TYPE_REQUIRED` | Service fee type is required. | `createServiceInvoiceSchema` → `serviceFeeType` | — | oracle |
+| 210 | `ServiceInvoicesValidationMessages.FEE_VALUE_REQUIRED` | Service fee value is required. | `createServiceInvoiceSchema` → `serviceFeeValue` | — | oracle |
+| 211 | `ServiceInvoicesValidationMessages.FROM_DATE_INVALID` | From date must be a valid date (YYYY-MM-DD). | `bidderSubscriptionBodySchema` → `fromDate`<br>`annexureAutoQuerySchema` → `fromDate`<br>`createServiceInvoiceSchema` → `fromDate`<br>…+1 | — | oracle |
+| 212 | `ServiceInvoicesValidationMessages.FROM_DATE_REQUIRED` | From date is required. | `bidderSubscriptionBodySchema` → `fromDate`<br>`bidderSubscriptionBodySchema` → `fromDate`<br>`annexureAutoQuerySchema` → `fromDate`<br>…+4 | — | oracle |
+| 213 | `ServiceInvoicesValidationMessages.GRACE_PERIOD_REQUIRED` | Grace period is required. | `createServiceInvoiceSchema` → `gracePeriod` | — | oracle |
+| 214 | `ServiceInvoicesValidationMessages.GST_PERCENT_REQUIRED` | GST % is required. | `createServiceInvoiceSchema` → `gstPercent` | — | oracle |
+| 215 | `ServiceInvoicesValidationMessages.INVOICE_DATE_INVALID` | Invoice date must be a valid date (YYYY-MM-DD). | `accountsServiceInvoiceActionSchema` → `invoiceDate`<br>`accountsServiceInvoiceActionSchema` → `invoiceDate` | — | oracle |
+| 216 | `ServiceInvoicesValidationMessages.INVOICE_DATE_REQUIRED` | Invoice date is required. | `accountsServiceInvoiceActionSchema` → `invoiceDate` | — | oracle |
+| 217 | `ServiceInvoicesValidationMessages.INVOICE_DETAILS_BOTH_REQUIRED` | Invoice number, invoice date, and payment due date are all required. | `accountsServiceInvoiceActionSchema` → `invoiceDate`<br>`accountsServiceInvoiceActionSchema` → `invoiceNumber`<br>`accountsServiceInvoiceActionSchema` → `paymentDueDate` | — | oracle |
+| 218 | `ServiceInvoicesValidationMessages.INVOICE_NUMBER_INVALID` | Invoice number may only contain letters, numbers, spaces, and - / # . | `accountsServiceInvoiceActionSchema` → `invoiceNumber` | — | oracle |
+| 219 | `ServiceInvoicesValidationMessages.INVOICE_NUMBER_REQUIRED` | Invoice number is required. | `serviceInvoicePaymentImportRowSchema` → `invoiceNo`<br>`serviceInvoicePaymentImportRowSchema` → `invoiceNo`<br>`accountsServiceInvoiceActionSchema` → `invoiceNumber` | — | oracle |
+| 220 | `ServiceInvoicesValidationMessages.PAID_AMOUNT_INVALID` | Paid amount must be a valid number. | `serviceInvoicePaymentLogBodySchema` → `paidAmount` | — | oracle |
+| 221 | `ServiceInvoicesValidationMessages.PAID_AMOUNT_POSITIVE` | Paid amount must be greater than 0. | `serviceInvoicePaymentImportRowSchema` → `paidAmount`<br>`serviceInvoicePaymentLogBodySchema` → `paidAmount` | — | oracle |
+| 222 | `ServiceInvoicesValidationMessages.PAID_AMOUNT_REQUIRED` | Paid amount is required. | `serviceInvoicePaymentImportRowSchema` → `paidAmount` | — | oracle |
+| 223 | `ServiceInvoicesValidationMessages.PAID_AT_INVALID` | Paid at must be a valid date. | `serviceInvoicePaymentImportRowSchema` → `paidAt`<br>`serviceInvoicePaymentLogBodySchema` → `paidAt` | — | oracle |
+| 224 | `ServiceInvoicesValidationMessages.PAID_AT_REQUIRED` | Paid at date is required. | `serviceInvoicePaymentImportRowSchema` → `paidAt`<br>`serviceInvoicePaymentLogBodySchema` → `paidAt`<br>`serviceInvoicePaymentLogBodySchema` → `paidAt` | — | oracle |
+| 225 | `ServiceInvoicesValidationMessages.PATCH_EMPTY` | At least one field is required | `patchServiceInvoiceSchema` → `<root>` | — | oracle |
+| 226 | `ServiceInvoicesValidationMessages.PAYMENT_DUE_DATE_INVALID` | Payment due date must be a valid date (YYYY-MM-DD). | `accountsServiceInvoiceActionSchema` → `paymentDueDate`<br>`accountsServiceInvoiceActionSchema` → `paymentDueDate` | — | oracle |
+| 227 | `ServiceInvoicesValidationMessages.PAYMENT_DUE_DATE_REQUIRED` | Payment due date is required. | `accountsServiceInvoiceActionSchema` → `paymentDueDate` | — | oracle |
+| 228 | `ServiceInvoicesValidationMessages.PAYMENT_IMPORT_INVOICE_ID_INVALID` | Invoice ID must be a positive integer. | `serviceInvoicePaymentImportRowSchema` → `invoiceId` | — | oracle |
+| 229 | `ServiceInvoicesValidationMessages.PAYMENT_IMPORT_INVOICE_ID_REQUIRED` | Invoice ID is required. | `serviceInvoicePaymentImportRowSchema` → `invoiceId` | — | oracle |
+| 230 | `ServiceInvoicesValidationMessages.PLANT_REQUIRED` | Plant location is required. | `annexureAutoQuerySchema` → `plantLocationId`<br>`createServiceInvoiceSchema` → `plantLocationId`<br>`createServiceInvoiceSchema` → `plantLocationId`<br>…+1 | — | oracle |
+| 231 | `ServiceInvoicesValidationMessages.STATUS_INVALID` | Status must be draft or requested. | `createServiceInvoiceSchema` → `status`<br>`patchServiceInvoiceSchema` → `status` | — | oracle |
+| 232 | `ServiceInvoicesValidationMessages.STATUS_REQUIRED` | Status is required. | `createServiceInvoiceSchema` → `status` | — | oracle |
+| 233 | `ServiceInvoicesValidationMessages.TO_DATE_INVALID` | To date must be a valid date (YYYY-MM-DD). | `bidderSubscriptionBodySchema` → `toDate`<br>`annexureAutoQuerySchema` → `toDate`<br>`createServiceInvoiceSchema` → `toDate`<br>…+1 | — | oracle |
+| 234 | `ServiceInvoicesValidationMessages.TO_DATE_REQUIRED` | To date is required. | `bidderSubscriptionBodySchema` → `toDate`<br>`bidderSubscriptionBodySchema` → `toDate`<br>`annexureAutoQuerySchema` → `toDate`<br>…+4 | — | oracle |
+| 235 | `ServiceInvoicesValidationMessages.TOTAL_AMOUNT_REQUIRED` | Total amount is required. | `createServiceInvoiceSchema` → `totalAmount` | — | oracle |
+| 236 | `ServiceInvoicesValidationMessages.TOTAL_QUANTITY_REQUIRED` | Total quantity is required. | `createServiceInvoiceSchema` → `totalQuantity` | — | oracle |
+| 237 | `ServiceInvoicesValidationMessages.TYPE_REQUIRED` | Type is required. | `createServiceInvoiceSchema` → `type` | — | oracle |
+| 238 | `SubscriptionsValidationMessages.ACCOUNTS_STATUS_INVALID` | Status must be recheck or cancelled. | `accountsSubscriptionInvoiceActionSchema` → `status` | — | oracle |
+| 239 | `SubscriptionsValidationMessages.ADMIN_STATUS_INVALID` | Status must be requested. | `adminSubscriptionInvoiceStatusSchema` → `status` | — | oracle |
+| 240 | `SubscriptionsValidationMessages.AMOUNT_MUST_BE_POSITIVE` | Amount must be greater than 0. | `bidderSubscriptionBodySchema` → `amount`<br>`createSubscriptionBodySchema` → `amount`<br>`subscriptionPaymentFieldsObjectSchema` → `amount`<br>…+2 | — | oracle |
+| 241 | `SubscriptionsValidationMessages.AMOUNT_REQUIRED` | Amount is required. | `bidderSubscriptionBodySchema` → `amount`<br>`createSubscriptionBodySchema` → `amount`<br>`subscriptionPaymentFieldsObjectSchema` → `amount`<br>…+2 | — | oracle |
+| 242 | `SubscriptionsValidationMessages.BIDDER_REQUIRED` | Bidder is required. | `createSubscriptionBodySchema` → `bidderId`<br>`createSubscriptionBodySchema` → `bidderId` | — | oracle |
+| 243 | `SubscriptionsValidationMessages.FROM_DATE_BEFORE_PAYMENT_MONTH` | Subscription period cannot start before the payment month. | `bidderSubscriptionBodySchema` → `fromDate`<br>`bidderSubscriptionBodySchema` → `fromDate`<br>`createSubscriptionBodySchema` → `fromDate`<br>…+2 | — | oracle |
+| 244 | `SubscriptionsValidationMessages.FROM_DATE_INVALID` | From date must be a valid date (YYYY-MM-DD). | `bidderSubscriptionBodySchema` → `fromDate`<br>`createSubscriptionBodySchema` → `fromDate`<br>`subscriptionPaymentFieldsObjectSchema` → `fromDate`<br>…+2 | — | oracle |
+| 245 | `SubscriptionsValidationMessages.FROM_DATE_REQUIRED` | From date is required. | `bidderSubscriptionBodySchema` → `fromDate`<br>`bidderSubscriptionBodySchema` → `fromDate`<br>`createSubscriptionBodySchema` → `fromDate`<br>…+7 | — | oracle |
+| 246 | `SubscriptionsValidationMessages.INVOICE_DATE_INVALID` | Invoice date must be a valid date (YYYY-MM-DD). | `subscriptionInvoiceImportRowSchema` → `invoiceDate`<br>`subscriptionInvoiceUploadFieldsSchema` → `invoiceDate` | — | oracle |
+| 247 | `SubscriptionsValidationMessages.INVOICE_DATE_REQUIRED` | Invoice date is required. | `subscriptionInvoiceImportRowSchema` → `invoiceDate`<br>`subscriptionInvoiceImportRowSchema` → `invoiceDate`<br>`subscriptionInvoiceUploadFieldsSchema` → `invoiceDate`<br>…+1 | — | oracle |
+| 248 | `SubscriptionsValidationMessages.INVOICE_IMPORT_BIDDER_ID_INVALID` | Bidder ID must be a positive integer. | `subscriptionInvoiceImportRowSchema` → `bidderId` | — | oracle |
+| 249 | `SubscriptionsValidationMessages.INVOICE_IMPORT_BIDDER_ID_REQUIRED` | Bidder ID is required. | `subscriptionInvoiceImportRowSchema` → `bidderId` | — | oracle |
+| 250 | `SubscriptionsValidationMessages.INVOICE_IMPORT_INVOICE_ID_INVALID` | Invoice ID must be a positive integer. | `subscriptionInvoiceImportRowSchema` → `invoiceId` | — | oracle |
+| 251 | `SubscriptionsValidationMessages.INVOICE_IMPORT_INVOICE_ID_REQUIRED` | Invoice ID is required. | `subscriptionInvoiceImportRowSchema` → `invoiceId` | — | oracle |
+| 252 | `SubscriptionsValidationMessages.INVOICE_IMPORT_PDF_FILENAME_REQUIRED` | Invoice PDF filename is required. | `subscriptionInvoiceImportRowSchema` → `invoicePdfFilename`<br>`subscriptionInvoiceImportRowSchema` → `invoicePdfFilename` | — | oracle |
+| 253 | `SubscriptionsValidationMessages.INVOICE_NUMBER_INVALID` | Enter a valid invoice number. | `subscriptionInvoiceImportRowSchema` → `invoiceNo`<br>`subscriptionInvoiceUploadFieldsSchema` → `invoiceNumber` | — | oracle |
+| 254 | `SubscriptionsValidationMessages.INVOICE_NUMBER_REQUIRED` | Invoice number is required. | `subscriptionInvoiceImportRowSchema` → `invoiceNo`<br>`subscriptionInvoiceImportRowSchema` → `invoiceNo`<br>`subscriptionInvoiceUploadFieldsSchema` → `invoiceNumber`<br>…+1 | — | oracle |
+| 255 | `SubscriptionsValidationMessages.MONTHS_MUST_BE_POSITIVE_INTEGER` | Enter a whole number of months (≥ 1). | `createSubscriptionTypeSchema` → `months`<br>`patchSubscriptionTypeSchema` → `months` | — | oracle |
+| 256 | `SubscriptionsValidationMessages.PAYMENT_DATE_INVALID` | Payment date must be a valid date (YYYY-MM-DD). | `bidderSubscriptionBodySchema` → `paymentDate`<br>`bidderSubscriptionBodySchema` → `paymentDate`<br>`createSubscriptionBodySchema` → `paymentDate`<br>…+3 | — | oracle |
+| 257 | `SubscriptionsValidationMessages.PAYMENT_DATE_REQUIRED` | Payment date is required. | `bidderSubscriptionBodySchema` → `paymentDate`<br>`bidderSubscriptionBodySchema` → `paymentDate`<br>`createSubscriptionBodySchema` → `paymentDate`<br>…+7 | — | oracle |
+| 258 | `SubscriptionsValidationMessages.PAYMENT_MODE_REQUIRED` | Payment mode is required. | `bidderSubscriptionBodySchema` → `paymentMode`<br>`bidderSubscriptionBodySchema` → `paymentMode`<br>`createSubscriptionBodySchema` → `paymentMode`<br>…+7 | — | oracle |
+| 259 | `SubscriptionsValidationMessages.STATUS_REQUIRED` | Status is required. | `accountsSubscriptionInvoiceActionSchema` → `status`<br>`adminSubscriptionInvoiceStatusSchema` → `status` | — | oracle |
+| 260 | `SubscriptionsValidationMessages.SUBSCRIPTION_TYPE_REQUIRED` | Subscription type is required. | `bidderSubscriptionBodySchema` → `subscriptionTypeId`<br>`bidderSubscriptionBodySchema` → `subscriptionTypeId`<br>`bidderSubscriptionBodySchema` → `subscriptionTypeId`<br>…+9 | — | oracle |
+| 261 | `SubscriptionsValidationMessages.TO_DATE_INVALID` | To date must be a valid date (YYYY-MM-DD). | `bidderSubscriptionBodySchema` → `toDate`<br>`createSubscriptionBodySchema` → `toDate`<br>`subscriptionPaymentFieldsObjectSchema` → `toDate`<br>…+2 | — | oracle |
+| 262 | `SubscriptionsValidationMessages.TO_DATE_REQUIRED` | To date is required. | `bidderSubscriptionBodySchema` → `toDate`<br>`bidderSubscriptionBodySchema` → `toDate`<br>`createSubscriptionBodySchema` → `toDate`<br>…+7 | — | oracle |
+| 263 | `SubscriptionsValidationMessages.TRANSACTION_ID_REQUIRED` | Transaction reference is required. | `bidderSubscriptionBodySchema` → `transactionId`<br>`bidderSubscriptionBodySchema` → `transactionId`<br>`bidderSubscriptionBodySchema` → `transactionId`<br>…+9 | — | oracle |
+| 264 | `UsersValidationMessages.EMAIL_REQUIRED` | Email is required | `createEntityUserSchema` → `emailId`<br>`createEntityUserSchema` → `emailId`<br>`createStaffUserSchema` → `emailId`<br>…+5 | — | oracle |
+| 265 | `UsersValidationMessages.INVALID_EMAIL` | Invalid email | `createEntityUserSchema` → `emailId`<br>`createStaffUserSchema` → `emailId`<br>`updateEntityUserSchema` → `emailId`<br>…+1 | — | oracle |
+| 266 | `UsersValidationMessages.INVALID_PHONE` | Phone number must be exactly 10 digits | — | — | ref only |
+| 267 | `UsersValidationMessages.NAME_REQUIRED` | Name is required | `createEntityUserSchema` → `name`<br>`createStaffUserSchema` → `name`<br>`updateEntityUserSchema` → `name`<br>…+1 | — | oracle |
+| 268 | `UsersValidationMessages.PHONE_REQUIRED` | Phone number is required | `createEntityUserSchema` → `phoneNumber`<br>`createEntityUserSchema` → `phoneNumber`<br>`createStaffUserSchema` → `phoneNumber`<br>…+5 | — | oracle |
+| 269 | `UsersValidationMessages.ROLE_REQUIRED` | Role is required | `createStaffUserSchema` → `role`<br>`updateStaffUserSchema` → `role` | — | oracle |
+| 270 | `UsersValidationMessages.USERNAME_REQUIRED` | Username is required | `createEntityUserSchema` → `userLoginName`<br>`createStaffUserSchema` → `userLoginName` | — | oracle |
 
 ## Refinement sites with no message constant nearby
 
@@ -290,52 +292,52 @@ the scan cannot attribute them. They need a hand-written `condition`.
 |---|---|---|---|
 | auction-lot-import-schema.ts | 93 | superRefine | lotEndTime |
 | auction-lot-import-schema.ts | 99 | addIssue | lotEndTime |
-| auction-lot-write-schema.ts | 203 | superRefine | — |
-| auction-lot-write-schema.ts | 216 | addIssue | field |
-| auction-lot-write-schema.ts | 230 | addIssue | lotEndTime |
-| auction-lot-write-schema.ts | 244 | addIssue | bidLimit |
-| auction-lot-write-schema.ts | 256 | addIssue | bidIncrement |
+| auction-lot-write-schema.ts | 179 | superRefine | — |
+| auction-lot-write-schema.ts | 192 | addIssue | field |
+| auction-lot-write-schema.ts | 206 | addIssue | lotEndTime |
+| auction-lot-write-schema.ts | 220 | addIssue | bidLimit |
+| auction-lot-write-schema.ts | 232 | addIssue | bidIncrement |
 | auctions/schemas.ts | 176 | superRefine | — |
-| clients/schemas.ts | 329 | superRefine | serviceFeeValue |
-| clients/schemas.ts | 371 | superRefine | serviceFeeValue |
-| clients/schemas.ts | 374 | addIssue | serviceFeeValue |
-| clients/schemas.ts | 486 | superRefine | serviceFeeValue |
-| lifting-clients-import-schema.ts | 67 | refine | — |
-| lifting-clients/schemas.ts | 48 | refine | — |
-| lifting-clients/schemas.ts | 113 | refine | — |
-| lifting-clients/schemas.ts | 125 | refine | auctionIds |
-| lifting-clients/schemas.ts | 135 | refine | auctionIds |
-| lifting-clients/schemas.ts | 145 | refine | auctionIds |
-| service-invoices/payment-import-schema.ts | 33 | refine | — |
-| service-invoices/schemas.ts | 67 | refine | — |
-| service-invoices/schemas.ts | 195 | refine | — |
-| service-invoices/schemas.ts | 200 | refine | — |
-| service-invoices/schemas.ts | 263 | refine | toDate |
-| service-invoices/schemas.ts | 267 | superRefine | annexureFileBase64 |
-| service-invoices/schemas.ts | 269 | addIssue | annexureFileBase64 |
-| service-invoices/schemas.ts | 321 | refine | toDate |
-| service-invoices/schemas.ts | 324 | superRefine | toDate |
-| service-invoices/schemas.ts | 330 | addIssue | toDate |
-| service-invoices/schemas.ts | 356 | refine | — |
-| service-invoices/schemas.ts | 357 | refine | — |
-| service-invoices/schemas.ts | 367 | refine | — |
-| service-invoices/schemas.ts | 380 | refine | invoiceNumber |
-| service-invoices/schemas.ts | 383 | superRefine | invoiceNumber |
-| service-invoices/schemas.ts | 390 | addIssue | invoiceNumber |
-| service-invoices/schemas.ts | 397 | addIssue | invoiceDate |
-| service-invoices/schemas.ts | 404 | addIssue | paymentDueDate |
-| service-invoices/schemas.ts | 416 | addIssue | paymentDueDate |
-| subscriptions/schemas.ts | 52 | refine | — |
-| subscriptions/schemas.ts | 63 | refine | — |
-| subscriptions/schemas.ts | 73 | refine | — |
-| subscriptions/schemas.ts | 194 | refine | — |
-| subscriptions/schemas.ts | 254 | refine | — |
-| subscriptions/schemas.ts | 266 | addIssue | fromDate |
-| subscriptions/schemas.ts | 275 | superRefine | — |
-| subscriptions/schemas.ts | 285 | superRefine | — |
-| subscriptions/schemas.ts | 298 | superRefine | — |
+| clients/schemas.ts | 317 | superRefine | serviceFeeValue |
+| clients/schemas.ts | 359 | superRefine | serviceFeeValue |
+| clients/schemas.ts | 362 | addIssue | serviceFeeValue |
+| clients/schemas.ts | 474 | superRefine | serviceFeeValue |
+| lifting-clients-import-schema.ts | 64 | refine | — |
+| lifting-clients/schemas.ts | 45 | refine | — |
+| lifting-clients/schemas.ts | 107 | refine | — |
+| lifting-clients/schemas.ts | 119 | refine | auctionIds |
+| lifting-clients/schemas.ts | 129 | refine | auctionIds |
+| lifting-clients/schemas.ts | 139 | refine | auctionIds |
+| service-invoices/payment-import-schema.ts | 21 | refine | — |
+| service-invoices/schemas.ts | 55 | refine | — |
+| service-invoices/schemas.ts | 180 | refine | — |
+| service-invoices/schemas.ts | 185 | refine | — |
+| service-invoices/schemas.ts | 239 | refine | toDate |
+| service-invoices/schemas.ts | 243 | superRefine | annexureFileBase64 |
+| service-invoices/schemas.ts | 245 | addIssue | annexureFileBase64 |
+| service-invoices/schemas.ts | 291 | refine | toDate |
+| service-invoices/schemas.ts | 294 | superRefine | toDate |
+| service-invoices/schemas.ts | 300 | addIssue | toDate |
+| service-invoices/schemas.ts | 320 | refine | — |
+| service-invoices/schemas.ts | 321 | refine | — |
+| service-invoices/schemas.ts | 328 | refine | — |
+| service-invoices/schemas.ts | 339 | refine | invoiceNumber |
+| service-invoices/schemas.ts | 342 | superRefine | invoiceNumber |
+| service-invoices/schemas.ts | 349 | addIssue | invoiceNumber |
+| service-invoices/schemas.ts | 356 | addIssue | invoiceDate |
+| service-invoices/schemas.ts | 363 | addIssue | paymentDueDate |
+| service-invoices/schemas.ts | 375 | addIssue | paymentDueDate |
+| subscriptions/schemas.ts | 43 | refine | — |
+| subscriptions/schemas.ts | 59 | refine | — |
+| subscriptions/schemas.ts | 74 | refine | — |
+| subscriptions/schemas.ts | 183 | refine | — |
+| subscriptions/schemas.ts | 243 | refine | — |
+| subscriptions/schemas.ts | 255 | addIssue | fromDate |
+| subscriptions/schemas.ts | 264 | superRefine | — |
+| subscriptions/schemas.ts | 277 | superRefine | — |
+| subscriptions/schemas.ts | 292 | superRefine | — |
 | validation/normalized-string.ts | 27 | refine | — |
-| validation/normalized-string.ts | 52 | refine | — |
+| validation/normalized-string.ts | 49 | refine | — |
 
 ## Validation copy hardcoded in schemas (AGENTS.md violations)
 

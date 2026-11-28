@@ -81,32 +81,48 @@ function resolveConst(message: string, moduleRel: string): string | null {
 }
 
 // ── Tier 1: structural facts per schema ─────────────────────────────────────
-const tn = (s: any) => s?._def?.typeName ?? "";
+// zod 4 moved the internals: `_def.typeName` ("ZodOptional") is gone, replaced
+// by `_zod.def.type` ("optional"), with `element` for arrays, `in`/`out` for
+// pipes and `checks` carrying `_zod.def.check` names. The pre-migration walk
+// read `_def.typeName`, so after the flip every schema described as "" and the
+// whole structural section regenerated EMPTY - 967 field facts silently lost,
+// the same `_def` hazard that made the oracle probes replay-only.
+const def = (s: any) => s?._zod?.def;
+const tn = (s: any) => def(s)?.type ?? "";
+
 type FieldFact = { path: string; type: string; required: boolean; nullable: boolean; hasDefault: boolean; hasTransform: boolean; checks: string[] };
 
 function describe(schema: any, prefix = "", depth = 0, out: FieldFact[] = []): FieldFact[] {
   if (!schema || depth > 6) return out;
   let cur = schema, required = true, nullable = false, hasDefault = false, hasTransform = false, guard = 0;
   while (cur && guard++ < 12) {
+    const d = def(cur);
     const t = tn(cur);
-    if (t === "ZodOptional") { required = false; cur = cur._def.innerType; }
-    else if (t === "ZodNullable") { nullable = true; cur = cur._def.innerType; }
-    else if (t === "ZodDefault") { hasDefault = true; required = false; cur = cur._def.innerType; }
-    else if (t === "ZodEffects") { hasTransform = hasTransform || cur._def.effect?.type === "transform"; cur = cur._def.schema; }
-    else if (t === "ZodPipeline") { cur = cur._def.in; }
+    if (t === "optional") { required = false; cur = d.innerType; }
+    else if (t === "nullable") { nullable = true; cur = d.innerType; }
+    else if (t === "default" || t === "prefault") { hasDefault = true; required = false; cur = d.innerType; }
+    else if (t === "nonoptional" || t === "readonly" || t === "catch") { cur = d.innerType; }
+    // A `.transform()` is a pipe whose `out` is a transform; `.pipe(x)` is one
+    // whose `out` is a real schema. Describe the INPUT side either way, since
+    // that is the shape a caller has to send.
+    else if (t === "pipe") {
+      if (tn(d.out) === "transform") hasTransform = true;
+      cur = d.in;
+    }
     else break;
   }
+  const d = def(cur);
   const t = tn(cur);
-  if (t === "ZodObject") {
-    const shape = typeof cur._def.shape === "function" ? cur._def.shape() : cur._def.shape;
+  if (t === "object") {
+    const shape = typeof d.shape === "function" ? d.shape() : d.shape;
     for (const [k, v] of Object.entries(shape ?? {})) describe(v, prefix ? `${prefix}.${k}` : k, depth + 1, out);
     return out;
   }
-  if (t === "ZodArray") return describe(cur._def.type, `${prefix}.N`, depth + 1, out);
+  if (t === "array") return describe(d.element, `${prefix}.N`, depth + 1, out);
   const checks: string[] = [];
-  for (const c of cur._def?.checks ?? []) checks.push(c.kind ?? String(c));
-  if (t === "ZodEnum") checks.push(`enum(${(cur._def.values ?? []).length})`);
-  if (prefix) out.push({ path: prefix, type: t.replace(/^Zod/, ""), required, nullable, hasDefault, hasTransform, checks });
+  for (const c of d?.checks ?? []) checks.push(def(c)?.check ?? (c as any)?.kind ?? String(c));
+  if (t === "enum") checks.push(`enum(${Object.keys(d.entries ?? d.values ?? {}).length})`);
+  if (prefix) out.push({ path: prefix, type: t, required, nullable, hasDefault, hasTransform, checks });
   return out;
 }
 
@@ -215,11 +231,30 @@ for (const f of schemaModuleFiles(ROOT)) {
 }
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
+
+// ── carry forward the two hand-authored columns ─────────────────────────────
+// Without this the script silently destroyed every `clientCheckable` and
+// `condition` ever written, since it rebuilds the file from scratch. That is
+// why the columns sat empty: filling them in was pointless by construction.
+// Now a regeneration only ever ADDS derived facts.
+const JSON_PATH = path.join(OUT_DIR, "validation-rules.json");
+if (fs.existsSync(JSON_PATH)) {
+  const previous = JSON.parse(fs.readFileSync(JSON_PATH, "utf8")) as {
+    rules?: { constant: string; clientCheckable?: string; condition?: string }[];
+  };
+  for (const old of previous.rules ?? []) {
+    const current = rules.get(old.constant);
+    if (!current) continue;
+    if (old.clientCheckable) current.clientCheckable = old.clientCheckable;
+    if (old.condition) current.condition = old.condition;
+  }
+}
+
 const sorted = [...rules.values()].sort((a, b) => a.constant.localeCompare(b.constant));
 fs.writeFileSync(path.join(OUT_DIR, "validation-rules.json"),
   JSON.stringify({
     generatedFrom: "src/__oracle__/baseline.json + static scan of src/lib/**/schemas.ts",
-    note: "clientCheckable and condition are filled in by hand; everything else is derived. Regenerate with `pnpm rules:extract`.",
+    note: "clientCheckable and condition are hand-authored and are CARRIED FORWARD across regenerations; everything else is derived. Regenerate with `pnpm rules:extract`.",
     rules: sorted,
     structural,
   }, null, 1) + "\n");
