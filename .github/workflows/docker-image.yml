@@ -2,7 +2,7 @@ name: Publish to Docker Hub - Calldesk Backend
 
 on:
   push:
-    branches: [reverse-auction]
+    branches: [refactor/collapse-packages]
   workflow_dispatch:
 
 env:
