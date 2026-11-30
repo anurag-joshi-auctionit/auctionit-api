@@ -5954,7 +5954,7 @@
           "error": {
             "type": "string",
             "nullable": true,
-            "description": "Per-row validation error; row cannot be submitted when set."
+            "description": "Per-row validation error; row cannot be submitted when set. Covers unknown, unverified and client-blocked bidders, lots outside an EMD range, and a wallet that cannot cover the block (re-checked against the live ledger on submit)."
           },
           "rowNumber": {
             "type": "integer",
@@ -33566,7 +33566,7 @@
           "Auctions"
         ],
         "summary": "Preview attaching bidders to lots",
-        "description": "Computes per-bidder EMD required (from the EMD ranges / consolidated EMD) and wallet EMD available for the selected lots, with a per-row `error` for unknown, unverified or client-blocked bidders. Auction must be published or closed, with EMD set; selected lots must fall inside an EMD range.\n\n**Access:** login required.\n- Requires any of: `module.auctions`, `auctions.read`.",
+        "description": "Computes per-bidder EMD required (from the EMD ranges / consolidated EMD) and wallet EMD available for the selected lots, with a per-row `error` for unknown, unverified or client-blocked bidders, and for a wallet that cannot cover the block. The block check is the same one submit applies, so a flagged row will not attach; submit re-checks against the live ledger. Auction must be published or closed, with EMD set; selected lots must fall inside an EMD range.\n\n**Access:** login required.\n- Requires any of: `module.auctions`, `auctions.read`.",
         "security": [
           {
             "bearerAuth": []

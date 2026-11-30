@@ -705,8 +705,9 @@ r.post("/:id/lot-bidder-map/preview", {
   summary: "Preview attaching bidders to lots",
   description:
     "Computes per-bidder EMD required (from the EMD ranges / consolidated EMD) and wallet EMD available for the selected lots, " +
-    "with a per-row `error` for unknown, unverified or client-blocked bidders. Auction must be published or closed, with EMD set; " +
-    "selected lots must fall inside an EMD range.",
+    "with a per-row `error` for unknown, unverified or client-blocked bidders, and for a wallet that cannot cover the block. " +
+    "The block check is the same one submit applies, so a flagged row will not attach; submit re-checks against the live ledger. " +
+    "Auction must be published or closed, with EMD set; selected lots must fall inside an EMD range.",
   params: IdParam,
   body: bidderLotPairsBody,
   responses: {

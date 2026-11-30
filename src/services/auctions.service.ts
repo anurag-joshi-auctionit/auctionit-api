@@ -2358,6 +2358,19 @@ export class AuctionsService {
       const combinedCtx = this.computeCtxForLots(inputs, [
         ...new Set([...mappedLotIds, ...liveLotIds]),
       ]);
+      // Affordability, decided here rather than only at submit, so the operator
+      // sees an unaffordable row before committing to it. Same helper, same
+      // inputs as the submit guard below (combined requirement against the
+      // wallet plus the block being superseded), so the two cannot disagree —
+      // and the same thing the bulk-import preview already reports per row.
+      // Submit stays authoritative: it re-checks against the live ledger.
+      if (error == null && wallet) {
+        error = validateBlockRow({
+          isEmdWithClient: false,
+          emdRequired: combinedCtx.emdRequired,
+          emdAvailable: wallet.emdAvailable + alreadyBlockedInfo.amount,
+        });
+      }
       return {
         bidderId,
         bidderName: wallet?.companyName ?? `Bidder #${bidderId}`,

@@ -421,7 +421,13 @@ export const AuctionLotBidderMapPreviewRow = z
       .number()
       .nullable()
       .openapi({ description: "Additional EMD that will be blocked by this attach (combined requirement minus already-blocked amount; display only); null when EMD is with the client." }),
-    error: z.string().nullable().openapi({ description: "Per-row validation error; row cannot be submitted when set." }),
+    error: z
+      .string()
+      .nullable()
+      .openapi({
+        description:
+          "Per-row validation error; row cannot be submitted when set. Covers unknown, unverified and client-blocked bidders, lots outside an EMD range, and a wallet that cannot cover the block (re-checked against the live ledger on submit).",
+      }),
     rowNumber: int().optional().openapi({ description: "1-based Excel row (bulk import only)." }),
   })
   .openapi("AuctionLotBidderMapPreviewRow");

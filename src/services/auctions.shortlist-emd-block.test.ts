@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
+import { EmdValidationMessages } from "../messages/emd/messages.js";
 
 /**
  * Covers `auctionsService.shortlistedEmdBlockPreview` — the gates it applies and
@@ -20,8 +21,10 @@ const {
   pgAuctionStatsMock,
   pgLoadWithdrawnDisplayOrderKeysMock,
   auctionRow,
+  alreadyBlocked,
 } = vi.hoisted(() => ({
   auctionRow: { consolidatedEmd: null as number | null },
+  alreadyBlocked: { amount: 0 },
   shortlistedBiddersInLastStageMock: vi.fn(),
   blockedBidderIdsForClientMock: vi.fn(),
   pgGetAuctionClientIdMock: vi.fn(),
@@ -81,7 +84,18 @@ vi.mock("../db/index.js", () => ({
       ]);
       return chain;
     }),
-    execute: vi.fn(async () => ({ rows: [] })),
+    // Serves EmdBlocksService.alreadyBlockedForBidders: the blocked-balance
+    // read, and the block-status lookup that follows it (status is absent
+    // here, which the service already coalesces to null).
+    execute: vi.fn(async () => ({
+      rows:
+        alreadyBlocked.amount > 0
+          ? [
+              { bidder_id: SHORTLISTED_A, blocked: String(alreadyBlocked.amount) },
+              { bidder_id: SHORTLISTED_B, blocked: String(alreadyBlocked.amount) },
+            ]
+          : [],
+    })),
   },
 }));
 
@@ -152,6 +166,7 @@ describe("Block EMD for the final stage's shortlist", () => {
     pgAuctionStatsMock.mockReset();
     pgLoadWithdrawnDisplayOrderKeysMock.mockReset().mockResolvedValue(new Set());
     auctionRow.consolidatedEmd = null;
+    alreadyBlocked.amount = 0;
     stubPublishedAuctionWithEmd();
   });
 
@@ -223,6 +238,51 @@ describe("Block EMD for the final stage's shortlist", () => {
       expect(row.emdRequired).toBe(500);
       expect(row.error).toBeNull();
     }
+  });
+
+  it("flags a bidder whose wallet cannot cover the block, so the row cannot attach", async () => {
+    stubClosedStageWithBoth();
+    pgBidderEmdWalletsMock.mockResolvedValue([
+      {
+        bidderId: SHORTLISTED_A,
+        companyName: "Acme Metals",
+        emdAvailable: 10_000,
+        isVerified: true,
+      },
+      {
+        bidderId: SHORTLISTED_B,
+        companyName: "Bharat Scrap",
+        emdAvailable: 0,
+        isVerified: true,
+      },
+    ]);
+
+    const result = await auctionsService.shortlistedEmdBlockPreview(AUCTION_ID);
+
+    expect(result.rows[0]!.error).toBeNull();
+    expect(result.rows[1]!.error).toBe(
+      EmdValidationMessages.BLOCK_INSUFFICIENT(0, 500),
+    );
+  });
+
+  it("counts the block being superseded as available, so a re-run is not a shortfall", async () => {
+    stubClosedStageWithBoth();
+    // Wallet is spent down to 0 because the whole 500 is already blocked here;
+    // re-blocking the same amount must not read as unaffordable.
+    pgBidderEmdWalletsMock.mockResolvedValue([
+      {
+        bidderId: SHORTLISTED_A,
+        companyName: "Acme Metals",
+        emdAvailable: 0,
+        isVerified: true,
+      },
+    ]);
+    alreadyBlocked.amount = 500;
+
+    const result = await auctionsService.shortlistedEmdBlockPreview(AUCTION_ID);
+
+    expect(result.rows[0]!.alreadyBlocked).toBe(500);
+    expect(result.rows[0]!.error).toBeNull();
   });
 
   it("carries a per-row attach error through instead of failing the call", async () => {

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
+import { EmdValidationMessages } from "../messages/emd/messages.js";
 
 const {
   blockedBidderIdsForClientMock,
@@ -206,6 +207,28 @@ describe("Attach bidders — client block gate", () => {
     );
 
     expect(rows[0]!.error).toBeNull();
+  });
+
+  it("preview flags a wallet that cannot cover the block", async () => {
+    blockedBidderIdsForClientMock.mockResolvedValue(new Set());
+    pgBidderEmdWalletsMock.mockResolvedValue([
+      {
+        bidderId: BIDDER_ID,
+        companyName: "Acme Bidding",
+        emdAvailable: 100,
+        isVerified: true,
+      },
+    ]);
+
+    const { rows } = await auctionsService.lotBidderMapPreview(
+      AUCTION_ID,
+      [BIDDER_ID],
+      [LOT_ID],
+    );
+
+    // Same check and message submit applies, so the operator is not invited to
+    // attach a row that cannot succeed.
+    expect(rows[0]!.error).toBe(EmdValidationMessages.BLOCK_INSUFFICIENT(100, 500));
   });
 
   it("preview reports the bidder's already-blocked amount and the combined requirement", async () => {
