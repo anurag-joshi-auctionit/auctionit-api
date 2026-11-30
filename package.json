@@ -30,6 +30,7 @@
     "db:sanitize-contacts": "tsx src/db/sanitize-contact-pii.ts",
     "db:backfill-bidder-users-from-poc": "tsx src/db/backfill-bidder-users-from-poc.ts",
     "db:upgrade-md5-passwords": "tsx src/db/upgrade-md5-passwords.ts",
+    "db:backfill-ra-stage-drafts": "tsx src/db/backfill-ra-stage-draft-answers.ts",
     "db:backfill-benchmark-fx": "tsx src/db/seed/backfill-benchmark-fx.ts",
     "db:backfill-benchmark-materials-locations": "tsx src/db/backfill-benchmark-materials-locations.ts",
     "mssql:backfill-latest-lifted": "tsx src/db/mssql-maintenance/backfill-latest-lifted.ts",
