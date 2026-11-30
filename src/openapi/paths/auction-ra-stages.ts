@@ -14,6 +14,7 @@ import {
   AuctionRaStageInviteFilterOptions,
   AuctionRaStageInvitedBidderList,
   AuctionRaStageResponseDetail,
+  AuctionRaStageCarryForwardResult,
   AuctionRaStageResponseRowList,
   AuctionRaStages,
 } from "../responses/auction-ra-stages.js";
@@ -141,12 +142,27 @@ r.get("/:auctionId/ra-stages/:stageKey/responses/:bidderId", {
 r.post("/:auctionId/ra-stages/:stageKey/responses/:bidderId/decision", {
   summary: "Shortlist or reject a bidder's stage response",
   description:
-    "Informational only — this never grants or revokes the bidder's ability to bid in the actual auction; attaching bidders to the auction stays a separate, fully manual action in the Attach Bidders tab. When shortlisted, the bidder's response row is automatically created in the next enabled stage.",
+    "Informational only — this never grants or revokes the bidder's ability to bid in the actual auction; attaching bidders to the auction stays a separate, fully manual action in the Attach Bidders tab. Shortlisting does not itself move the bidder on — carrying shortlisted bidders into the next stage is an explicit admin action. Reversing a shortlist does take back a carry-forward the bidder has not yet acted on.",
   params: AuctionIdStageKeyBidderIdParam,
   body: setStageDecisionSchema,
   responses: {
     200: OkBody,
     400: { description: "Rejection reason required when rejecting.", schema: ValidationErrorBody },
     404: { description: "Stage or response not found.", schema: ErrorBody },
+  },
+});
+
+r.post("/:auctionId/ra-stages/:stageKey/carry-forward", {
+  summary: "Carry shortlisted bidders forward into this stage",
+  description:
+    "Creates an `invited` response row in `stageKey` for every bidder shortlisted in the previous enabled stage who is still actively invited, and emails each one. Idempotent: bidders already present are reported as `skipped`, never duplicated or re-emailed. Stages are usually configured one at a time, so this is run once the later stage has been enabled and configured.",
+  params: AuctionIdStageKeyParam,
+  responses: {
+    200: AuctionRaStageCarryForwardResult,
+    400: {
+      description:
+        "Stage is skipped, unpublished or unconfigured, has no earlier enabled stage, or no shortlisted bidders are waiting.",
+      schema: ValidationErrorBody,
+    },
   },
 });

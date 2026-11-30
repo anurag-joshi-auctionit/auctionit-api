@@ -1,18 +1,21 @@
 import { formatUtcNow } from "../../shared/date.js";
-import { and, count, eq, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
+import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { auctionRaStageInvitedBidders } from "../../db/schema/auction-ra-stage-invitations.js";
 import { auctionRaStageResponses } from "../../db/schema/auction-ra-stage-responses.js";
-import { auctionRaStageQuestions, auctionRaStages } from "../../db/schema/auction-ra-stages.js";
-import { auctionLots } from "../../db/schema/auction-lots.js";
+import { auctionRaStages } from "../../db/schema/auction-ra-stages.js";
 import { bidders } from "../../db/schema/bidders.js";
 import { materials } from "../../db/schema/materials.js";
-import type { AuctionRaStageKey } from "../../db/schema/question-templates.js";
 import { users } from "../../db/schema/users.js";
 import type { InviteBiddersInput } from "../../lib/auction-ra-stages/schemas.js";
 import { blockedBidderIdsForClient } from "../../lib/bidders/blocked-for-client.js";
 import { AuctionRaStagesErrorMessages, AuctionRaStagesValidationMessages } from "../../messages/auction-ra-stages/messages.js";
 import { requireReverseAuction, requireEditableReverseAuction } from "./auction-context.js";
+import {
+  STAGE_LABEL,
+  assertStageReadyForEntry,
+  bidderEmailsByBidderId,
+} from "./stage-entry.js";
 import { earliestEnabledStageKey, ensureStagesExist } from "./dto.js";
 import { AuctionRaStageValidationError } from "./errors.js";
 import { enqueueEmails } from "../email-dispatch.service.js";
@@ -22,12 +25,6 @@ import {
 } from "../../lib/auction-ra-stages/invite-email-template.js";
 import { NOTIFICATION_TYPE_AUCTION_RA_STAGE_INVITE } from "../../db/schema/notification-types.js";
 import { EMAIL_SOURCE_TYPE_AUCTION_RA_STAGE_INVITE } from "../../db/schema/notification-email-logs.js";
-
-const STAGE_LABEL: Record<AuctionRaStageKey, string> = {
-  rfi: "RFI",
-  rfp: "RFP",
-  rfq: "RFQ",
-};
 
 export type InvitableBidderDto = {
   bidderId: number;
@@ -205,52 +202,17 @@ export const auctionRaStagesInvitationsService = {
         AuctionRaStagesValidationMessages.SELECT_ENTRY_STAGE_REQUIRED,
       );
     }
-    if (entryStageRow.status !== "published") {
-      throw new AuctionRaStageValidationError(
-        AuctionRaStagesErrorMessages.ENTRY_STAGE_NOT_PUBLISHED,
-      );
-    }
-
-    if (!entryStageRow.startsAt || !entryStageRow.endsAt) {
-      throw new AuctionRaStageValidationError(
-        AuctionRaStagesErrorMessages.ENTRY_STAGE_NOT_CONFIGURED,
-      );
-    }
-
-    if (entryStage === "rfq") {
-      const lotCountRows = await db
-        .select({ lotCount: count() })
-        .from(auctionLots)
-        .where(and(eq(auctionLots.auctionId, auctionId), eq(auctionLots.isActive, true)));
-      if ((lotCountRows[0]?.lotCount ?? 0) === 0) {
-        throw new AuctionRaStageValidationError(
-          AuctionRaStagesErrorMessages.ENTRY_STAGE_NOT_CONFIGURED,
-        );
-      }
-    } else {
-      const questionCountRows = await db
-        .select({ questionCount: count() })
-        .from(auctionRaStageQuestions)
-        .where(eq(auctionRaStageQuestions.auctionRaStageId, entryStageRow.id));
-      if ((questionCountRows[0]?.questionCount ?? 0) === 0) {
-        throw new AuctionRaStageValidationError(
-          AuctionRaStagesErrorMessages.ENTRY_STAGE_NOT_CONFIGURED,
-        );
-      }
-    }
+    await assertStageReadyForEntry(entryStageRow, auctionId, {
+      notPublished: AuctionRaStagesErrorMessages.ENTRY_STAGE_NOT_PUBLISHED,
+      notConfigured: AuctionRaStagesErrorMessages.ENTRY_STAGE_NOT_CONFIGURED,
+    });
 
     const now = formatUtcNow();
     const bidderRows = await db
       .select({ id: bidders.id, companyName: bidders.companyName })
       .from(bidders)
       .where(inArray(bidders.id, input.bidderIds));
-    const emailRows = await db
-      .select({ bidderId: users.bidderId, email: users.emailId })
-      .from(users)
-      .where(and(inArray(users.bidderId, input.bidderIds), isNotNull(users.emailId)));
-    const emailByBidderId = new Map(
-      emailRows.filter((r) => r.bidderId != null).map((r) => [r.bidderId as number, r.email!]),
-    );
+    const emailByBidderId = await bidderEmailsByBidderId(input.bidderIds);
 
     for (const bidderRow of bidderRows) {
       const [existing] = await db

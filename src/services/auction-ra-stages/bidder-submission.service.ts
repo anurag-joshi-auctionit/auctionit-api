@@ -40,7 +40,11 @@ import {
   type FileRefsByQuestionId,
 } from "../../lib/auction-ra-stages/file-refs.js";
 import { fileUploadService, FileValidationError } from "../file-upload.service.js";
-import { questionRowToDto, type AuctionRaStageQuestionDto } from "./dto.js";
+import {
+  previousEnabledStageKey,
+  questionRowToDto,
+  type AuctionRaStageQuestionDto,
+} from "./dto.js";
 import { AuctionRaStageValidationError } from "./errors.js";
 
 export type BidderStageListItemDto = {
@@ -93,6 +97,18 @@ export type StageAnswerValue = string | string[] | RaStageFileAnswerDto[] | null
 
 export type SubmitAnswerValue = string | string[] | undefined;
 
+
+/** The nearest enabled stage before `stageKey` for this auction, or null. */
+async function previousEnabledStageKeyForAuction(
+  auctionId: number,
+  stageKey: AuctionRaStageKey,
+): Promise<AuctionRaStageKey | null> {
+  const rows = await db
+    .select({ stageKey: auctionRaStages.stageKey, enabled: auctionRaStages.enabled })
+    .from(auctionRaStages)
+    .where(eq(auctionRaStages.auctionId, auctionId));
+  return previousEnabledStageKey(rows, stageKey);
+}
 
 async function requireResponseRow(
   auctionId: number,
@@ -149,8 +165,38 @@ async function requireResponseRow(
 
   // Reject access to stages before the bidder's entry point.
   const entryIndex = invitation.entryStage ? AUCTION_RA_STAGE_KEYS.indexOf(invitation.entryStage) : 0;
-  if (AUCTION_RA_STAGE_KEYS.indexOf(stageKey) < entryIndex) {
+  const stageIndex = AUCTION_RA_STAGE_KEYS.indexOf(stageKey);
+  if (stageIndex < entryIndex) {
     throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.NOT_INVITED);
+  }
+
+  // Past the entry stage, membership is granted by the admin carrying the
+  // bidder forward (which creates the row up front) — never by the bidder
+  // simply asking for the stage. Without this, a bidder rejected at RFI could
+  // materialise their own RFP row just by opening it.
+  if (stageIndex > entryIndex) {
+    const previousKey = await previousEnabledStageKeyForAuction(auctionId, stageKey);
+    if (!previousKey) {
+      throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.NOT_INVITED);
+    }
+    const [previous] = await db
+      .select({ isShortlisted: auctionRaStageResponses.isShortlisted })
+      .from(auctionRaStageResponses)
+      .innerJoin(
+        auctionRaStages,
+        eq(auctionRaStages.id, auctionRaStageResponses.auctionRaStageId),
+      )
+      .where(
+        and(
+          eq(auctionRaStages.auctionId, auctionId),
+          eq(auctionRaStages.stageKey, previousKey),
+          eq(auctionRaStageResponses.bidderId, bidderId),
+        ),
+      )
+      .limit(1);
+    if (previous?.isShortlisted !== true) {
+      throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.NOT_INVITED);
+    }
   }
 
   const [stageRow] = await db

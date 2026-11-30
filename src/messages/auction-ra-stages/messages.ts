@@ -33,4 +33,14 @@ export const AuctionRaStagesErrorMessages = {
     "Cannot invite bidders — the entry stage must be published first.",
   ENTRY_STAGE_NOT_CONFIGURED:
     "Cannot invite bidders — the entry stage is missing a schedule, questions, or lots. Configure it first.",
+  CARRY_FORWARD_NO_PREVIOUS_STAGE:
+    "There is no earlier enabled stage to carry bidders forward from.",
+  CARRY_FORWARD_STAGE_NOT_ENABLED:
+    "Cannot carry bidders forward — this stage is skipped. Enable it in Auction Settings first.",
+  CARRY_FORWARD_TARGET_NOT_PUBLISHED:
+    "Cannot carry bidders forward — this stage must be published first.",
+  CARRY_FORWARD_TARGET_NOT_CONFIGURED:
+    "Cannot carry bidders forward — this stage is missing a schedule, questions, or lots. Configure it first.",
+  CARRY_FORWARD_NO_ELIGIBLE_BIDDERS:
+    "No shortlisted bidders are waiting to be carried forward into this stage.",
 } as const;

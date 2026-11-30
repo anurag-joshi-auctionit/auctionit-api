@@ -146,3 +146,19 @@ export const ActiveRaAuction = z
   .openapi("ActiveRaAuction");
 
 export const ActiveRaAuctionList = z.array(ActiveRaAuction).openapi("ActiveRaAuctionList");
+
+export const AuctionRaStageCarryForwardResult = z
+  .object({
+    sourceStageKey: z
+      .enum(["rfi", "rfp", "rfq"])
+      .openapi({ description: "The enabled stage the shortlisted bidders were taken from." }),
+    promoted: z
+      .number()
+      .int()
+      .openapi({ description: "Bidders carried into the stage by this call." }),
+    skipped: z
+      .number()
+      .int()
+      .openapi({ description: "Shortlisted bidders already present in the stage, left untouched." }),
+  })
+  .openapi("AuctionRaStageCarryForwardResult");

@@ -7349,6 +7349,33 @@
           "quotedAmount"
         ]
       },
+      "AuctionRaStageCarryForwardResult": {
+        "type": "object",
+        "properties": {
+          "sourceStageKey": {
+            "type": "string",
+            "enum": [
+              "rfi",
+              "rfp",
+              "rfq"
+            ],
+            "description": "The enabled stage the shortlisted bidders were taken from."
+          },
+          "promoted": {
+            "type": "integer",
+            "description": "Bidders carried into the stage by this call."
+          },
+          "skipped": {
+            "type": "integer",
+            "description": "Shortlisted bidders already present in the stage, left untouched."
+          }
+        },
+        "required": [
+          "sourceStageKey",
+          "promoted",
+          "skipped"
+        ]
+      },
       "QuestionTemplateList": {
         "type": "object",
         "properties": {
@@ -38708,7 +38735,7 @@
           "Auctions – RA Stages"
         ],
         "summary": "Shortlist or reject a bidder's stage response",
-        "description": "Informational only — this never grants or revokes the bidder's ability to bid in the actual auction; attaching bidders to the auction stays a separate, fully manual action in the Attach Bidders tab. When shortlisted, the bidder's response row is automatically created in the next enabled stage.\n\n**Access:** login required.\n- Requires any of: `auction.ra-stages.write`.",
+        "description": "Informational only — this never grants or revokes the bidder's ability to bid in the actual auction; attaching bidders to the auction stays a separate, fully manual action in the Attach Bidders tab. Shortlisting does not itself move the bidder on — carrying shortlisted bidders into the next stage is an explicit admin action. Reversing a shortlist does take back a carry-forward the bidder has not yet acted on.\n\n**Access:** login required.\n- Requires any of: `auction.ra-stages.write`.",
         "security": [
           {
             "bearerAuth": []
@@ -38831,6 +38858,110 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auctions/{auctionId}/ra-stages/{stageKey}/carry-forward": {
+      "post": {
+        "operationId": "postAuctionsByAuctionIdRaStagesByStageKeyCarryForward",
+        "tags": [
+          "Auctions – RA Stages"
+        ],
+        "summary": "Carry shortlisted bidders forward into this stage",
+        "description": "Creates an `invited` response row in `stageKey` for every bidder shortlisted in the previous enabled stage who is still actively invited, and emails each one. Idempotent: bidders already present are reported as `skipped`, never duplicated or re-emailed. Stages are usually configured one at a time, so this is run once the later stage has been enabled and configured.\n\n**Access:** login required.\n- Requires any of: `auction.ra-stages.write`.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "x-documented": true,
+        "x-permissions": {
+          "anyOf": [
+            [
+              "auction.ra-stages.write"
+            ]
+          ]
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "example": 1
+            },
+            "required": true,
+            "name": "auctionId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rfi",
+                "rfp",
+                "rfq"
+              ]
+            },
+            "required": true,
+            "name": "stageKey",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuctionRaStageCarryForwardResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Stage is skipped, unpublished or unconfigured, has no earlier enabled stage, or no shortlisted bidders are waiting.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in or session expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorBody"
                 }
               }
             }

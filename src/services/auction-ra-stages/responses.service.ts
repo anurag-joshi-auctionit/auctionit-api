@@ -14,6 +14,8 @@ import { auctionLots, auctionLotItems } from "../../db/schema/auction-lots.js";
 import { uoms } from "../../db/schema/uoms.js";
 import { bidders } from "../../db/schema/bidders.js";
 import type { AuctionRaStageKey } from "../../db/schema/question-templates.js";
+import { enteredBefore } from "../../lib/auction-ra-stages/carry-forward.js";
+import { auctionRaStageInvitedBidders } from "../../db/schema/auction-ra-stage-invitations.js";
 import { getSignedDownloadUrl } from "../../lib/r2.js";
 import type { SetStageDecisionInput } from "../../lib/auction-ra-stages/schemas.js";
 import { requireReverseAuction, requireEditableReverseAuction, requirePublishedReverseAuction } from "./auction-context.js";
@@ -98,6 +100,56 @@ function answerValue(
     return row.valueChoices ?? [];
   }
   return row.valueText ?? null;
+}
+
+/**
+ * The next-stage response row that a reversed shortlist should take back, or
+ * null when there is nothing to revoke. Two guards:
+ *
+ *  - only an untouched (`invited`) row is removed — once the bidder has drafted
+ *    or submitted, their work stays and the admin withdraws them by hand;
+ *  - only a bidder whose invitation *entered* the flow before this stage is
+ *    affected. A bidder invited directly at RFP who also happened to be
+ *    shortlisted at RFI keeps their RFP row when the RFI decision is reversed.
+ */
+async function nextStageRowToRevoke(
+  rows: { id: number; stageKey: AuctionRaStageKey; enabled: boolean }[],
+  stageKey: AuctionRaStageKey,
+  bidderId: number,
+  auctionId: number,
+): Promise<number | null> {
+  const nextKey = nextEnabledStageKey(rows, stageKey);
+  if (!nextKey) return null;
+  const nextStage = rows.find((r) => r.stageKey === nextKey);
+  if (!nextStage) return null;
+
+  const [invitation] = await db
+    .select({ entryStage: auctionRaStageInvitedBidders.entryStage })
+    .from(auctionRaStageInvitedBidders)
+    .where(
+      and(
+        eq(auctionRaStageInvitedBidders.auctionId, auctionId),
+        eq(auctionRaStageInvitedBidders.bidderId, bidderId),
+        eq(auctionRaStageInvitedBidders.isActive, true),
+      ),
+    )
+    .limit(1);
+
+  if (!enteredBefore(invitation?.entryStage ?? null, nextKey)) return null;
+
+  const [row] = await db
+    .select({ id: auctionRaStageResponses.id })
+    .from(auctionRaStageResponses)
+    .where(
+      and(
+        eq(auctionRaStageResponses.auctionRaStageId, nextStage.id),
+        eq(auctionRaStageResponses.bidderId, bidderId),
+        eq(auctionRaStageResponses.status, "invited"),
+      ),
+    )
+    .limit(1);
+
+  return row?.id ?? null;
 }
 
 export const auctionRaStagesResponsesService = {
@@ -292,44 +344,33 @@ export const auctionRaStagesResponsesService = {
     if (!response) throw new AuctionRaStageNotFoundError();
 
     const now = formatUtcNow();
-    await db
-      .update(auctionRaStageResponses)
-      .set({
-        isShortlisted: input.isShortlisted,
-        rejectionReason: input.isShortlisted ? null : input.rejectionReason ?? null,
-        decidedBy: userId,
-        decidedAt: now,
-        updatedAt: now,
-      })
-      .where(eq(auctionRaStageResponses.id, response.id));
 
-    // Informational progression only — shortlisting here never writes to the
-    // auction's real bidder pool. That hand-off is deliberately out of scope.
-    if (input.isShortlisted) {
-      const next = nextEnabledStageKey(rows, stageKey);
-      if (next) {
-        const nextStage = rows.find((r) => r.stageKey === next);
-        if (nextStage) {
-          const [existingNext] = await db
-            .select({ id: auctionRaStageResponses.id })
-            .from(auctionRaStageResponses)
-            .where(
-              and(
-                eq(auctionRaStageResponses.auctionRaStageId, nextStage.id),
-                eq(auctionRaStageResponses.bidderId, bidderId),
-              ),
-            )
-            .limit(1);
-          if (!existingNext) {
-            await db.insert(auctionRaStageResponses).values({
-              auctionRaStageId: nextStage.id,
-              bidderId,
-              status: "invited",
-              createdAt: now,
-            });
-          }
-        }
+    // Shortlisting never promotes on its own — carrying bidders into the next
+    // stage is an explicit admin action (see promotion.service.ts), because the
+    // next stage is usually not even enabled yet when the decision is made.
+    // Reversing a decision, however, must take back a carry-forward that has
+    // not been acted on, so the two stay consistent.
+    const revokeFrom = input.isShortlisted
+      ? null
+      : await nextStageRowToRevoke(rows, stageKey, bidderId, auctionId);
+
+    await db.transaction(async (tx) => {
+      await tx
+        .update(auctionRaStageResponses)
+        .set({
+          isShortlisted: input.isShortlisted,
+          rejectionReason: input.isShortlisted ? null : input.rejectionReason ?? null,
+          decidedBy: userId,
+          decidedAt: now,
+          updatedAt: now,
+        })
+        .where(eq(auctionRaStageResponses.id, response.id));
+
+      if (revokeFrom != null) {
+        await tx
+          .delete(auctionRaStageResponses)
+          .where(eq(auctionRaStageResponses.id, revokeFrom));
       }
-    }
+    });
   },
 };

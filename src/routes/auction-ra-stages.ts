@@ -14,6 +14,7 @@ import { auctionRaStagesConfigService } from "../services/auction-ra-stages/conf
 import { AuctionRaStageNotFoundError, AuctionRaStageValidationError } from "../services/auction-ra-stages/errors.js";
 import { auctionRaStagesInvitationsService } from "../services/auction-ra-stages/invitations.service.js";
 import { auctionRaStagesResponsesService } from "../services/auction-ra-stages/responses.service.js";
+import { auctionRaStagesPromotionService } from "../services/auction-ra-stages/promotion.service.js";
 import { auctionRaStagesSetupService } from "../services/auction-ra-stages/setup.service.js";
 
 const router = Router({ mergeParams: true });
@@ -308,6 +309,31 @@ router.post(
         userId,
       );
       res.json({ ok: true });
+    } catch (e) {
+      if (handleError(e, res)) return;
+      next(e);
+    }
+  },
+);
+
+router.post(
+  "/:auctionId/ra-stages/:stageKey/carry-forward",
+  requireAnyPermission(["auction.ra-stages.write"]),
+  async (req, res, next) => {
+    const auctionId = parseAuctionId(req.params.auctionId);
+    const stageKey = parseStageKey(req.params.stageKey);
+    if (auctionId === null || stageKey === null) {
+      res.status(400).json({ error: "Invalid auction id or stage key." });
+      return;
+    }
+    const userId = req.user?.id ?? 1;
+    try {
+      const result = await auctionRaStagesPromotionService.carryForwardShortlisted(
+        auctionId,
+        stageKey,
+        userId,
+      );
+      res.json(result);
     } catch (e) {
       if (handleError(e, res)) return;
       next(e);
