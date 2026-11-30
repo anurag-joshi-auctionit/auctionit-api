@@ -5867,17 +5867,36 @@
           "added"
         ]
       },
-      "AuctionLotBidderMapPreview": {
+      "AuctionShortlistedEmdBlockPreview": {
         "type": "object",
         "properties": {
+          "stageKey": {
+            "type": "string",
+            "enum": [
+              "rfi",
+              "rfp",
+              "rfq"
+            ],
+            "description": "The last enabled sourcing stage, whose shortlist these rows come from."
+          },
+          "lotIds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Every active lot covered by an EMD range — the lot set each row is priced against."
+          },
           "rows": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AuctionLotBidderMapPreviewRow"
-            }
+            },
+            "description": "One row per shortlisted, still-invited bidder; empty when nobody is shortlisted yet."
           }
         },
         "required": [
+          "stageKey",
+          "lotIds",
           "rows"
         ]
       },
@@ -5954,6 +5973,20 @@
           "isEmdWithClient",
           "emdAmount",
           "error"
+        ]
+      },
+      "AuctionLotBidderMapPreview": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuctionLotBidderMapPreviewRow"
+            }
+          }
+        },
+        "required": [
+          "rows"
         ]
       },
       "AuctionLotBidderMapImport": {
@@ -33370,6 +33403,115 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in or session expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Auction (or the referenced lot) not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auctions/{id}/lot-bidder-map/shortlisted-preview": {
+      "get": {
+        "operationId": "getAuctionsByIdLotBidderMapShortlistedPreview",
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "Preview blocking EMD for the final stage's shortlist",
+        "description": "The attach preview for every bidder shortlisted in the auction's last enabled RA sourcing stage and still actively invited — a bidder whose invitation was withdrawn is left out. Each row is priced against all active lots that fall inside an EMD range. Nothing is written: submit the rows through `/lot-bidder-map/submit`, which is what attaches the bidders and blocks their EMD. The stage must already be closed, so the shortlist is final before any money moves.\n\n**Access:** login required.\n- Requires any of: `module.auctions`, `auctions.read`.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "x-documented": true,
+        "x-permissions": {
+          "anyOf": [
+            [
+              "module.auctions",
+              "auctions.read"
+            ]
+          ]
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "example": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuctionShortlistedEmdBlockPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Auction is draft/archived, EMD not set, no sourcing stage enabled, the last enabled stage has not closed, or no active lot falls inside an EMD range. Also returned for an invalid path id and for request-schema errors. Business-rule errors are `{ error }`, or `{ error, fieldErrors }` when tied to fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorBody"
+                    }
+                  ]
                 }
               }
             }

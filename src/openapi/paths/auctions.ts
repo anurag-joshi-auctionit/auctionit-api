@@ -53,6 +53,7 @@ import {
   AuctionNotifyWinnersResult,
   AuctionOptions,
   AuctionParticipants,
+  AuctionShortlistedEmdBlockPreview,
   AuctionStats,
   AuctionTodayList,
 } from "../responses/auctions.js";
@@ -681,6 +682,23 @@ r.get("/:id/lot-bidder-map/export", {
     "attached (only `emdReleased` is set) until re-attached.",
   params: IdParam,
   responses: { 200: xlsxFile("Current lot bidder map (.xlsx), formatted for re-import."), 404: notFound },
+});
+
+r.get("/:id/lot-bidder-map/shortlisted-preview", {
+  summary: "Preview blocking EMD for the final stage's shortlist",
+  description:
+    "The attach preview for every bidder shortlisted in the auction's last enabled RA sourcing stage and still actively " +
+    "invited — a bidder whose invitation was withdrawn is left out. Each row is priced against all active lots that fall " +
+    "inside an EMD range. Nothing is written: submit the rows through `/lot-bidder-map/submit`, which is what attaches the " +
+    "bidders and blocks their EMD. The stage must already be closed, so the shortlist is final before any money moves.",
+  params: IdParam,
+  responses: {
+    200: AuctionShortlistedEmdBlockPreview,
+    400: businessError(
+      "Auction is draft/archived, EMD not set, no sourcing stage enabled, the last enabled stage has not closed, or no active lot falls inside an EMD range.",
+    ),
+    404: notFound,
+  },
 });
 
 r.post("/:id/lot-bidder-map/preview", {

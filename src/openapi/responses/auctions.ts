@@ -430,6 +430,20 @@ export const AuctionLotBidderMapPreview = z
   .object({ rows: z.array(AuctionLotBidderMapPreviewRow) })
   .openapi("AuctionLotBidderMapPreview");
 
+export const AuctionShortlistedEmdBlockPreview = z
+  .object({
+    stageKey: z
+      .enum(["rfi", "rfp", "rfq"])
+      .openapi({ description: "The last enabled sourcing stage, whose shortlist these rows come from." }),
+    lotIds: z
+      .array(int())
+      .openapi({ description: "Every active lot covered by an EMD range — the lot set each row is priced against." }),
+    rows: z
+      .array(AuctionLotBidderMapPreviewRow)
+      .openapi({ description: "One row per shortlisted, still-invited bidder; empty when nobody is shortlisted yet." }),
+  })
+  .openapi("AuctionShortlistedEmdBlockPreview");
+
 export const AuctionLotCorrectionEmdPreview = z
   .object({
     emdRequired: z

@@ -136,6 +136,12 @@ export const AuctionsValidationMessages = {
   BIDDER_NOT_VERIFIED_FOR_ATTACH: "Bidder is not verified",
   BIDDERS_ATTACH_REQUIRES_PUBLISHED:
     "Bidders can only be attached once the auction has been published",
+  SHORTLIST_NO_ENABLED_STAGE:
+    "This auction has no sourcing stage enabled, so there is no shortlist to block EMD for",
+  SHORTLIST_STAGE_NOT_CLOSED: (stageLabel: string) =>
+    `EMD can only be blocked from the ${stageLabel} shortlist once that stage has closed`,
+  SHORTLIST_NO_BLOCKABLE_LOTS:
+    "No active lot falls inside a configured EMD range, so there is nothing to block EMD against",
   EMD_WRITES_REQUIRE_PUBLISHED:
     "EMD can only be edited while the auction is published",
   EMD_RANGE_LOCKED_AFTER_BIDDERS_ATTACHED:

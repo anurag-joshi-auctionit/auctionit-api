@@ -1074,6 +1074,19 @@ router.get("/:id/lot-bidder-map/export", async (req, res, next) => {
   }
 });
 
+router.get("/:id/lot-bidder-map/shortlisted-preview", async (req, res, next) => {
+  const id = parseId(req.params.id);
+  if (!id) {
+    res.status(400).json({ error: AuctionsErrorMessages.INVALID_AUCTION_ID });
+    return;
+  }
+  try {
+    res.json(await auctionsService.shortlistedEmdBlockPreview(id));
+  } catch (e) {
+    handleAuctionError(e, res, next);
+  }
+});
+
 router.post("/:id/lot-bidder-map/preview", async (req, res, next) => {
   const id = parseId(req.params.id);
   if (!id) {

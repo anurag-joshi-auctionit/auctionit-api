@@ -106,10 +106,16 @@ import {
   validateBlockRow,
 } from "../lib/emd/emd-required.js";
 import { EmdError } from "../lib/emd/errors.js";
-import { unmappedSelectedLotIds } from "../lib/auctions/emd-range-validation.js";
+import {
+  unmappedLots,
+  unmappedSelectedLotIds,
+} from "../lib/auctions/emd-range-validation.js";
 import { parseLotBidderMapImportXlsxBuffer } from "../lib/parse-lot-bidder-map-import-buffer.js";
 import { auctionAdditionalFieldsService } from "./auction-additional-fields.service.js";
 import { runRaStageLifecycleSync } from "./auction-ra-stages/lifecycle-tick.service.js";
+import type { AuctionRaStageKey } from "../db/schema/question-templates.js";
+import { shortlistedBiddersInLastStage } from "./auction-ra-stages/shortlisted-for-attach.js";
+import { STAGE_LABEL } from "./auction-ra-stages/stage-entry.js";
 import {
   areEnabledRaStagesPublishReady,
   questionBearingStageIds,
@@ -2373,6 +2379,78 @@ export class AuctionsService {
     });
 
     return { rows };
+  }
+
+  /**
+   * The Attach Bidders preview for everyone shortlisted in the auction's final
+   * sourcing stage, blocked against every active lot that an EMD range covers.
+   *
+   * Shortlisting is informational on its own; this is the bridge that turns it
+   * into the lot attachment (and therefore the EMD block) a bidder needs to bid
+   * in the live reverse auction. It only builds the preview — the admin submits
+   * it through the ordinary `submitLotBidderMap`, so every per-row gate,
+   * affordability check and ledger write stays in one place.
+   */
+  async shortlistedEmdBlockPreview(auctionId: number): Promise<{
+    stageKey: AuctionRaStageKey;
+    lotIds: number[];
+    rows: LotBidderMapPreviewRow[];
+  }> {
+    await this.assertPublishedForBidderWrites(auctionId);
+    await this.assertEmdSetForBidderWrites(auctionId);
+
+    const shortlist = await shortlistedBiddersInLastStage(auctionId);
+    if (!shortlist) {
+      throw new AuctionValidationError(
+        AuctionsValidationMessages.SHORTLIST_NO_ENABLED_STAGE,
+      );
+    }
+    // The shortlist must be final before any money moves against it.
+    if (shortlist.stageStatus !== "closed") {
+      throw new AuctionValidationError(
+        AuctionsValidationMessages.SHORTLIST_STAGE_NOT_CLOSED(
+          STAGE_LABEL[shortlist.stageKey],
+        ),
+      );
+    }
+
+    // Every active lot an EMD range covers. Lots outside every range are left
+    // out rather than reported per row, because `submitLotBidderMap` rejects
+    // the whole row for them; the tab already warns about unmapped lots.
+    const inputs = await this.loadEmdInputs(auctionId);
+    const coverageLots = inputs.allLots.map((l) => ({
+      lotId: l.lotId,
+      lotNumber: l.lotNumber,
+      displayOrder: l.displayOrder,
+    }));
+    const rangeBounds = inputs.ranges.map((r) => ({
+      lotDisplayOrderFrom: r.lotDisplayOrderFrom,
+      lotDisplayOrderTo: r.lotDisplayOrderTo,
+    }));
+    const unmappedIds = new Set(
+      unmappedLots(coverageLots, rangeBounds).map((l) => l.lotId),
+    );
+    const lotIds = inputs.allLots
+      .map((l) => l.lotId)
+      .filter((id) => !unmappedIds.has(id));
+    if (lotIds.length === 0) {
+      throw new AuctionValidationError(
+        AuctionsValidationMessages.SHORTLIST_NO_BLOCKABLE_LOTS,
+      );
+    }
+
+    // Nobody shortlisted yet is an empty dialog, not an error — and the preview
+    // below requires at least one bidder.
+    if (shortlist.bidders.length === 0) {
+      return { stageKey: shortlist.stageKey, lotIds, rows: [] };
+    }
+
+    const { rows } = await this.lotBidderMapPreview(
+      auctionId,
+      shortlist.bidders.map((b) => b.bidderId),
+      lotIds,
+    );
+    return { stageKey: shortlist.stageKey, lotIds, rows };
   }
 
   async submitLotBidderMap(
