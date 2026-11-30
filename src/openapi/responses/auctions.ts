@@ -211,6 +211,9 @@ export const AuctionDetail = z
     canEditLots: z
       .boolean()
       .openapi({ description: "Lot settings are editable any time before the auction closes (draft, archived, or published — including live). Once closed, a specific lot stays editable if that lot's own `isReopened` is true, independent of this auction-wide flag." }),
+    canDeleteAllLots: z
+      .boolean()
+      .openapi({ description: "Delete All Lots is allowed: `canEditLots`, and — on a reverse auction — the RFQ stage window has not opened yet. Once it has, the lot quotes bidders submitted against these lots keep the wipe blocked for good, even after a Move to Draft." }),
     canEditSettings: z
       .boolean()
       .openapi({ description: "Auction Settings fields with no other status-aware gate (auction number/type, published-at, no-bid extension rules, rank-based, IP restriction, start-bid-plus-increment) are editable any time before the auction closes. Blocked once closed." }),

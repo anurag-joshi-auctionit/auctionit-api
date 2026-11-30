@@ -430,6 +430,20 @@ export function canEditLotContent(
   return status !== "closed" || isReopened;
 }
 
+/**
+ * "Delete All Lots" hard-deletes every lot row. On a reverse auction the RFQ
+ * stage hangs bidder quotes off those rows (`auction_ra_stage_lot_quotes`
+ * references `auction_lots` without a cascade), so once the RFQ window has
+ * opened the wipe is blocked for good: moving the auction back to draft
+ * resets the stage's status but not the quotes it already collected.
+ */
+export function canDeleteAllLots(
+  status: AuctionStatus,
+  rfqStageStarted = false,
+): boolean {
+  return canEditLotContent(status) && !rfqStageStarted;
+}
+
 /** EMD config and Attach Bidders are editable only while the auction is published. */
 export function canEditExecutionContent(status: AuctionStatus): boolean {
   return status === "published";

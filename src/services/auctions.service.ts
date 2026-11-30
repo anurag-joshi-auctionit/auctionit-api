@@ -78,6 +78,7 @@ import {
   auctionDateIsoForInstant,
   canApproveLots,
   canArchiveAuction,
+  canDeleteAllLots,
   canUnpublishAuction,
   canEditSealedBidWindow,
   canEditAuctionContent,
@@ -984,7 +985,7 @@ export class AuctionsService {
           .then((r) => Number(r[0]?.n ?? 0))
       : 0;
 
-    const [additionalFieldsCount, clientHasAdditionalFields] =
+    const [additionalFieldsCount, clientHasAdditionalFields, rfqStageStarted] =
       await Promise.all([
         auctionAdditionalFieldsService
           .countSelectedFields(auctionId)
@@ -992,6 +993,7 @@ export class AuctionsService {
         auctionAdditionalFieldsService
           .clientHasActiveFields(row.clientId)
           .catch(() => false),
+        this.hasRfqStageStarted(auctionId, row.auctionType),
       ]);
 
     return {
@@ -1028,6 +1030,8 @@ export class AuctionsService {
       canEditContent: canEditAuctionContent(gateInput),
       /** Lot settings are editable any time before the auction closes. */
       canEditLots: canEditLotContent(row.status as AuctionStatus),
+      /** Delete All Lots additionally needs a reverse auction's RFQ stage to not have started. */
+      canDeleteAllLots: canDeleteAllLots(row.status as AuctionStatus, rfqStageStarted),
       /**
        * Auction Settings fields with no other status-aware gate (number,
        * type, published-at, no-bid extension, rank-based, IP restriction...).
@@ -1664,6 +1668,13 @@ export class AuctionsService {
     // Deletes bids and lot-bidder maps without releasing EMD blocks — only
     // safe while the auction is a draft.
     await this.assertDraftStatus(auctionId);
+    // A started RFQ stage has lot quotes pointing at these rows, and moving
+    // the auction back to draft does not undo them.
+    if (await this.hasRfqStageStarted(auctionId)) {
+      throw new AuctionValidationError(
+        AuctionsValidationMessages.DELETE_ALL_LOTS_BLOCKED_RFQ_STARTED,
+      );
+    }
     return { deleted: await pgDeleteAllLots(auctionId) };
   }
 
@@ -4176,6 +4187,35 @@ export class AuctionsService {
         AuctionsValidationMessages.PUBLISHED_EDIT_REQUIRES_DRAFT,
       );
     }
+  }
+
+  /**
+   * True once a reverse auction's enabled RFQ stage window has opened. Read
+   * from `startsAt` rather than the stage's own status: moving the auction
+   * back to draft resets every stage status to draft (see the RA stage
+   * lifecycle sync) while the lot quotes already collected stay behind.
+   */
+  private async hasRfqStageStarted(
+    auctionId: number,
+    auctionType?: string | null,
+  ): Promise<boolean> {
+    if (auctionType != null && auctionType !== "reverse") return false;
+    const [row] = await db
+      .select({ id: auctionRaStages.id })
+      .from(auctionRaStages)
+      .innerJoin(auctions, eq(auctions.id, auctionRaStages.auctionId))
+      .where(
+        and(
+          eq(auctionRaStages.auctionId, auctionId),
+          eq(auctions.auctionType, "reverse"),
+          eq(auctionRaStages.stageKey, "rfq"),
+          eq(auctionRaStages.enabled, true),
+          // A null startsAt never matches: the stage has no window yet.
+          lte(auctionRaStages.startsAt, formatUtcNow()),
+        ),
+      )
+      .limit(1);
+    return !!row;
   }
 
   private async assertBiddersVerified(bidderIds: number[]): Promise<void> {

@@ -3,6 +3,7 @@ import {
   AUCTION_SCHEDULE_TIME_ZONE,
   auctionDateIsoForInstant,
   canArchiveAuction,
+  canDeleteAllLots,
   canEditAuctionContent,
   canEditAuctionSettingsFields,
   canEditLotContent,
@@ -550,6 +551,19 @@ describe("canEditLotContent", () => {
 
   it("is true once closed when the lot has been reopened", () => {
     expect(canEditLotContent("closed", true)).toBe(true);
+  });
+});
+
+describe("canDeleteAllLots", () => {
+  it("follows canEditLotContent while no RFQ stage has started", () => {
+    expect(canDeleteAllLots("draft")).toBe(true);
+    expect(canDeleteAllLots("published")).toBe(true);
+    expect(canDeleteAllLots("closed")).toBe(false);
+  });
+
+  it("is false once the reverse auction's RFQ stage has started", () => {
+    expect(canDeleteAllLots("draft", true)).toBe(false);
+    expect(canDeleteAllLots("published", true)).toBe(false);
   });
 });
 

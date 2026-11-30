@@ -179,6 +179,8 @@ export const AuctionsValidationMessages = {
     "Bidders will no longer see this auction until you publish it again.",
   PUBLISHED_EDIT_REQUIRES_DRAFT:
     "Move the auction to draft to make this change",
+  DELETE_ALL_LOTS_BLOCKED_RFQ_STARTED:
+    "Lots cannot be deleted once the RFQ stage has started — bidders have already quoted against them",
   DELETE_ALL_LOTS_CONFIRM:
     "This permanently deletes every lot (including withdrawn) and related lot mappings so you can re-import a clean display-order sequence. This cannot be undone.",
   SEALED_BID_SETTINGS_LOCKED:
