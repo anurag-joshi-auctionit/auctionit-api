@@ -110,6 +110,10 @@ import { parseLotBidderMapImportXlsxBuffer } from "../lib/parse-lot-bidder-map-i
 import { auctionAdditionalFieldsService } from "./auction-additional-fields.service.js";
 import { runRaStageLifecycleSync } from "./auction-ra-stages/lifecycle-tick.service.js";
 import {
+  areEnabledRaStagesPublishReady,
+  questionBearingStageIds,
+} from "../lib/auction-ra-stages/publish-gate.js";
+import {
   dedupeLotBidderMapImportRows,
   parseIsEmdWithClient,
 } from "../lib/lot-bidder-map-import/coerce.js";
@@ -1464,26 +1468,22 @@ export class AuctionsService {
             eq(auctionRaStages.enabled, true),
           ),
         );
-      const allWindowsSet = enabledStages.every((s) => s.startsAt && s.endsAt);
-      let allQuestionsSet = true;
-      if (allWindowsSet) {
-        const rfiRfpIds = enabledStages
-          .filter((s) => s.stageKey !== "rfq")
-          .map((s) => s.id);
-        if (rfiRfpIds.length > 0) {
-          const qCounts = await db
-            .select({
-              stageId: auctionRaStageQuestions.auctionRaStageId,
-              cnt: sql<number>`count(*)::int`,
-            })
-            .from(auctionRaStageQuestions)
-            .where(inArray(auctionRaStageQuestions.auctionRaStageId, rfiRfpIds))
-            .groupBy(auctionRaStageQuestions.auctionRaStageId);
-          const countMap = new Map(qCounts.map((r) => [r.stageId, r.cnt]));
-          allQuestionsSet = rfiRfpIds.every((id) => (countMap.get(id) ?? 0) > 0);
-        }
+      const rfiRfpIds = questionBearingStageIds(enabledStages);
+      const countMap = new Map<number, number>();
+      if (rfiRfpIds.length > 0) {
+        const qCounts = await db
+          .select({
+            stageId: auctionRaStageQuestions.auctionRaStageId,
+            cnt: sql<number>`count(*)::int`,
+          })
+          .from(auctionRaStageQuestions)
+          .where(inArray(auctionRaStageQuestions.auctionRaStageId, rfiRfpIds))
+          .groupBy(auctionRaStageQuestions.auctionRaStageId);
+        for (const r of qCounts) countMap.set(r.stageId, r.cnt);
       }
-      if (enabledStages.length === 0 || !allWindowsSet || !allQuestionsSet) {
+      // RA stages are optional — an auction with every stage skipped publishes
+      // fine. Only an enabled-but-unconfigured stage blocks publishing.
+      if (!areEnabledRaStagesPublishReady(enabledStages, countMap)) {
         throw new AuctionValidationError(
           AuctionsValidationMessages.PUBLISH_REQUIRES_RA_STAGES_CONFIGURED,
         );
