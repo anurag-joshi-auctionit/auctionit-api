@@ -2399,6 +2399,12 @@
                   }
                 },
                 {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BidderRaStageAnswerFile"
+                  }
+                },
+                {
                   "type": "string",
                   "nullable": true,
                   "enum": [
@@ -2407,7 +2413,7 @@
                 }
               ]
             },
-            "description": "Question id -> previously submitted answer, for resuming a draft."
+            "description": "Question id -> the stored answer, for resuming a draft or reviewing a submission. file_upload questions return an array of stored files."
           }
         },
         "required": [
@@ -2485,6 +2491,23 @@
           "required",
           "options",
           "fileUpload"
+        ]
+      },
+      "BidderRaStageAnswerFile": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "description": "The bidder's own filename, as uploaded."
+          },
+          "url": {
+            "type": "string",
+            "description": "Presigned GET URL, valid for one hour."
+          }
+        },
+        "required": [
+          "fileName",
+          "url"
         ]
       },
       "BidderAuctionList": {
@@ -7212,10 +7235,18 @@
                 "items": {
                   "$ref": "#/components/schemas/AuctionRaStageAnswer"
                 }
+              },
+              "lots": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AuctionRaStageLotQuote"
+                },
+                "description": "RFQ lot-level quotes. Empty for RFI/RFP."
               }
             },
             "required": [
-              "answers"
+              "answers",
+              "lots"
             ]
           }
         ]
@@ -7243,18 +7274,21 @@
                   "type": "object",
                   "properties": {
                     "fileName": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The bidder's own filename, as uploaded."
                     },
-                    "sizeLabel": {
-                      "type": "string"
+                    "storageFileName": {
+                      "type": "string",
+                      "description": "Name of the stored R2 object (a UUID once submitted)."
                     },
                     "url": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Presigned GET URL, valid for one hour."
                     }
                   },
                   "required": [
                     "fileName",
-                    "sizeLabel",
+                    "storageFileName",
                     "url"
                   ]
                 }
@@ -7272,6 +7306,42 @@
         "required": [
           "questionId",
           "value"
+        ]
+      },
+      "AuctionRaStageLotQuote": {
+        "type": "object",
+        "properties": {
+          "lotId": {
+            "type": "integer"
+          },
+          "lotNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "materialName": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "string",
+            "nullable": true
+          },
+          "uom": {
+            "type": "string",
+            "nullable": true
+          },
+          "quotedAmount": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "lotId",
+          "lotNumber",
+          "materialName",
+          "quantity",
+          "uom",
+          "quotedAmount"
         ]
       },
       "QuestionTemplateList": {
@@ -24210,7 +24280,7 @@
           "Bidder portal – RA Stages"
         ],
         "summary": "Save a draft response for a stage",
-        "description": "multipart/form-data: same shape as /submit but no required-field validation. Sets status to 'draft' and persists answers. Answers can be updated until the stage closes or the response is submitted.\n\n**Access:** login required.\n- Bidder portal users only.",
+        "description": "multipart/form-data: same shape as /submit but no required-field validation. Stores answers in the draft tables and uploaded files under the stage's …/draft/ prefix keyed by the bidder's own filename. Re-saving without re-attaching a file keeps the file already stored. Nothing is written to the submitted tables until /submit.\n\n**Access:** login required.\n- Bidder portal users only.",
         "security": [
           {
             "bearerAuth": []
@@ -24257,6 +24327,15 @@
                   "answers": {
                     "type": "string",
                     "description": "JSON-encoded Record<questionId, string | string[]>."
+                  },
+                  "lotQuotes": {
+                    "type": "string",
+                    "description": "JSON-encoded Record<lotId, string> of RFQ lot quotes."
+                  },
+                  "file_{questionId}": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "One file field per file_upload question, named file_<questionId>. A question left out keeps the file already saved against it."
                   }
                 },
                 "required": [
@@ -24327,7 +24406,7 @@
           "Bidder portal – RA Stages"
         ],
         "summary": "Submit my stage response",
-        "description": "multipart/form-data: a JSON-encoded `answers` field (Record<questionId, string | string[]>) plus one `file_<questionId>` file field per file-upload question.\n\n**Access:** login required.\n- Bidder portal users only.",
+        "description": "multipart/form-data: a JSON-encoded `answers` field (Record<questionId, string | string[]>) plus one `file_<questionId>` file field per file-upload question. Anything already saved as a draft is merged in and promoted, so a file uploaded while drafting satisfies a required question without being re-attached. Draft rows and draft files are removed once the submission is stored.\n\n**Access:** login required.\n- Bidder portal users only.",
         "security": [
           {
             "bearerAuth": []
@@ -24374,6 +24453,15 @@
                   "answers": {
                     "type": "string",
                     "description": "JSON-encoded Record<questionId, string | string[]>."
+                  },
+                  "lotQuotes": {
+                    "type": "string",
+                    "description": "JSON-encoded Record<lotId, string> of RFQ lot quotes."
+                  },
+                  "file_{questionId}": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "One file field per file_upload question, named file_<questionId>. A question left out keeps the file already saved against it."
                   }
                 },
                 "required": [

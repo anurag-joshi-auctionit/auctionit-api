@@ -1,4 +1,8 @@
-import { BidderRaStagesErrorMessages, BidderRaStagesValidationMessages } from "../../messages/bidder-ra-stages/messages.js";
+import { randomUUID } from "node:crypto";
+import {
+  BidderRaStagesErrorMessages,
+  BidderRaStagesValidationMessages,
+} from "../../messages/bidder-ra-stages/messages.js";
 import { formatUtcNow } from "../../shared/date.js";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
@@ -6,14 +10,35 @@ import { auctionRaStageInvitedBidders } from "../../db/schema/auction-ra-stage-i
 import { auctionRaStageQuestions, auctionRaStages } from "../../db/schema/auction-ra-stages.js";
 import {
   auctionRaStageAnswers,
+  auctionRaStageAnswersDraft,
   auctionRaStageResponses,
   auctionRaStageLotQuotes,
+  auctionRaStageLotQuotesDraft,
+  type AuctionRaStageAnswerFileRef,
+  type AuctionRaStageResponseStatus,
 } from "../../db/schema/auction-ra-stage-responses.js";
 import { AUCTION_RA_STAGE_KEYS, type AuctionRaStageKey } from "../../db/schema/question-templates.js";
 import { auctions } from "../../db/schema/auctions.js";
 import { clients } from "../../db/schema/clients.js";
 import { auctionLots, auctionLotItems } from "../../db/schema/auction-lots.js";
 import { uoms } from "../../db/schema/uoms.js";
+import { copyObject, deleteObject, getSignedDownloadUrl } from "../../lib/r2.js";
+import {
+  DEFAULT_MAX_FILE_SIZE_MB,
+  extensionsForFileUploadTypes,
+  fileUploadTypeLabels,
+  raStageAnswerFolder,
+  raStageDraftAnswerFolder,
+  raStageFileExtension,
+  sanitizeRaStageFileName,
+  type RaStageFileScope,
+} from "../../lib/auction-ra-stages/r2-keys.js";
+import {
+  existingFileRefsByQuestionId,
+  mergeFileRefs,
+  supersededKeys,
+  type FileRefsByQuestionId,
+} from "../../lib/auction-ra-stages/file-refs.js";
 import { fileUploadService, FileValidationError } from "../file-upload.service.js";
 import { questionRowToDto, type AuctionRaStageQuestionDto } from "./dto.js";
 import { AuctionRaStageValidationError } from "./errors.js";
@@ -52,13 +77,22 @@ export type BidderStageDetailDto = {
   isShortlisted: boolean | null;
   rejectionReason: string | null;
   questions: AuctionRaStageQuestionDto[];
-  answers: Record<string, string | string[] | null>;
+  answers: Record<string, StageAnswerValue>;
   lots: RfqLotDto[];
 };
 
+/** A stored file behind a `file_upload` answer, as the bidder UI renders it. */
+export type RaStageFileAnswerDto = {
+  /** The bidder's own filename — never the UUID storage name. */
+  fileName: string;
+  /** Presigned GET URL, valid for one hour. */
+  url: string;
+};
+
+export type StageAnswerValue = string | string[] | RaStageFileAnswerDto[] | null;
+
 export type SubmitAnswerValue = string | string[] | undefined;
 
-const DEFAULT_MAX_FILE_SIZE_MB = 10;
 
 async function requireResponseRow(
   auctionId: number,
@@ -233,6 +267,242 @@ async function assertLotQuotesWithinMaxPrice(
   }
 }
 
+/** A file as it arrives on the multipart request. */
+export type IncomingStageFile = {
+  questionId: string;
+  filename: string;
+  mimetype: string;
+  buffer: Buffer;
+};
+
+type StageQuestionRow = typeof auctionRaStageQuestions.$inferSelect;
+type AnswersTable = typeof auctionRaStageAnswers | typeof auctionRaStageAnswersDraft;
+type QuotesTable = typeof auctionRaStageLotQuotes | typeof auctionRaStageLotQuotesDraft;
+
+/**
+ * Draft answers live in their own tables until the bidder submits, so an
+ * unsubmitted response never leaves rows in the live set.
+ */
+function answersTableFor(status: AuctionRaStageResponseStatus): AnswersTable {
+  return status === "submitted" ? auctionRaStageAnswers : auctionRaStageAnswersDraft;
+}
+
+function quotesTableFor(status: AuctionRaStageResponseStatus): QuotesTable {
+  return status === "submitted" ? auctionRaStageLotQuotes : auctionRaStageLotQuotesDraft;
+}
+
+function effectiveMaxFileSizeMb(question: StageQuestionRow): number {
+  return question.fileUploadMaxFileSizeMb ?? DEFAULT_MAX_FILE_SIZE_MB;
+}
+
+function groupFilesByQuestionId(
+  files: IncomingStageFile[],
+): Map<string, IncomingStageFile[]> {
+  const byQuestionId = new Map<string, IncomingStageFile[]>();
+  for (const file of files) {
+    const existing = byQuestionId.get(file.questionId) ?? [];
+    existing.push(file);
+    byQuestionId.set(file.questionId, existing);
+  }
+  return byQuestionId;
+}
+
+/**
+ * Size and type checks run here rather than relying on the upload service so
+ * the bidder gets the question's own limit and accepted types in the message.
+ * The same bounds are still handed to the upload service as a backstop.
+ */
+function assertUploadAllowed(question: StageQuestionRow, file: IncomingStageFile): void {
+  if (file.buffer.length === 0) {
+    throw new AuctionRaStageValidationError(BidderRaStagesValidationMessages.FILE_EMPTY);
+  }
+  const limitMb = effectiveMaxFileSizeMb(question);
+  if (file.buffer.length > limitMb * 1024 * 1024) {
+    throw new AuctionRaStageValidationError(
+      BidderRaStagesValidationMessages.FILE_TOO_LARGE(limitMb),
+    );
+  }
+  const allowedExtensions = extensionsForFileUploadTypes(question.fileUploadAllowedTypes);
+  if (
+    allowedExtensions &&
+    !allowedExtensions.includes(raStageFileExtension(file.filename))
+  ) {
+    throw new AuctionRaStageValidationError(
+      BidderRaStagesValidationMessages.FILE_TYPE_NOT_ALLOWED(
+        fileUploadTypeLabels(question.fileUploadAllowedTypes),
+      ),
+    );
+  }
+}
+
+function toValidationError(err: unknown): never {
+  if (err instanceof FileValidationError) {
+    throw new AuctionRaStageValidationError(
+      err.message.includes("exceeds")
+        ? BidderRaStagesValidationMessages.FILE_TOO_LARGE(DEFAULT_MAX_FILE_SIZE_MB)
+        : BidderRaStagesValidationMessages.FILE_TYPE_NOT_ALLOWED_GENERIC,
+    );
+  }
+  throw err;
+}
+
+/**
+ * Uploads this request's files for every file-upload question.
+ *
+ * `draft` keeps the bidder's own (sanitised) filename under the stage's
+ * `…/draft/` prefix, so a half-finished response stays recognisable; the live
+ * prefix uses the collision-proof UUID name.
+ */
+async function uploadFilesForQuestions(
+  questionRows: StageQuestionRow[],
+  filesByQuestionId: Map<string, IncomingStageFile[]>,
+  scope: RaStageFileScope,
+  target: "draft" | "live",
+): Promise<FileRefsByQuestionId> {
+  const uploaded: FileRefsByQuestionId = new Map();
+  for (const question of questionRows) {
+    if (question.answerType !== "file_upload") continue;
+    const questionId = String(question.id);
+    const files = filesByQuestionId.get(questionId) ?? [];
+    if (files.length === 0) continue;
+
+    for (const file of files) assertUploadAllowed(question, file);
+
+    try {
+      const results = await fileUploadService.uploadMany(
+        files.map((f) => ({
+          buffer: f.buffer,
+          originalFilename: f.filename,
+          mimeType: f.mimetype,
+        })),
+        {
+          folder:
+            target === "draft"
+              ? raStageDraftAnswerFolder(scope)
+              : raStageAnswerFolder(scope),
+          minSizeBytes: 1,
+          allowedExtensions: extensionsForFileUploadTypes(question.fileUploadAllowedTypes),
+          maxSizeBytes: effectiveMaxFileSizeMb(question) * 1024 * 1024,
+          ...(target === "draft"
+            ? { buildFileName: (original: string) => sanitizeRaStageFileName(original) }
+            : {}),
+        },
+      );
+      uploaded.set(
+        questionId,
+        results.map((r) => ({
+          s3Key: r.s3Key,
+          fileName: r.fileName,
+          originalFileName: r.originalFilename,
+          sizeBytes: r.sizeBytes,
+        })),
+      );
+    } catch (err) {
+      toValidationError(err);
+    }
+  }
+  return uploaded;
+}
+
+/** Best-effort cleanup: a leftover object must never fail the bidder's save. */
+async function deleteObjectsQuietly(keys: string[]): Promise<void> {
+  await Promise.all(
+    keys.map((key) =>
+      deleteObject(key).catch((err: unknown) => {
+        console.error(`Failed to delete RA stage object ${key}`, err);
+      }),
+    ),
+  );
+}
+
+/**
+ * Replaces every answer row for the response in `answersTable`, then upserts
+ * the lot quotes. Shared by the draft and submit paths, which differ only in
+ * which pair of tables they write to.
+ */
+async function persistAnswers(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  opts: {
+    answersTable: AnswersTable;
+    quotesTable: QuotesTable;
+    responseId: number;
+    questionRows: StageQuestionRow[];
+    answers: Record<string, SubmitAnswerValue>;
+    fileRefsByQuestionId: FileRefsByQuestionId;
+    lotQuotes: Record<number, string>;
+    now: string;
+  },
+): Promise<void> {
+  const answersTable = opts.answersTable as typeof auctionRaStageAnswers;
+  const quotesTable = opts.quotesTable as typeof auctionRaStageLotQuotes;
+
+  await tx.delete(answersTable).where(eq(answersTable.responseId, opts.responseId));
+
+  for (const question of opts.questionRows) {
+    const questionId = String(question.id);
+
+    if (question.answerType === "file_upload") {
+      const fileRefs = opts.fileRefsByQuestionId.get(questionId) ?? [];
+      if (fileRefs.length === 0) continue;
+      await tx.insert(answersTable).values({
+        responseId: opts.responseId,
+        stageQuestionId: question.id,
+        fileRefs,
+      });
+      continue;
+    }
+
+    const value = opts.answers[questionId];
+    if (value === undefined) continue;
+    if (question.answerType === "single_choice" || question.answerType === "multiple_choice") {
+      await tx.insert(answersTable).values({
+        responseId: opts.responseId,
+        stageQuestionId: question.id,
+        valueChoices: Array.isArray(value) ? value : [value],
+      });
+    } else {
+      await tx.insert(answersTable).values({
+        responseId: opts.responseId,
+        stageQuestionId: question.id,
+        valueText: Array.isArray(value) ? (value[0] ?? null) : value,
+      });
+    }
+  }
+
+  for (const [lotIdStr, amountStr] of Object.entries(opts.lotQuotes)) {
+    const lotId = Number(lotIdStr);
+    if (!Number.isInteger(lotId) || !amountStr) continue;
+    await tx
+      .insert(quotesTable)
+      .values({ responseId: opts.responseId, lotId, amount: amountStr, createdAt: opts.now })
+      .onConflictDoUpdate({
+        target: [quotesTable.responseId, quotesTable.lotId],
+        set: { amount: amountStr, updatedAt: opts.now },
+      });
+  }
+}
+
+/** Shared window guard: the bidder may only write while the stage is open. */
+function assertStageWritable(row: {
+  responseStatus: AuctionRaStageResponseStatus;
+  stageStatus: string;
+  startsAt: string | null;
+  endsAt: string | null;
+}): void {
+  if (row.responseStatus === "submitted") {
+    throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.ALREADY_SUBMITTED);
+  }
+  if (row.stageStatus !== "published") {
+    throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.STAGE_NOT_OPEN);
+  }
+  const nowMs = Date.now();
+  const windowOpen = row.startsAt ? new Date(row.startsAt).getTime() <= nowMs : false;
+  const windowClosed = row.endsAt ? new Date(row.endsAt).getTime() <= nowMs : false;
+  if (!windowOpen || windowClosed) {
+    throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.STAGE_NOT_OPEN);
+  }
+}
+
 export const bidderRaStageSubmissionService = {
   async listMyInvitations(
     auctionId: number,
@@ -335,14 +605,32 @@ export const bidderRaStageSubmissionService = {
       .select()
       .from(auctionRaStageQuestions)
       .where(eq(auctionRaStageQuestions.auctionRaStageId, row.stageId));
+    const questionById = new Map(questionRows.map((q) => [q.id, q]));
+
+    // An unsubmitted response's answers live in the draft tables.
+    const answersTable = answersTableFor(row.responseStatus) as typeof auctionRaStageAnswers;
+    const quotesTable = quotesTableFor(row.responseStatus) as typeof auctionRaStageLotQuotes;
 
     const answerRows = await db
       .select()
-      .from(auctionRaStageAnswers)
-      .where(eq(auctionRaStageAnswers.responseId, row.responseId));
+      .from(answersTable)
+      .where(eq(answersTable.responseId, row.responseId));
 
-    const answers: Record<string, string | string[] | null> = {};
+    // Sign every stored object once so file answers come back as usable links.
+    const allS3Keys = answerRows.flatMap((a) => (a.fileRefs ?? []).map((f) => f.s3Key));
+    const signedUrls = await Promise.all(allS3Keys.map((key) => getSignedDownloadUrl(key)));
+    const urlByS3Key = new Map(allS3Keys.map((key, i) => [key, signedUrls[i]!]));
+
+    const answers: Record<string, StageAnswerValue> = {};
     for (const a of answerRows) {
+      const question = questionById.get(a.stageQuestionId);
+      if (question?.answerType === "file_upload") {
+        answers[String(a.stageQuestionId)] = (a.fileRefs ?? []).map((f) => ({
+          fileName: f.originalFileName ?? f.fileName,
+          url: urlByS3Key.get(f.s3Key) ?? "",
+        }));
+        continue;
+      }
       answers[String(a.stageQuestionId)] = a.valueChoices ?? a.valueText ?? null;
     }
 
@@ -372,9 +660,9 @@ export const bidderRaStageSubmissionService = {
         : [],
       lotIds.length
         ? db
-            .select({ lotId: auctionRaStageLotQuotes.lotId, amount: auctionRaStageLotQuotes.amount })
-            .from(auctionRaStageLotQuotes)
-            .where(eq(auctionRaStageLotQuotes.responseId, row.responseId))
+            .select({ lotId: quotesTable.lotId, amount: quotesTable.amount })
+            .from(quotesTable)
+            .where(eq(quotesTable.responseId, row.responseId))
         : [],
     ]);
 
@@ -411,54 +699,125 @@ export const bidderRaStageSubmissionService = {
     };
   },
 
-  async submit(
+  async saveDraft(
     auctionId: number,
     stageKey: AuctionRaStageKey,
     bidderId: number,
     answers: Record<string, SubmitAnswerValue>,
-    files: { questionId: string; filename: string; mimetype: string; buffer: Buffer }[],
-    userId: number,
+    files: IncomingStageFile[],
+    _userId: number,
     lotQuotes: Record<number, string> = {},
   ): Promise<void> {
     const row = await requireResponseRow(auctionId, stageKey, bidderId);
-
-    if (row.responseStatus === "submitted") {
-      throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.ALREADY_SUBMITTED);
-    }
-    if (row.stageStatus !== "published") {
-      throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.STAGE_NOT_OPEN);
-    }
-    const nowMs = Date.now();
-    const windowOpen = row.startsAt ? new Date(row.startsAt).getTime() <= nowMs : false;
-    const windowClosed = row.endsAt ? new Date(row.endsAt).getTime() <= nowMs : false;
-    if (!windowOpen || windowClosed) {
-      throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.STAGE_NOT_OPEN);
-    }
+    assertStageWritable(row);
 
     const questionRows = await db
       .select()
       .from(auctionRaStageQuestions)
       .where(eq(auctionRaStageQuestions.auctionRaStageId, row.stageId));
 
-    const filesByQuestionId = new Map<string, typeof files>();
-    for (const f of files) {
-      const arr = filesByQuestionId.get(f.questionId) ?? [];
-      arr.push(f);
-      filesByQuestionId.set(f.questionId, arr);
+    if (stageKey === "rfq" && Object.keys(lotQuotes).length > 0) {
+      await assertLotQuotesWithinMaxPrice(auctionId, lotQuotes);
     }
 
-    for (const q of questionRows) {
-      if (!q.required) continue;
-      const qid = String(q.id);
-      if (q.answerType === "file_upload") {
-        if (!filesByQuestionId.has(qid)) {
+    const scope: RaStageFileScope = { auctionId, stageKey, bidderId };
+
+    const existingRows = await db
+      .select({
+        stageQuestionId: auctionRaStageAnswersDraft.stageQuestionId,
+        fileRefs: auctionRaStageAnswersDraft.fileRefs,
+      })
+      .from(auctionRaStageAnswersDraft)
+      .where(eq(auctionRaStageAnswersDraft.responseId, row.responseId));
+    const existingFileRefs = existingFileRefsByQuestionId(existingRows);
+
+    // R2 writes stay outside the transaction, as elsewhere in this service.
+    const freshFileRefs = await uploadFilesForQuestions(
+      questionRows,
+      groupFilesByQuestionId(files),
+      scope,
+      "draft",
+    );
+
+    const now = formatUtcNow();
+    await db.transaction(async (tx) => {
+      await persistAnswers(tx, {
+        answersTable: auctionRaStageAnswersDraft,
+        quotesTable: auctionRaStageLotQuotesDraft,
+        responseId: row.responseId,
+        questionRows,
+        answers,
+        fileRefsByQuestionId: mergeFileRefs(existingFileRefs, freshFileRefs),
+        lotQuotes,
+        now,
+      });
+
+      await tx
+        .update(auctionRaStageResponses)
+        .set({ status: "draft", updatedAt: now })
+        .where(eq(auctionRaStageResponses.id, row.responseId));
+    });
+
+    // Only once the new refs are committed is the old object safe to drop.
+    await deleteObjectsQuietly(supersededKeys(existingFileRefs, freshFileRefs));
+  },
+
+  async submit(
+    auctionId: number,
+    stageKey: AuctionRaStageKey,
+    bidderId: number,
+    answers: Record<string, SubmitAnswerValue>,
+    files: IncomingStageFile[],
+    _userId: number,
+    lotQuotes: Record<number, string> = {},
+  ): Promise<void> {
+    const row = await requireResponseRow(auctionId, stageKey, bidderId);
+    assertStageWritable(row);
+
+    const questionRows = await db
+      .select()
+      .from(auctionRaStageQuestions)
+      .where(eq(auctionRaStageQuestions.auctionRaStageId, row.stageId));
+
+    const scope: RaStageFileScope = { auctionId, stageKey, bidderId };
+
+    const draftRows = await db
+      .select()
+      .from(auctionRaStageAnswersDraft)
+      .where(eq(auctionRaStageAnswersDraft.responseId, row.responseId));
+    const draftFileRefs = existingFileRefsByQuestionId(draftRows);
+
+    // Files attached to this request go straight to the live prefix.
+    const freshFileRefs = await uploadFilesForQuestions(
+      questionRows,
+      groupFilesByQuestionId(files),
+      scope,
+      "live",
+    );
+    const mergedFileRefs = mergeFileRefs(draftFileRefs, freshFileRefs);
+
+    // Text answers not re-sent with the submit fall back to the draft.
+    const draftAnswers: Record<string, SubmitAnswerValue> = {};
+    for (const draftRow of draftRows) {
+      const value = draftRow.valueChoices ?? draftRow.valueText ?? undefined;
+      if (value != null) draftAnswers[String(draftRow.stageQuestionId)] = value;
+    }
+    const mergedAnswers: Record<string, SubmitAnswerValue> = { ...draftAnswers, ...answers };
+
+    // Validate against the merged set, so a file uploaded while drafting still
+    // satisfies a required question without the bidder re-picking it.
+    for (const question of questionRows) {
+      if (!question.required) continue;
+      const questionId = String(question.id);
+      if (question.answerType === "file_upload") {
+        if ((mergedFileRefs.get(questionId) ?? []).length === 0) {
           throw new AuctionRaStageValidationError(
             BidderRaStagesValidationMessages.ALL_REQUIRED_QUESTIONS_MUST_BE_ANSWERED,
           );
         }
         continue;
       }
-      const value = answers[qid];
+      const value = mergedAnswers[questionId];
       const hasValue = Array.isArray(value) ? value.length > 0 : !!value && value.length > 0;
       if (!hasValue) {
         throw new AuctionRaStageValidationError(
@@ -467,226 +826,77 @@ export const bidderRaStageSubmissionService = {
       }
     }
 
-    if (stageKey === "rfq" && Object.keys(lotQuotes).length > 0) {
-      await assertLotQuotesWithinMaxPrice(auctionId, lotQuotes);
+    const draftQuoteRows = await db
+      .select({ lotId: auctionRaStageLotQuotesDraft.lotId, amount: auctionRaStageLotQuotesDraft.amount })
+      .from(auctionRaStageLotQuotesDraft)
+      .where(eq(auctionRaStageLotQuotesDraft.responseId, row.responseId));
+    const mergedLotQuotes: Record<number, string> = {};
+    for (const quote of draftQuoteRows) {
+      if (quote.amount != null) mergedLotQuotes[quote.lotId] = quote.amount;
+    }
+    Object.assign(mergedLotQuotes, lotQuotes);
+
+    if (stageKey === "rfq" && Object.keys(mergedLotQuotes).length > 0) {
+      await assertLotQuotesWithinMaxPrice(auctionId, mergedLotQuotes);
     }
 
-    // Upload files to R2 before the transaction (R2 side-effect outside DB tx).
-    const uploadedByQuestionId = new Map<string, { s3Key: string; fileName: string }[]>();
-    for (const q of questionRows) {
-      if (q.answerType !== "file_upload") continue;
-      const qid = String(q.id);
-      const uploads = filesByQuestionId.get(qid) ?? [];
-      if (uploads.length === 0) continue;
-      try {
-        uploadedByQuestionId.set(
-          qid,
-          await fileUploadService.uploadMany(
-            uploads.map((f) => ({ buffer: f.buffer, originalFilename: f.filename, mimeType: f.mimetype })),
-            {
-              folder: `ra-stages/${auctionId}/${stageKey}/${bidderId}`,
-              minSizeBytes: 1,
-              allowedExtensions: q.fileUploadAllowedTypes.length ? q.fileUploadAllowedTypes : undefined,
-              maxSizeBytes: (q.fileUploadMaxFileSizeMb ?? DEFAULT_MAX_FILE_SIZE_MB) * 1024 * 1024,
-            },
-          ),
-        );
-      } catch (err) {
-        if (err instanceof FileValidationError) {
-          throw new AuctionRaStageValidationError(
-            err.message.includes("exceeds")
-              ? BidderRaStagesValidationMessages.FILE_TOO_LARGE
-              : BidderRaStagesValidationMessages.FILE_TYPE_NOT_ALLOWED,
-          );
+    // Promote draft objects by COPYING first. `renameObject` would delete the
+    // source immediately, so a failure below would leave the draft rows
+    // pointing at keys that no longer exist.
+    const draftPrefix = `${raStageDraftAnswerFolder(scope)}/`;
+    const livePrefix = raStageAnswerFolder(scope);
+    const promotedDraftKeys: string[] = [];
+    const finalFileRefs: FileRefsByQuestionId = new Map();
+
+    for (const [questionId, refs] of mergedFileRefs) {
+      const promoted: AuctionRaStageAnswerFileRef[] = [];
+      for (const ref of refs) {
+        if (!ref.s3Key.startsWith(draftPrefix)) {
+          promoted.push(ref);
+          continue;
         }
-        throw err;
+        const extension = raStageFileExtension(ref.originalFileName ?? ref.fileName);
+        const liveFileName = `${randomUUID()}${extension ? `.${extension}` : ""}`;
+        const liveKey = `${livePrefix}/${liveFileName}`;
+        await copyObject({ fromKey: ref.s3Key, toKey: liveKey });
+        promotedDraftKeys.push(ref.s3Key);
+        promoted.push({
+          s3Key: liveKey,
+          fileName: liveFileName,
+          originalFileName: ref.originalFileName ?? ref.fileName,
+          sizeBytes: ref.sizeBytes,
+        });
       }
+      finalFileRefs.set(questionId, promoted);
     }
 
     const now = formatUtcNow();
     await db.transaction(async (tx) => {
+      await persistAnswers(tx, {
+        answersTable: auctionRaStageAnswers,
+        quotesTable: auctionRaStageLotQuotes,
+        responseId: row.responseId,
+        questionRows,
+        answers: mergedAnswers,
+        fileRefsByQuestionId: finalFileRefs,
+        lotQuotes: mergedLotQuotes,
+        now,
+      });
+
+      // Promotion is a move: nothing is left staged once it is submitted.
       await tx
-        .delete(auctionRaStageAnswers)
-        .where(eq(auctionRaStageAnswers.responseId, row.responseId));
-
-      for (const q of questionRows) {
-        const qid = String(q.id);
-        if (q.answerType === "file_upload") {
-          const uploaded = uploadedByQuestionId.get(qid) ?? [];
-          if (uploaded.length === 0) continue;
-          await tx.insert(auctionRaStageAnswers).values({
-            responseId: row.responseId,
-            stageQuestionId: q.id,
-            fileRefs: uploaded.map((f) => ({
-              s3Key: f.s3Key,
-              fileName: f.fileName,
-              sizeLabel: "",
-            })),
-          });
-          continue;
-        }
-
-        const value = answers[qid];
-        if (value === undefined) continue;
-        if (q.answerType === "single_choice" || q.answerType === "multiple_choice") {
-          await tx.insert(auctionRaStageAnswers).values({
-            responseId: row.responseId,
-            stageQuestionId: q.id,
-            valueChoices: Array.isArray(value) ? value : [value],
-          });
-        } else {
-          await tx.insert(auctionRaStageAnswers).values({
-            responseId: row.responseId,
-            stageQuestionId: q.id,
-            valueText: Array.isArray(value) ? value[0] ?? null : value,
-          });
-        }
-      }
-
-      // Upsert lot quotes.
-      for (const [lotIdStr, amountStr] of Object.entries(lotQuotes)) {
-        const lotId = Number(lotIdStr);
-        if (!Number.isInteger(lotId) || !amountStr) continue;
-        await tx
-          .insert(auctionRaStageLotQuotes)
-          .values({ responseId: row.responseId, lotId, amount: amountStr, createdAt: now })
-          .onConflictDoUpdate({
-            target: [auctionRaStageLotQuotes.responseId, auctionRaStageLotQuotes.lotId],
-            set: { amount: amountStr, updatedAt: now },
-          });
-      }
+        .delete(auctionRaStageAnswersDraft)
+        .where(eq(auctionRaStageAnswersDraft.responseId, row.responseId));
+      await tx
+        .delete(auctionRaStageLotQuotesDraft)
+        .where(eq(auctionRaStageLotQuotesDraft.responseId, row.responseId));
 
       await tx
         .update(auctionRaStageResponses)
         .set({ status: "submitted", submittedAt: now, updatedAt: now })
         .where(eq(auctionRaStageResponses.id, row.responseId));
     });
-  },
 
-  async saveDraft(
-    auctionId: number,
-    stageKey: AuctionRaStageKey,
-    bidderId: number,
-    answers: Record<string, SubmitAnswerValue>,
-    files: { questionId: string; filename: string; mimetype: string; buffer: Buffer }[],
-    userId: number,
-    lotQuotes: Record<number, string> = {},
-  ): Promise<void> {
-    const row = await requireResponseRow(auctionId, stageKey, bidderId);
-
-    if (row.responseStatus === "submitted") {
-      throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.ALREADY_SUBMITTED);
-    }
-    if (row.stageStatus !== "published") {
-      throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.STAGE_NOT_OPEN);
-    }
-    const nowMs = Date.now();
-    const windowOpen = row.startsAt ? new Date(row.startsAt).getTime() <= nowMs : false;
-    const windowClosed = row.endsAt ? new Date(row.endsAt).getTime() <= nowMs : false;
-    if (!windowOpen || windowClosed) {
-      throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.STAGE_NOT_OPEN);
-    }
-
-    const questionRows = await db
-      .select()
-      .from(auctionRaStageQuestions)
-      .where(eq(auctionRaStageQuestions.auctionRaStageId, row.stageId));
-
-    const filesByQuestionId = new Map<string, typeof files>();
-    for (const f of files) {
-      const arr = filesByQuestionId.get(f.questionId) ?? [];
-      arr.push(f);
-      filesByQuestionId.set(f.questionId, arr);
-    }
-
-    if (stageKey === "rfq" && Object.keys(lotQuotes).length > 0) {
-      await assertLotQuotesWithinMaxPrice(auctionId, lotQuotes);
-    }
-
-    const uploadedByQuestionId = new Map<string, { s3Key: string; fileName: string }[]>();
-    for (const q of questionRows) {
-      if (q.answerType !== "file_upload") continue;
-      const qid = String(q.id);
-      const uploads = filesByQuestionId.get(qid) ?? [];
-      if (uploads.length === 0) continue;
-      try {
-        uploadedByQuestionId.set(
-          qid,
-          await fileUploadService.uploadMany(
-            uploads.map((f) => ({ buffer: f.buffer, originalFilename: f.filename, mimeType: f.mimetype })),
-            {
-              folder: `ra-stages/${auctionId}/${stageKey}/${bidderId}`,
-              minSizeBytes: 1,
-              allowedExtensions: q.fileUploadAllowedTypes.length ? q.fileUploadAllowedTypes : undefined,
-              maxSizeBytes: (q.fileUploadMaxFileSizeMb ?? DEFAULT_MAX_FILE_SIZE_MB) * 1024 * 1024,
-            },
-          ),
-        );
-      } catch (err) {
-        if (err instanceof FileValidationError) {
-          throw new AuctionRaStageValidationError(
-            err.message.includes("exceeds")
-              ? BidderRaStagesValidationMessages.FILE_TOO_LARGE
-              : BidderRaStagesValidationMessages.FILE_TYPE_NOT_ALLOWED,
-          );
-        }
-        throw err;
-      }
-    }
-
-    const now = formatUtcNow();
-    await db.transaction(async (tx) => {
-      await tx
-        .delete(auctionRaStageAnswers)
-        .where(eq(auctionRaStageAnswers.responseId, row.responseId));
-
-      for (const q of questionRows) {
-        const qid = String(q.id);
-        if (q.answerType === "file_upload") {
-          const uploaded = uploadedByQuestionId.get(qid) ?? [];
-          if (uploaded.length === 0) continue;
-          await tx.insert(auctionRaStageAnswers).values({
-            responseId: row.responseId,
-            stageQuestionId: q.id,
-            fileRefs: uploaded.map((f) => ({ s3Key: f.s3Key, fileName: f.fileName, sizeLabel: "" })),
-          });
-          continue;
-        }
-
-        const value = answers[qid];
-        if (value === undefined) continue;
-        if (q.answerType === "single_choice" || q.answerType === "multiple_choice") {
-          await tx.insert(auctionRaStageAnswers).values({
-            responseId: row.responseId,
-            stageQuestionId: q.id,
-            valueChoices: Array.isArray(value) ? value : [value],
-          });
-        } else {
-          await tx.insert(auctionRaStageAnswers).values({
-            responseId: row.responseId,
-            stageQuestionId: q.id,
-            valueText: Array.isArray(value) ? value[0] ?? null : value,
-          });
-        }
-      }
-
-      // Upsert lot quotes.
-      for (const [lotIdStr, amountStr] of Object.entries(lotQuotes)) {
-        const lotId = Number(lotIdStr);
-        if (!Number.isInteger(lotId) || !amountStr) continue;
-        await tx
-          .insert(auctionRaStageLotQuotes)
-          .values({ responseId: row.responseId, lotId, amount: amountStr, createdAt: now })
-          .onConflictDoUpdate({
-            target: [auctionRaStageLotQuotes.responseId, auctionRaStageLotQuotes.lotId],
-            set: { amount: amountStr, updatedAt: now },
-          });
-      }
-
-      await tx
-        .update(auctionRaStageResponses)
-        .set({ status: "draft", updatedAt: now })
-        .where(eq(auctionRaStageResponses.id, row.responseId));
-    });
+    await deleteObjectsQuietly(promotedDraftKeys);
   },
 };

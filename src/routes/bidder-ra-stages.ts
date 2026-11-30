@@ -3,6 +3,7 @@ import { BidderRaStagesValidationMessages } from "../messages/bidder-ra-stages/m
 import { requireAuth, requirePortalRole } from "../auth/middleware.js";
 import { AUCTION_RA_STAGE_KEYS, type AuctionRaStageKey } from "../db/schema/question-templates.js";
 import { anyMemoryUpload, createMemoryUpload } from "../lib/import/index.js";
+import { MAX_RA_STAGE_UPLOAD_MB } from "../lib/auction-ra-stages/r2-keys.js";
 import {
   bidderRaStageSubmissionService,
   listMyStageWindows,
@@ -13,8 +14,11 @@ const router = Router();
 
 router.use(requireAuth, requirePortalRole("bidder"));
 
-const upload = createMemoryUpload({ maxBytes: 20 * 1024 * 1024 });
-const uploadAny = anyMemoryUpload(upload, BidderRaStagesValidationMessages.FILE_TOO_LARGE);
+const upload = createMemoryUpload({ maxBytes: MAX_RA_STAGE_UPLOAD_MB * 1024 * 1024 });
+const uploadAny = anyMemoryUpload(
+  upload,
+  BidderRaStagesValidationMessages.FILE_TOO_LARGE(MAX_RA_STAGE_UPLOAD_MB),
+);
 
 function bidderIdOf(req: import("express").Request): number | null {
   return req.user?.bidderId ?? null;

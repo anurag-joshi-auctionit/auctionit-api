@@ -4,8 +4,11 @@ import { db } from "../../db/index.js";
 import { auctionRaStageQuestions, auctionRaStages } from "../../db/schema/auction-ra-stages.js";
 import {
   auctionRaStageAnswers,
+  auctionRaStageAnswersDraft,
   auctionRaStageResponses,
   auctionRaStageLotQuotes,
+  auctionRaStageLotQuotesDraft,
+  type AuctionRaStageResponseStatus,
 } from "../../db/schema/auction-ra-stage-responses.js";
 import { auctionLots, auctionLotItems } from "../../db/schema/auction-lots.js";
 import { uoms } from "../../db/schema/uoms.js";
@@ -28,11 +31,15 @@ export type StageResponseRowDto = {
   rejectionReason: string | null;
 };
 
-export type StageAnswerValueDto =
-  | string
-  | string[]
-  | { fileName: string; sizeLabel: string; url: string }[]
-  | null;
+export type StageAnswerFileDto = {
+  /** The bidder's own filename — never the UUID storage name. */
+  fileName: string;
+  /** Storage name, kept for traceability back to the R2 object. */
+  storageFileName: string;
+  url: string;
+};
+
+export type StageAnswerValueDto = string | string[] | StageAnswerFileDto[] | null;
 
 export type StageAnswerDto = { questionId: string; value: StageAnswerValueDto };
 
@@ -50,6 +57,23 @@ export type StageResponseDetailDto = StageResponseRowDto & {
   lots: RfqLotQuoteDto[];
 };
 
+/**
+ * A draft response's answers live in the draft tables. Admins keep visibility
+ * of work in progress, so reads follow the response's status rather than
+ * always hitting the live tables.
+ */
+function answersTableFor(status: AuctionRaStageResponseStatus) {
+  return (status === "submitted"
+    ? auctionRaStageAnswers
+    : auctionRaStageAnswersDraft) as typeof auctionRaStageAnswers;
+}
+
+function quotesTableFor(status: AuctionRaStageResponseStatus) {
+  return (status === "submitted"
+    ? auctionRaStageLotQuotes
+    : auctionRaStageLotQuotesDraft) as typeof auctionRaStageLotQuotes;
+}
+
 async function getStageOrThrow(auctionId: number, stageKey: AuctionRaStageKey) {
   const rows = await ensureStagesExist(auctionId);
   const stage = rows.find((r) => r.stageKey === stageKey);
@@ -65,8 +89,8 @@ function answerValue(
   if (answerType === "file_upload") {
     if (!row.fileRefs || row.fileRefs.length === 0) return null;
     return row.fileRefs.map((ref) => ({
-      fileName: ref.fileName,
-      sizeLabel: ref.sizeLabel,
+      fileName: ref.originalFileName ?? ref.fileName,
+      storageFileName: ref.fileName,
       url: urlByS3Key.get(ref.s3Key) ?? "",
     }));
   }
@@ -106,13 +130,33 @@ export const auctionRaStagesResponsesService = {
 
     if (responseRows.length === 0) return [];
 
-    const answerRows = await db
-      .select({
-        responseId: auctionRaStageAnswers.responseId,
-        stageQuestionId: auctionRaStageAnswers.stageQuestionId,
-      })
-      .from(auctionRaStageAnswers)
-      .where(inArray(auctionRaStageAnswers.responseId, responseRows.map((r) => r.id)));
+    // Submitted responses answer from the live tables, everything else from the
+    // draft tables, so both are counted and attributed per response.
+    const responseIds = responseRows.map((r) => r.id);
+    const submittedIds = responseRows.filter((r) => r.status === "submitted").map((r) => r.id);
+    const draftIds = responseIds.filter((id) => !submittedIds.includes(id));
+
+    const [liveAnswerRows, draftAnswerRows] = await Promise.all([
+      submittedIds.length
+        ? db
+            .select({
+              responseId: auctionRaStageAnswers.responseId,
+              stageQuestionId: auctionRaStageAnswers.stageQuestionId,
+            })
+            .from(auctionRaStageAnswers)
+            .where(inArray(auctionRaStageAnswers.responseId, submittedIds))
+        : [],
+      draftIds.length
+        ? db
+            .select({
+              responseId: auctionRaStageAnswersDraft.responseId,
+              stageQuestionId: auctionRaStageAnswersDraft.stageQuestionId,
+            })
+            .from(auctionRaStageAnswersDraft)
+            .where(inArray(auctionRaStageAnswersDraft.responseId, draftIds))
+        : [],
+    ]);
+    const answerRows = [...liveAnswerRows, ...draftAnswerRows];
 
     return responseRows.map((row) => {
       const answers = answerRows.filter((a) => a.responseId === row.id);
@@ -164,10 +208,13 @@ export const auctionRaStagesResponsesService = {
       .where(eq(auctionRaStageQuestions.auctionRaStageId, stage.id));
     const questionById = new Map(questionRows.map((q) => [q.id, q]));
 
+    const answersTable = answersTableFor(response.status);
+    const quotesTable = quotesTableFor(response.status);
+
     const answerRows = await db
       .select()
-      .from(auctionRaStageAnswers)
-      .where(eq(auctionRaStageAnswers.responseId, response.id));
+      .from(answersTable)
+      .where(eq(answersTable.responseId, response.id));
 
     const allS3Keys = answerRows.flatMap((a) => (a.fileRefs ?? []).map((f) => f.s3Key));
     const signedUrls = await Promise.all(allS3Keys.map((key) => getSignedDownloadUrl(key)));
@@ -179,21 +226,21 @@ export const auctionRaStagesResponsesService = {
 
     const lotQuoteRows = await db
       .select({
-        lotId: auctionRaStageLotQuotes.lotId,
+        lotId: quotesTable.lotId,
         lotNumber: auctionLots.lotNumber,
         materialName: auctionLotItems.materialName,
         quantity: auctionLots.quantity,
         uomCode: uoms.code,
-        quotedAmount: auctionRaStageLotQuotes.amount,
+        quotedAmount: quotesTable.amount,
       })
-      .from(auctionRaStageLotQuotes)
-      .innerJoin(auctionLots, eq(auctionLots.id, auctionRaStageLotQuotes.lotId))
+      .from(quotesTable)
+      .innerJoin(auctionLots, eq(auctionLots.id, quotesTable.lotId))
       .leftJoin(
         auctionLotItems,
         eq(auctionLotItems.lotId, auctionLots.id),
       )
       .leftJoin(uoms, eq(uoms.id, auctionLots.uomId))
-      .where(eq(auctionRaStageLotQuotes.responseId, response.id));
+      .where(eq(quotesTable.responseId, response.id));
 
     return {
       bidderId: response.bidderId,

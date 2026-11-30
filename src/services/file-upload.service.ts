@@ -66,6 +66,10 @@ export type FileUploadResult = {
   s3Key: string;
   /** Filename only (last segment of s3Key). */
   fileName: string;
+  /** The name the caller uploaded under, before any renaming. */
+  originalFilename: string;
+  /** Size of the stored object, after any compression. */
+  sizeBytes: number;
   /** 1-hour presigned GET URL. */
   signedUrl: string;
 };
@@ -136,7 +140,13 @@ export class FileUploadService {
     // 7. Generate presigned download URL
     const signedUrl = await getSignedDownloadUrl(s3Key);
 
-    return { s3Key, fileName, signedUrl };
+    return {
+      s3Key,
+      fileName,
+      originalFilename,
+      sizeBytes: processedBuffer.length,
+      signedUrl,
+    };
   }
 
   uploadMany(

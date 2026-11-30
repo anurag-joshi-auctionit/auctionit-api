@@ -80,8 +80,12 @@ export async function deleteObject(key: string): Promise<void> {
   );
 }
 
-/** S3/R2 has no rename — copy then delete the source key. */
-export async function renameObject(opts: {
+/**
+ * Server-side copy, leaving the source in place. Prefer this over
+ * `renameObject` when the source must stay readable until a later step (e.g. a
+ * database transaction) has committed.
+ */
+export async function copyObject(opts: {
   fromKey: string;
   toKey: string;
 }): Promise<void> {
@@ -93,6 +97,15 @@ export async function renameObject(opts: {
       Key: opts.toKey,
     }),
   );
+}
+
+/** S3/R2 has no rename — copy then delete the source key. */
+export async function renameObject(opts: {
+  fromKey: string;
+  toKey: string;
+}): Promise<void> {
+  if (opts.fromKey === opts.toKey) return;
+  await copyObject(opts);
   await deleteObject(opts.fromKey);
 }
 

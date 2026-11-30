@@ -7,7 +7,10 @@ export const BidderRaStagesErrorMessages = {
 
 export const BidderRaStagesValidationMessages = {
   ALL_REQUIRED_QUESTIONS_MUST_BE_ANSWERED: "Please answer all required questions.",
-  FILE_TOO_LARGE: "File exceeds the maximum allowed size.",
-  FILE_TYPE_NOT_ALLOWED: "This file type is not allowed for this question.",
+  FILE_TOO_LARGE: (limitMb: number) => `This file exceeds the ${limitMb} MB limit.`,
+  FILE_TYPE_NOT_ALLOWED: (types: string) =>
+    `This file type is not allowed for this question. Accepted: ${types}`,
+  FILE_TYPE_NOT_ALLOWED_GENERIC: "This file type is not allowed for this question.",
+  FILE_EMPTY: "This file is empty.",
   LOT_QUOTE_EXCEEDS_MAX_PRICE: "One or more lot quotes exceed the maximum allowed price.",
 } as const;

@@ -25,10 +25,36 @@ export const auctionRaStageResponseStatusEnum = pgEnum(
 );
 
 /**
+ * A single stored file behind a `file_upload` answer.
+ *
+ * While the response is a draft the object lives under the stage's `…/draft/`
+ * prefix keyed by the bidder's own (sanitised) filename; on submit it is copied
+ * to the live prefix under a UUID name. `originalFileName` is what every UI
+ * displays, so the bidder always sees the name they picked.
+ */
+export type AuctionRaStageAnswerFileRef = {
+  s3Key: string;
+  /** Storage name: `<uuid>.<ext>` when live, the bidder's own name while draft. */
+  fileName: string;
+  /** The bidder's filename as uploaded. Absent on rows written before this field existed. */
+  originalFileName?: string;
+  /**
+   * Size of the stored object, recorded at upload. Absent on legacy rows.
+   * Nothing renders it today, but it cannot be recovered after the fact, so it
+   * is captured rather than discarded.
+   */
+  sizeBytes?: number;
+};
+
+/**
  * One bidder's response within one stage. `isShortlisted` is informational
  * only — it does not read or write `auction_lot_bidder_maps`; attaching a
  * bidder to the auction stays a fully manual, unrelated action in the
  * existing Attach Bidders tab.
+ *
+ * There is exactly one row per (stage, bidder) whatever the status: the
+ * draft/submitted split lives in the answer tables below, not here, because
+ * the invite and shortlist columns must survive promotion untouched.
  */
 export const auctionRaStageResponses = pgTable(
   "auction_ra_stage_responses",
@@ -58,6 +84,7 @@ export const auctionRaStageResponses = pgTable(
   ],
 );
 
+/** Submitted answers. Nothing is written here until the bidder submits. */
 export const auctionRaStageAnswers = pgTable(
   "auction_ra_stage_answers",
   {
@@ -73,12 +100,37 @@ export const auctionRaStageAnswers = pgTable(
     /** single_choice / multiple_choice answers. */
     valueChoices: text("value_choices").array(),
     /** file_upload answers — R2 keys stored directly, no indirection through the files table. */
-    fileRefs: jsonb("file_refs").$type<
-      { s3Key: string; fileName: string; sizeLabel: string }[] | null
-    >(),
+    fileRefs: jsonb("file_refs").$type<AuctionRaStageAnswerFileRef[] | null>(),
   },
   (t) => [
     uniqueIndex("auction_ra_stage_answers_response_question_uidx").on(
+      t.responseId,
+      t.stageQuestionId,
+    ),
+  ],
+);
+
+/**
+ * Staged answers for a response the bidder has saved but not submitted. Column
+ * for column identical to `auction_ra_stage_answers`; rows move across on
+ * submit and are deleted from here in the same transaction.
+ */
+export const auctionRaStageAnswersDraft = pgTable(
+  "auction_ra_stage_answers_draft",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey().notNull(),
+    responseId: integer("response_id")
+      .notNull()
+      .references(() => auctionRaStageResponses.id, { onDelete: "cascade" }),
+    stageQuestionId: integer("stage_question_id")
+      .notNull()
+      .references(() => auctionRaStageQuestions.id),
+    valueText: text("value_text"),
+    valueChoices: text("value_choices").array(),
+    fileRefs: jsonb("file_refs").$type<AuctionRaStageAnswerFileRef[] | null>(),
+  },
+  (t) => [
+    uniqueIndex("auction_ra_stage_answers_draft_response_question_uidx").on(
       t.responseId,
       t.stageQuestionId,
     ),
@@ -102,5 +154,28 @@ export const auctionRaStageLotQuotes = pgTable(
   },
   (t) => [
     uniqueIndex("auction_ra_stage_lot_quotes_response_lot_uidx").on(t.responseId, t.lotId),
+  ],
+);
+
+/** Staged RFQ lot quotes — the draft twin of `auction_ra_stage_lot_quotes`. */
+export const auctionRaStageLotQuotesDraft = pgTable(
+  "auction_ra_stage_lot_quotes_draft",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey().notNull(),
+    responseId: integer("response_id")
+      .notNull()
+      .references(() => auctionRaStageResponses.id, { onDelete: "cascade" }),
+    lotId: integer("lot_id")
+      .notNull()
+      .references(() => auctionLots.id),
+    amount: numeric("amount", { precision: 18, scale: 2 }),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }),
+  },
+  (t) => [
+    uniqueIndex("auction_ra_stage_lot_quotes_draft_response_lot_uidx").on(
+      t.responseId,
+      t.lotId,
+    ),
   ],
 );

@@ -64,9 +64,13 @@ export const AuctionRaStageResponseRowList = z
   .openapi("AuctionRaStageResponseRowList");
 
 const AuctionRaStageAnswerFile = z.object({
-  fileName: z.string(),
-  sizeLabel: z.string(),
-  url: z.string(),
+  fileName: z
+    .string()
+    .openapi({ description: "The bidder's own filename, as uploaded." }),
+  storageFileName: z
+    .string()
+    .openapi({ description: "Name of the stored R2 object (a UUID once submitted)." }),
+  url: z.string().openapi({ description: "Presigned GET URL, valid for one hour." }),
 });
 
 const AuctionRaStageAnswerValue = z.union([
@@ -80,8 +84,22 @@ const AuctionRaStageAnswer = z
   .object({ questionId: z.string(), value: AuctionRaStageAnswerValue })
   .openapi("AuctionRaStageAnswer");
 
+const AuctionRaStageLotQuote = z
+  .object({
+    lotId: z.number().int(),
+    lotNumber: z.string().nullable(),
+    materialName: z.string().nullable(),
+    quantity: z.string().nullable(),
+    uom: z.string().nullable(),
+    quotedAmount: z.string().nullable(),
+  })
+  .openapi("AuctionRaStageLotQuote");
+
 export const AuctionRaStageResponseDetail = AuctionRaStageResponseRow.extend({
   answers: z.array(AuctionRaStageAnswer),
+  lots: z.array(AuctionRaStageLotQuote).openapi({
+    description: "RFQ lot-level quotes. Empty for RFI/RFP.",
+  }),
 }).openapi("AuctionRaStageResponseDetail");
 
 export const AuctionRaStageInvitableBidder = z

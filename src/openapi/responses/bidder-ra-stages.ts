@@ -3,6 +3,15 @@ import { z } from "../zod.js";
 // Mirrors BidderStageInvitationDto / BidderStageDetailDto / RaStageWindowDto in
 // services/auction-ra-stages/bidder-submission.service.ts.
 
+const BidderRaStageAnswerFile = z
+  .object({
+    fileName: z
+      .string()
+      .openapi({ description: "The bidder's own filename, as uploaded." }),
+    url: z.string().openapi({ description: "Presigned GET URL, valid for one hour." }),
+  })
+  .openapi("BidderRaStageAnswerFile");
+
 export const BidderRaStageInvitation = z
   .object({
     stageKey: z.enum(["rfi", "rfp", "rfq"]),
@@ -65,7 +74,18 @@ export const BidderRaStageDetail = z
     rejectionReason: z.string().nullable(),
     questions: z.array(BidderRaStageQuestion),
     answers: z
-      .record(z.string(), z.union([z.string(), z.array(z.string()), z.null()]))
-      .openapi({ description: "Question id -> previously submitted answer, for resuming a draft." }),
+      .record(
+        z.string(),
+        z.union([
+          z.string(),
+          z.array(z.string()),
+          z.array(BidderRaStageAnswerFile),
+          z.null(),
+        ]),
+      )
+      .openapi({
+        description:
+          "Question id -> the stored answer, for resuming a draft or reviewing a submission. file_upload questions return an array of stored files.",
+      }),
   })
   .openapi("BidderRaStageDetail");
