@@ -44,6 +44,19 @@ function timeOfDayIst(d: Date): string {
   return `${hh}:${mm}:${ss}`;
 }
 
+/**
+ * A fixed "now" at 12:00 IST, used by every test that derives lot times from it.
+ *
+ * Those tests take `now ± a few hours`, keep only its IST *time-of-day*, and
+ * pair that with `now`'s IST *calendar date*. That arithmetic only means what
+ * it says while the offsets stay inside one IST day: on the real clock,
+ * `now - 2h` run at 00:30 IST is yesterday 22:30, so "two hours ago" became a
+ * time later today and `deriveScheduleBucket` correctly answered "upcoming"
+ * instead of the expected null/live. Pinning midday keeps every offset in range,
+ * so the suite no longer depends on the hour it runs at.
+ */
+const FIXED_NOW = new Date("2026-07-31T06:30:00.000Z");
+
 function shiftIstCalendarDays(isoAuctionDate: string, deltaDays: number): string {
   const day = isoAuctionDate.slice(0, 10);
   const [y, m, d] = day.split("-").map(Number) as [number, number, number];
@@ -80,7 +93,7 @@ describe("isAuctionDateToday", () => {
 
 describe("deriveScheduleBucket", () => {
   it("returns live when earliest lot start is today, in the past, and schedule not over", () => {
-    const now = new Date();
+    const now = FIXED_NOW;
     const auctionDate = auctionDateIsoForInstant(now);
     const pastStart = new Date(now.getTime() - 3_600_000);
     const futureEnd = new Date(now.getTime() + 3_600_000);
@@ -109,7 +122,7 @@ describe("deriveScheduleBucket", () => {
   });
 
   it("returns upcoming when earliest lot start is later today", () => {
-    const now = new Date();
+    const now = FIXED_NOW;
     const auctionDate = auctionDateIsoForInstant(now);
     const later = fromIstWallClock(
       Number(auctionDate.slice(0, 4)),
@@ -119,8 +132,6 @@ describe("deriveScheduleBucket", () => {
       0,
       0,
     );
-    if (later.getTime() <= now.getTime()) return;
-
     expect(
       deriveScheduleBucket(
         auctionDate,
@@ -141,13 +152,13 @@ describe("deriveScheduleBucket", () => {
   });
 
   it("returns null when there are no active lots even on auction day", () => {
-    const now = new Date();
+    const now = FIXED_NOW;
     const auctionDate = auctionDateIsoForInstant(now);
     expect(deriveScheduleBucket(auctionDate, [], now)).toBeNull();
   });
 
   it("uses earliest lot start, not auction_date time-of-day", () => {
-    const now = new Date();
+    const now = FIXED_NOW;
     const auctionDate = auctionDateIsoForInstant(now);
     const later = fromIstWallClock(
       Number(auctionDate.slice(0, 4)),
@@ -157,8 +168,6 @@ describe("deriveScheduleBucket", () => {
       0,
       0,
     );
-    if (later.getTime() <= now.getTime()) return;
-
     expect(
       deriveScheduleBucket(
         auctionDate,
@@ -189,7 +198,7 @@ describe("deriveScheduleBucket", () => {
   });
 
   it("returns null when today all lot ends are in the past", () => {
-    const now = new Date();
+    const now = FIXED_NOW;
     const auctionDate = auctionDateIsoForInstant(now);
     const pastStart = new Date(now.getTime() - 7_200_000);
     const pastEnd = new Date(now.getTime() - 3_600_000);
@@ -208,7 +217,7 @@ describe("deriveScheduleBucket", () => {
   });
 
   it("stays live when scheduled end passed but extended_end_time is still ahead", () => {
-    const now = new Date();
+    const now = FIXED_NOW;
     const auctionDate = auctionDateIsoForInstant(now);
     const pastStart = new Date(now.getTime() - 7_200_000);
     const pastEnd = new Date(now.getTime() - 3_600_000);
@@ -233,7 +242,7 @@ describe("deriveScheduleBucket", () => {
 
 describe("isAuctionScheduleEnded", () => {
   it("is true when latest lot end is in the past", () => {
-    const now = new Date();
+    const now = FIXED_NOW;
     const auctionDate = auctionDateIsoForInstant(now);
     const pastEnd = new Date(now.getTime() - 3_600_000);
     expect(
@@ -246,7 +255,7 @@ describe("isAuctionScheduleEnded", () => {
   });
 
   it("is false when latest lot end is still in the future", () => {
-    const now = new Date();
+    const now = FIXED_NOW;
     const auctionDate = auctionDateIsoForInstant(now);
     const futureEnd = new Date(now.getTime() + 3_600_000);
     expect(
