@@ -5,8 +5,6 @@ export const AuctionRaStagesValidationMessages = {
   ENDS_AT_REQUIRED: "Ends At is required — pick when this stage should close.",
   ENDS_AT_BEFORE_STARTS_AT:
     "Ends At must be after Starts At — a stage needs to stay open for some time before it closes.",
-  STARTS_AT_IN_PAST:
-    "Starts At must be a future date and time — a stage can't be scheduled to open in the past.",
   ENDS_AT_AFTER_AUCTION_START:
     "Ends At must be before the auction starts — every sourcing stage has to finish before bidding begins.",
   REJECTION_REASON_REQUIRED: "Reason is required.",

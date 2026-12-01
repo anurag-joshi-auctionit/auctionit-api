@@ -14,8 +14,6 @@ export const AuctionsValidationMessages = {
   DATE_RANGE_INVALID: "Enter a valid date range.",
   DATE_RANGE_ORDER: "Start date must be on or before the end date.",
   PUBLISHED_AT_REQUIRED: "Published at is required",
-  PUBLISHED_AT_MUST_BE_FUTURE:
-    "Published at must be greater than the current time",
   PUBLISHED_AT_MUST_BE_ON_OR_BEFORE_AUCTION_DATE:
     "Published at must be on or before the auction date",
   PUBLISHED_AT_MUST_BE_ON_OR_BEFORE_EARLIEST_LOT_START:
