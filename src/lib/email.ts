@@ -42,6 +42,11 @@ function smtpTransport(): Transporter {
       user: env.EMAIL_USERNAME,
       pass: env.EMAIL_PASSWORD,
     },
+    // Without these nodemailer waits on the OS TCP timeout, which hangs the
+    // request path (temporary-password email) for minutes. See EMAIL_SEND_TIMEOUT_MS.
+    connectionTimeout: env.EMAIL_SEND_TIMEOUT_MS,
+    greetingTimeout: env.EMAIL_SEND_TIMEOUT_MS,
+    socketTimeout: env.EMAIL_SEND_TIMEOUT_MS,
     tls: {
       // Legacy mail.auctionit.in may present a self-signed/mismatched cert.
       rejectUnauthorized: false,

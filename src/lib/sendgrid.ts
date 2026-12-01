@@ -81,6 +81,8 @@ export async function sendViaSendGrid(
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),
+    // Bounds request-path sends; without it a stalled connection hangs the caller.
+    signal: AbortSignal.timeout(env.EMAIL_SEND_TIMEOUT_MS),
   });
 
   if (!res.ok) {

@@ -91,6 +91,12 @@ const schema = z.object({
   // Required for SMTP path — no default (avoid shipping credentials in repo).
   EMAIL_PASSWORD: z.string().optional(),
   EMAIL_FROM_NAME: z.string().default("AuctionIt"),
+  /**
+   * Hard ceiling on a single send. Keeps request-path sends (temporary-password
+   * email) from hanging a connection — and the admin UI — when the mail host is
+   * unreachable. Also bounds the transaction the reset holds open.
+   */
+  EMAIL_SEND_TIMEOUT_MS: z.coerce.number().int().min(1_000).default(20_000),
   // Email outbox / worker.
   EMAIL_DISPATCH_MAX_ATTEMPTS: z.coerce.number().int().min(1).default(5),
   EMAIL_DISPATCH_CONCURRENCY: z.coerce.number().int().min(1).default(5),

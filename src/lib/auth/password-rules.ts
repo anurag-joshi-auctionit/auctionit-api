@@ -20,7 +20,9 @@ export const passwordComplexitySchema = z
 const UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 const LOWER = "abcdefghijkmnopqrstuvwxyz";
 const DIGIT = "23456789";
-const SPECIAL = "!@#$%&*";
+// No "&": it is HTML-escaped to "&amp;" in the credentials email, which has
+// no plain-text alternative part, so a text-rendering client shows the wrong string.
+const SPECIAL = "!@#$%*";
 
 function pick(charset: string): string {
   return charset[randomInt(charset.length)]!;

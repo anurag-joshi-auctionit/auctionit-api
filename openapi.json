@@ -73870,7 +73870,7 @@
           "Users"
         ],
         "summary": "Reset password and email credentials",
-        "description": "Generates a temporary password, ends the user's session and **emails** the new credentials. The user must change the password after logging in.\n\n**Access:** login required.\n- Requires any of: `module.users`, `users.read`.",
+        "description": "Generates a temporary password, ends the user's session and **emails** the new credentials. The user must change the password after logging in.\n\n**Access:** login required.\n- Requires permission: `user.reset-password`.\n- Requires any of: `module.users`, `users.read`.",
         "security": [
           {
             "bearerAuth": []
@@ -73881,6 +73881,9 @@
         ],
         "x-documented": true,
         "x-permissions": {
+          "allOf": [
+            "user.reset-password"
+          ],
           "anyOf": [
             [
               "module.users",

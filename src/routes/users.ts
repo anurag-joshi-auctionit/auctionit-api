@@ -4,7 +4,11 @@ import {
 } from "../messages/users/messages.js";
 import { Router } from "express";
 import { z } from "zod";
-import { requireAuth, requireAnyPermission } from "../auth/middleware.js";
+import {
+  requireAuth,
+  requireAnyPermission,
+  requirePermission,
+} from "../auth/middleware.js";
 import { UserError, usersService } from "../services/users.service.js";
 import {
   createStaffUserSchema,
@@ -177,31 +181,34 @@ router.post("/:userId/set-active", async (req, res, next) => {
   }
 });
 
-router.post("/:userId/reset-password", async (req, res, next) => {
-  const userId = parseUserId(req.params.userId);
-  if (userId === null) {
-    res.status(400).json({ error: UsersErrorMessages.INVALID_USER_ID });
-    return;
-  }
-  try {
-    const ok = await usersService.resetPassword(userId, req.user!.id);
-    if (!ok) {
-      res.status(404).json({ error: UsersErrorMessages.USER_NOT_FOUND });
+router.post(
+  "/:userId/reset-password",
+  // Was gated only by the router-level read check, so anyone who could view
+  // the Users module could reset any staff password, admins included.
+  requirePermission("user.reset-password"),
+  async (req, res, next) => {
+    const userId = parseUserId(req.params.userId);
+    if (userId === null) {
+      res.status(400).json({ error: UsersErrorMessages.INVALID_USER_ID });
       return;
     }
-    res.json({ ok: true });
-  } catch (e) {
-    if (e instanceof UserError) {
-      if (
-        e.code === "OTP_MISSING_EMAIL" ||
-        e.code === "OTP_DELIVERY_FAILED"
-      ) {
-        res.status(400).json({ error: e.message, code: e.code });
+    try {
+      const ok = await usersService.resetPassword(userId, req.user!.id);
+      if (!ok) {
+        res.status(404).json({ error: UsersErrorMessages.USER_NOT_FOUND });
         return;
       }
+      res.json({ ok: true });
+    } catch (e) {
+      if (e instanceof UserError) {
+        if (e.code === "OTP_MISSING_EMAIL" || e.code === "OTP_DELIVERY_FAILED") {
+          res.status(400).json({ error: e.message, code: e.code });
+          return;
+        }
+      }
+      next(e);
     }
-    next(e);
-  }
-});
+  },
+);
 
 export default router;

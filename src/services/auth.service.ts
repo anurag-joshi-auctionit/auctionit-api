@@ -21,6 +21,7 @@ import {
 import { env } from "../env.js";
 import { formatUtcNow } from "../shared/date.js";
 import { sendMail } from "../lib/email.js";
+import { logger } from "../lib/logger.js";
 import { sendSms } from "../lib/sms.js";
 import {
   buildAuthOtpEmailHtml,
@@ -321,35 +322,34 @@ export class AuthService {
     const resetToken = randomBytes(32).toString("base64url");
     const tokenExpiresAt = new Date(Date.now() + PASSWORD_RESET_TOKEN_TTL_MS);
 
-    await db
-      .update(users)
-      .set({
-        previousPassword: user.password,
-        password: hash,
-        passwordAlgo: algo,
-        passwordChanged: false,
-        sessionId: null,
-        sessionExpiresAt: null,
-        isLogin: false,
-        passwordResetOtpHash: null,
-        passwordResetOtpExpiresAt: null,
-        passwordResetOtpAttempts: 0,
-        passwordResetTokenHash: hashToken(resetToken),
-        passwordResetTokenExpiresAt: formatUtcNow(tokenExpiresAt),
-      })
-      .where(eq(users.id, user.id));
+    // Same contract as the admin reset: no delivery, no rotation.
+    await db.transaction(async (tx) => {
+      await tx
+        .update(users)
+        .set({
+          previousPassword: user.password,
+          password: hash,
+          passwordAlgo: algo,
+          passwordChanged: false,
+          sessionId: null,
+          sessionExpiresAt: null,
+          isLogin: false,
+          passwordResetOtpHash: null,
+          passwordResetOtpExpiresAt: null,
+          passwordResetOtpAttempts: 0,
+          passwordResetTokenHash: hashToken(resetToken),
+          passwordResetTokenExpiresAt: formatUtcNow(tokenExpiresAt),
+        })
+        .where(eq(users.id, user.id));
 
-    await this.clearLoginChallenge(user.id);
-
-    try {
       await this.sendTemporaryPasswordEmail(
         user,
         temporaryPassword,
         "forgot_password",
       );
-    } catch {
-      throw new AuthError("otp_delivery_failed");
-    }
+    });
+
+    await this.clearLoginChallenge(user.id);
 
     return { resetToken };
   }
@@ -430,29 +430,31 @@ export class AuthService {
 
     const temporaryPassword = generateTemporaryPassword();
     const { hash, algo } = await hashPasswordForStorage(temporaryPassword);
-    await db
-      .update(users)
-      .set({
-        previousPassword: user.password,
-        password: hash,
-        passwordAlgo: algo,
-        passwordChanged: false,
-        lastUpdatedAt: formatUtcNow(),
-        lastUpdatedBy: actingUserId,
-        sessionId: null,
-        sessionExpiresAt: null,
-        isLogin: false,
-      })
-      .where(eq(users.id, userId));
+
+    // Rotation and delivery are one unit. If the mail cannot be sent the old
+    // password must survive — otherwise the account is left on a password
+    // nobody knows. Bounded by EMAIL_SEND_TIMEOUT_MS so the tx cannot hang.
+    await db.transaction(async (tx) => {
+      await tx
+        .update(users)
+        .set({
+          previousPassword: user.password,
+          password: hash,
+          passwordAlgo: algo,
+          passwordChanged: false,
+          lastUpdatedAt: formatUtcNow(),
+          lastUpdatedBy: actingUserId,
+          sessionId: null,
+          sessionExpiresAt: null,
+          isLogin: false,
+        })
+        .where(eq(users.id, userId));
+
+      await this.sendTemporaryPasswordEmail(user, temporaryPassword, reason);
+    });
 
     await this.clearLoginChallenge(userId);
     await this.clearPasswordResetChallenge(userId);
-
-    try {
-      await this.sendTemporaryPasswordEmail(user, temporaryPassword, reason);
-    } catch {
-      throw new AuthError("otp_delivery_failed");
-    }
   }
 
   async applyAdminPasswordReset(
@@ -672,13 +674,20 @@ export class AuthService {
   private async createAndSendOtp(
     user: AuthUser,
     purpose: "login" | "password_reset",
-    channel: OtpChannel,
+    requestedChannel: OtpChannel,
     existingChallengeId?: string,
   ): Promise<OtpChallenge> {
-    if (channel === "email") {
-      if (!user.emailId?.trim()) throw new AuthError("otp_missing_email");
-    } else if (!user.phoneNumber?.trim()) {
-      throw new AuthError("otp_missing_phone");
+    let channel = requestedChannel;
+
+    // Portal roles OTP by SMS, but a password reset is delivered by email. A
+    // user with an email and no phone could receive a temporary password and
+    // then never get past the OTP step, so fall back to email rather than fail.
+    if (channel === "sms" && !user.phoneNumber?.trim()) {
+      if (!user.emailId?.trim()) throw new AuthError("otp_missing_phone");
+      channel = "email";
+    }
+    if (channel === "email" && !user.emailId?.trim()) {
+      throw new AuthError("otp_missing_email");
     }
 
     const otp = generateOtp();
@@ -774,7 +783,12 @@ export class AuthService {
             reason === "user_created" ? env.APP_BASE_URL : undefined,
         }),
       });
-    } catch {
+    } catch (err) {
+      // Previously swallowed, which made "no email arrived" undiagnosable.
+      logger.error(
+        { err, userId: (user as { id?: number }).id, reason },
+        "temporary password email failed to send",
+      );
       throw new AuthError("otp_delivery_failed");
     }
   }
