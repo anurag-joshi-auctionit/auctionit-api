@@ -46,3 +46,19 @@ export const invitableBiddersQuerySchema = z.object({
   material: z.string().trim().optional(),
   location: z.string().trim().optional(),
 });
+
+export const STAGE_RESPONSE_SORT_FIELDS = ["bidderName", "status", "submittedAt"] as const;
+export const STAGE_RESPONSE_STATUSES = ["invited", "draft", "submitted"] as const;
+export const STAGE_RESPONSE_REVIEW_STATUSES = ["shortlisted", "rejected", "under_review"] as const;
+
+export const stageResponsesListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(10),
+  search: z.string().trim().optional(),
+  responseStatus: z.enum(STAGE_RESPONSE_STATUSES).optional(),
+  reviewStatus: z.enum(STAGE_RESPONSE_REVIEW_STATUSES).optional(),
+  /** Defaults to submittedAt ascending — earliest submission first. */
+  sortBy: z.enum(STAGE_RESPONSE_SORT_FIELDS).optional(),
+  sortOrder: z.enum(["asc", "desc"]).optional(),
+});
+export type StageResponsesListParams = z.infer<typeof stageResponsesListQuerySchema>;

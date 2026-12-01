@@ -7,6 +7,7 @@ import {
   saveStageSetupSchema,
   saveStagesConfigSchema,
   setStageDecisionSchema,
+  stageResponsesListQuerySchema,
 } from "../lib/auction-ra-stages/schemas.js";
 import { zodValidationErrorBody } from "../lib/validation-error.js";
 import { AuctionNotFoundError } from "../services/auctions-errors.js";
@@ -279,8 +280,13 @@ router.get(
       res.status(400).json({ error: "Invalid auction id or stage key." });
       return;
     }
+    const parsed = stageResponsesListQuerySchema.safeParse(req.query);
+    if (!parsed.success) {
+      res.status(400).json(zodValidationErrorBody(parsed.error));
+      return;
+    }
     try {
-      res.json(await auctionRaStagesResponsesService.listResponses(auctionId, stageKey));
+      res.json(await auctionRaStagesResponsesService.listResponses(auctionId, stageKey, parsed.data));
     } catch (e) {
       if (handleError(e, res)) return;
       next(e);

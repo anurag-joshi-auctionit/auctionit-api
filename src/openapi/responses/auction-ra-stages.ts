@@ -1,3 +1,4 @@
+import { paginated } from "../common.js";
 import { z } from "../zod.js";
 
 // Mirrors AuctionRaStageDto / AuctionRaStagesDto in services/auction-ra-stages/dto.ts.
@@ -82,9 +83,15 @@ export const AuctionRaStageResponseRow = z
   })
   .openapi("AuctionRaStageResponseRow");
 
-export const AuctionRaStageResponseRowList = z
-  .array(AuctionRaStageResponseRow)
-  .openapi("AuctionRaStageResponseRowList");
+export const AuctionRaStageResponseRowList = paginated(AuctionRaStageResponseRow, {
+  summary: z
+    .object({
+      invited: z.number().int(),
+      submitted: z.number().int(),
+      shortlisted: z.number().int(),
+    })
+    .openapi({ description: "Whole-stage tallies, unaffected by search and filters." }),
+}).openapi("AuctionRaStageResponseRowList");
 
 const AuctionRaStageAnswerFile = z.object({
   fileName: z

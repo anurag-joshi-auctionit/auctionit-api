@@ -4,6 +4,7 @@ import {
   saveStageSetupSchema,
   saveStagesConfigSchema,
   setStageDecisionSchema,
+  stageResponsesListQuerySchema,
 } from "../../lib/auction-ra-stages/schemas.js";
 import { ErrorBody, OkBody, ValidationErrorBody } from "../common.js";
 import { documentRouter } from "../define.js";
@@ -136,8 +137,10 @@ r.delete("/:auctionId/ra-stages/:stageKey/invited-bidders/:bidderId", {
 
 r.get("/:auctionId/ra-stages/:stageKey/responses", {
   summary: "List a stage's bidder responses",
+  description: "Paginated, searchable (bidder name), filterable (responseStatus, reviewStatus) and sortable. Defaults to submittedAt ascending, unsubmitted last.",
   params: AuctionIdStageKeyParam,
-  responses: { 200: AuctionRaStageResponseRowList },
+  query: stageResponsesListQuerySchema,
+  responses: { 200: AuctionRaStageResponseRowList, 400: { description: "Invalid query.", schema: ErrorBody } },
 });
 
 r.get("/:auctionId/ra-stages/:stageKey/responses/:bidderId", {

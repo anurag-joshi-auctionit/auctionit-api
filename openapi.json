@@ -7260,10 +7260,52 @@
         ]
       },
       "AuctionRaStageResponseRowList": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/AuctionRaStageResponseRow"
-        }
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuctionRaStageResponseRow"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "Total rows matching the filters (all pages)."
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "invited": {
+                "type": "integer"
+              },
+              "submitted": {
+                "type": "integer"
+              },
+              "shortlisted": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "invited",
+              "submitted",
+              "shortlisted"
+            ],
+            "description": "Whole-stage tallies, unaffected by search and filters."
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize",
+          "summary"
+        ]
       },
       "AuctionRaStageResponseRow": {
         "type": "object",
@@ -38825,7 +38867,7 @@
           "Auctions – RA Stages"
         ],
         "summary": "List a stage's bidder responses",
-        "description": "**Access:** login required.\n- Requires any of: `auctions.read`, `auction.ra-stages.write`.",
+        "description": "Paginated, searchable (bidder name), filterable (responseStatus, reviewStatus) and sortable. Defaults to submittedAt ascending, unsubmitted last.\n\n**Access:** login required.\n- Requires any of: `auctions.read`, `auction.ra-stages.write`.",
         "security": [
           {
             "bearerAuth": []
@@ -38867,6 +38909,86 @@
             "required": true,
             "name": "stageKey",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "invited",
+                "draft",
+                "submitted"
+              ]
+            },
+            "required": false,
+            "name": "responseStatus",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "shortlisted",
+                "rejected",
+                "under_review"
+              ]
+            },
+            "required": false,
+            "name": "reviewStatus",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bidderName",
+                "status",
+                "submittedAt"
+              ]
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "required": false,
+            "name": "sortOrder",
+            "in": "query"
           }
         ],
         "responses": {
@@ -38881,11 +39003,11 @@
             }
           },
           "400": {
-            "description": "Invalid input.",
+            "description": "Invalid query.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorBody"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             }

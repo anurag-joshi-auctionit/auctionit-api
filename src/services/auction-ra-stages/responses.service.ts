@@ -1,5 +1,5 @@
 import { formatUtcNow } from "../../shared/date.js";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, isNull, sql, count } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { auctionRaStageQuestions, auctionRaStages } from "../../db/schema/auction-ra-stages.js";
 import {
@@ -17,7 +17,11 @@ import type { AuctionRaStageKey } from "../../db/schema/question-templates.js";
 import { enteredBefore } from "../../lib/auction-ra-stages/carry-forward.js";
 import { auctionRaStageInvitedBidders } from "../../db/schema/auction-ra-stage-invitations.js";
 import { getSignedDownloadUrl } from "../../lib/r2.js";
-import type { SetStageDecisionInput } from "../../lib/auction-ra-stages/schemas.js";
+import type {
+  SetStageDecisionInput,
+  StageResponsesListParams,
+} from "../../lib/auction-ra-stages/schemas.js";
+import { clampPagination, combineConditions } from "../list-query.js";
 import { requireReverseAuction, requireEditableReverseAuction, requirePublishedReverseAuction } from "./auction-context.js";
 import { ensureStagesExist, nextEnabledStageKey } from "./dto.js";
 import { AuctionRaStageNotFoundError } from "./errors.js";
@@ -31,6 +35,16 @@ export type StageResponseRowDto = {
   requiredAnswered: number;
   isShortlisted: boolean | null;
   rejectionReason: string | null;
+};
+
+export type StageResponsesPageDto = {
+  items: StageResponseRowDto[];
+  /** Rows matching the search/filters — what pagination runs over. */
+  total: number;
+  page: number;
+  pageSize: number;
+  /** Whole-stage tallies, independent of search/filters, for the stage cards. */
+  summary: { invited: number; submitted: number; shortlisted: number };
 };
 
 export type StageAnswerFileDto = {
@@ -156,7 +170,8 @@ export const auctionRaStagesResponsesService = {
   async listResponses(
     auctionId: number,
     stageKey: AuctionRaStageKey,
-  ): Promise<StageResponseRowDto[]> {
+    opts: StageResponsesListParams,
+  ): Promise<StageResponsesPageDto> {
     await requireReverseAuction(auctionId);
     const { stage } = await getStageOrThrow(auctionId, stageKey);
 
@@ -166,21 +181,73 @@ export const auctionRaStagesResponsesService = {
       .where(eq(auctionRaStageQuestions.auctionRaStageId, stage.id));
     const requiredQuestionIds = new Set(questionRows.filter((q) => q.required).map((q) => q.id));
 
-    const responseRows = await db
-      .select({
-        id: auctionRaStageResponses.id,
-        bidderId: auctionRaStageResponses.bidderId,
-        bidderName: bidders.companyName,
-        status: auctionRaStageResponses.status,
-        submittedAt: auctionRaStageResponses.submittedAt,
-        isShortlisted: auctionRaStageResponses.isShortlisted,
-        rejectionReason: auctionRaStageResponses.rejectionReason,
-      })
-      .from(auctionRaStageResponses)
-      .innerJoin(bidders, eq(bidders.id, auctionRaStageResponses.bidderId))
-      .where(eq(auctionRaStageResponses.auctionRaStageId, stage.id));
+    const stageScope = eq(auctionRaStageResponses.auctionRaStageId, stage.id);
+    const search = opts.search?.trim();
+    const where = combineConditions([
+      stageScope,
+      search ? ilike(bidders.companyName, `%${search.replace(/[%_\\]/g, "\\$&")}%`) : undefined,
+      opts.responseStatus ? eq(auctionRaStageResponses.status, opts.responseStatus) : undefined,
+      opts.reviewStatus
+        ? and(
+            eq(auctionRaStageResponses.status, "submitted"),
+            opts.reviewStatus === "under_review"
+              ? isNull(auctionRaStageResponses.isShortlisted)
+              : eq(auctionRaStageResponses.isShortlisted, opts.reviewStatus === "shortlisted"),
+          )
+        : undefined,
+    ]);
 
-    if (responseRows.length === 0) return [];
+    const { page, pageSize, offset } = clampPagination(opts.page, opts.pageSize);
+    const dir = (opts.sortOrder ?? "asc") === "desc" ? desc : asc;
+    const sortBy = opts.sortBy ?? "submittedAt";
+    const primaryOrder =
+      sortBy === "bidderName"
+        ? dir(bidders.companyName)
+        : sortBy === "status"
+          ? dir(auctionRaStageResponses.status)
+          : // Not-yet-submitted bidders have no timestamp: keep them last either way.
+            sql`${auctionRaStageResponses.submittedAt} ${sql.raw(dir === desc ? "DESC" : "ASC")} NULLS LAST`;
+
+    const [[totalRow], [summaryRow], responseRows] = await Promise.all([
+      db
+        .select({ total: count() })
+        .from(auctionRaStageResponses)
+        .innerJoin(bidders, eq(bidders.id, auctionRaStageResponses.bidderId))
+        .where(where),
+      db
+        .select({
+          invited: count(),
+          submitted: sql<number>`count(*) filter (where ${auctionRaStageResponses.status} = 'submitted')`,
+          shortlisted: sql<number>`count(*) filter (where ${auctionRaStageResponses.isShortlisted} = true)`,
+        })
+        .from(auctionRaStageResponses)
+        .where(stageScope),
+      db
+        .select({
+          id: auctionRaStageResponses.id,
+          bidderId: auctionRaStageResponses.bidderId,
+          bidderName: bidders.companyName,
+          status: auctionRaStageResponses.status,
+          submittedAt: auctionRaStageResponses.submittedAt,
+          isShortlisted: auctionRaStageResponses.isShortlisted,
+          rejectionReason: auctionRaStageResponses.rejectionReason,
+        })
+        .from(auctionRaStageResponses)
+        .innerJoin(bidders, eq(bidders.id, auctionRaStageResponses.bidderId))
+        .where(where)
+        // bidderId breaks ties so paging is stable.
+        .orderBy(primaryOrder, asc(auctionRaStageResponses.bidderId))
+        .limit(pageSize)
+        .offset(offset),
+    ]);
+
+    const summary = {
+      invited: Number(summaryRow?.invited ?? 0),
+      submitted: Number(summaryRow?.submitted ?? 0),
+      shortlisted: Number(summaryRow?.shortlisted ?? 0),
+    };
+    const total = Number(totalRow?.total ?? 0);
+    if (responseRows.length === 0) return { items: [], total, page, pageSize, summary };
 
     // Submitted responses answer from the live tables, everything else from the
     // draft tables, so both are counted and attributed per response.
@@ -210,7 +277,7 @@ export const auctionRaStagesResponsesService = {
     ]);
     const answerRows = [...liveAnswerRows, ...draftAnswerRows];
 
-    return responseRows.map((row) => {
+    const items = responseRows.map((row) => {
       const answers = answerRows.filter((a) => a.responseId === row.id);
       return {
         bidderId: row.bidderId,
@@ -223,6 +290,7 @@ export const auctionRaStagesResponsesService = {
         rejectionReason: row.rejectionReason ?? null,
       };
     });
+    return { items, total, page, pageSize, summary };
   },
 
   async getResponseDetail(
