@@ -1,12 +1,18 @@
 import { formatUtcNow } from "../../shared/date.js";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNotNull, ne, or } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { auctionRaStageQuestions, auctionRaStages } from "../../db/schema/auction-ra-stages.js";
+import { auctionRaStageInvitedBidders } from "../../db/schema/auction-ra-stage-invitations.js";
 import { auctionRaStageResponses } from "../../db/schema/auction-ra-stage-responses.js";
 import {
   AUCTION_RA_STAGE_KEYS,
   type AuctionRaStageKey,
 } from "../../db/schema/question-templates.js";
+import {
+  stageToggleBlock,
+  type StageToggleReason,
+} from "../../lib/auction-ra-stages/stage-toggle-gate.js";
+import type { AuctionRaStageAuctionContext } from "./auction-context.js";
 
 export type AuctionRaStageQuestionDto = {
   id: string;
@@ -16,6 +22,20 @@ export type AuctionRaStageQuestionDto = {
   required: boolean;
   options: { value: string }[];
   fileUpload: { allowedFileTypes: string[]; maxFileSizeMb: number | null };
+};
+
+/**
+ * Whether this stage's enabled flag can still be flipped, and why not. Decided
+ * by the same `stageToggleBlock` the write path enforces, so the admin never
+ * has to re-derive the rule — it just renders the reason it is given.
+ */
+export type AuctionRaStageToggleDto = {
+  canEnable: boolean;
+  canDisable: boolean;
+  blockedReason: StageToggleReason | null;
+  invitedCount: number;
+  draftCount: number;
+  submittedCount: number;
 };
 
 export type AuctionRaStageDto = {
@@ -29,6 +49,7 @@ export type AuctionRaStageDto = {
   closedAt: string | null;
   questions: AuctionRaStageQuestionDto[];
   lineItems: [];
+  toggle: AuctionRaStageToggleDto;
 };
 
 export type AuctionRaStagesDto = Record<AuctionRaStageKey, AuctionRaStageDto>;
@@ -64,6 +85,80 @@ export async function isStageLocked(stageId: number): Promise<boolean> {
   return !!row;
 }
 
+export type StageBidderCounts = {
+  invitedCount: number;
+  draftCount: number;
+  submittedCount: number;
+};
+
+export const EMPTY_STAGE_BIDDER_COUNTS: StageBidderCounts = {
+  invitedCount: 0,
+  draftCount: 0,
+  submittedCount: 0,
+};
+
+/**
+ * How many bidders sit in each of the given stages, by response status.
+ *
+ * Scoped per stage on purpose: a bidder who submitted RFP must never be the
+ * reason RFQ cannot be skipped. An `invited` row counts only while the bidder's
+ * invitation is still active, so a stale row can never deadlock a disable.
+ */
+export async function stageBidderCountsByStageId(
+  auctionId: number,
+  stageIds: number[],
+): Promise<Map<number, StageBidderCounts>> {
+  const counts = new Map<number, StageBidderCounts>(
+    stageIds.map((id) => [id, { ...EMPTY_STAGE_BIDDER_COUNTS }]),
+  );
+  if (stageIds.length === 0) return counts;
+
+  const rows = await db
+    .select({
+      stageId: auctionRaStageResponses.auctionRaStageId,
+      status: auctionRaStageResponses.status,
+      total: count(),
+    })
+    .from(auctionRaStageResponses)
+    .leftJoin(
+      auctionRaStageInvitedBidders,
+      and(
+        eq(auctionRaStageInvitedBidders.auctionId, auctionId),
+        eq(auctionRaStageInvitedBidders.bidderId, auctionRaStageResponses.bidderId),
+        eq(auctionRaStageInvitedBidders.isActive, true),
+      ),
+    )
+    .where(
+      and(
+        inArray(auctionRaStageResponses.auctionRaStageId, stageIds),
+        or(
+          ne(auctionRaStageResponses.status, "invited"),
+          isNotNull(auctionRaStageInvitedBidders.id),
+        ),
+      ),
+    )
+    .groupBy(auctionRaStageResponses.auctionRaStageId, auctionRaStageResponses.status);
+
+  for (const row of rows) {
+    const entry = counts.get(row.stageId);
+    if (!entry) continue;
+    if (row.status === "invited") entry.invitedCount = row.total;
+    else if (row.status === "draft") entry.draftCount = row.total;
+    else if (row.status === "submitted") entry.submittedCount = row.total;
+  }
+  return counts;
+}
+
+/** True once the auction itself has begun — the stage flow is history by then. */
+export function hasBiddingStarted(
+  ctx: Pick<AuctionRaStageAuctionContext, "auctionStartsAt">,
+  now = new Date(),
+): boolean {
+  if (!ctx.auctionStartsAt) return false;
+  const startsAt = new Date(ctx.auctionStartsAt).getTime();
+  return Number.isNaN(startsAt) ? false : now.getTime() >= startsAt;
+}
+
 /** Creates any missing rfi/rfp/rfq rows for the auction, then returns all three. */
 export async function ensureStagesExist(
   auctionId: number,
@@ -96,11 +191,20 @@ export async function ensureStagesExist(
   return db.select().from(auctionRaStages).where(eq(auctionRaStages.auctionId, auctionId));
 }
 
-export async function loadStagesDto(auctionId: number): Promise<AuctionRaStagesDto> {
+/**
+ * `ctx` is threaded in rather than re-fetched: every caller already loaded it
+ * through one of the `require*ReverseAuction` guards, and the toggle rules need
+ * the auction's own status and start time.
+ */
+export async function loadStagesDto(
+  auctionId: number,
+  ctx: Pick<AuctionRaStageAuctionContext, "auctionStatus" | "auctionStartsAt">,
+): Promise<AuctionRaStagesDto> {
   const rows = await ensureStagesExist(auctionId);
   const ids = rows.map((r) => r.id);
+  const biddingStarted = hasBiddingStarted(ctx);
 
-  const [questionRows, submittedRows] = await Promise.all([
+  const [questionRows, submittedRows, bidderCounts] = await Promise.all([
     ids.length
       ? db
           .select()
@@ -119,12 +223,17 @@ export async function loadStagesDto(auctionId: number): Promise<AuctionRaStagesD
             ),
           )
       : [],
+    stageBidderCountsByStageId(auctionId, ids),
   ]);
 
   const lockedStageIds = new Set(submittedRows.map((r) => r.stageId));
 
   const result = {} as AuctionRaStagesDto;
   for (const row of rows) {
+    const counts = bidderCounts.get(row.id) ?? EMPTY_STAGE_BIDDER_COUNTS;
+    const facts = { auctionStatus: ctx.auctionStatus, biddingStarted, ...counts };
+    const enableBlock = stageToggleBlock(facts, true);
+    const disableBlock = stageToggleBlock(facts, false);
     result[row.stageKey] = {
       key: row.stageKey,
       enabled: row.enabled,
@@ -138,6 +247,14 @@ export async function loadStagesDto(auctionId: number): Promise<AuctionRaStagesD
         .filter((q) => q.auctionRaStageId === row.id)
         .map(questionRowToDto),
       lineItems: [],
+      toggle: {
+        canEnable: enableBlock == null,
+        canDisable: disableBlock == null,
+        // The reason that applies to the move this stage can actually make:
+        // a stage that is on can only be turned off, and vice versa.
+        blockedReason: row.enabled ? disableBlock : enableBlock,
+        ...counts,
+      },
     };
   }
   return result;
@@ -193,12 +310,7 @@ export function earliestEnabledStageKey(
   return null;
 }
 
-/** Earliest enabled stage that is not closed — the best default entry for new invitations. */
-export function earliestOpenStageKey(
-  rows: { stageKey: AuctionRaStageKey; enabled: boolean; status: string }[],
-): AuctionRaStageKey | null {
-  for (const key of AUCTION_RA_STAGE_KEYS) {
-    if (rows.some((r) => r.stageKey === key && r.enabled && r.status !== "closed")) return key;
-  }
-  return null;
-}
+// There is deliberately no `earliestOpenStageKey` here: a plain invite enters
+// at the first ENABLED stage and is refused when that stage has closed, rather
+// than sliding bidders into the next open one behind the admin's back. The
+// admin mirrors that distinction for its own copy, not for routing.

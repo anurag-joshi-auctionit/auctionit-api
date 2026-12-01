@@ -51,11 +51,18 @@ export const auctionRaStagesPromotionService = {
     const stageRows = await ensureStagesExist(auctionId);
 
     const targetStage = stageRows.find((r) => r.stageKey === targetStageKey);
-    if (!targetStage || !targetStage.enabled) {
-      throw new AuctionRaStageValidationError(
-        AuctionRaStagesErrorMessages.CARRY_FORWARD_STAGE_NOT_ENABLED,
-      );
+    if (!targetStage) {
+      throw new AuctionRaStageValidationError(AuctionRaStagesErrorMessages.STAGE_NOT_FOUND);
     }
+
+    // Checked before the source lookup so a target that is skipped, closed or
+    // unconfigured says so, rather than reporting whatever is wrong upstream.
+    await assertStageReadyForEntry(targetStage, auctionId, {
+      notEnabled: AuctionRaStagesErrorMessages.CARRY_FORWARD_STAGE_NOT_ENABLED,
+      closed: AuctionRaStagesErrorMessages.CARRY_FORWARD_TARGET_CLOSED,
+      notPublished: AuctionRaStagesErrorMessages.CARRY_FORWARD_TARGET_NOT_PUBLISHED,
+      notConfigured: AuctionRaStagesErrorMessages.CARRY_FORWARD_TARGET_NOT_CONFIGURED,
+    });
 
     const sourceStageKey = previousEnabledStageKey(stageRows, targetStageKey);
     const sourceStage = sourceStageKey
@@ -66,11 +73,6 @@ export const auctionRaStagesPromotionService = {
         AuctionRaStagesErrorMessages.CARRY_FORWARD_NO_PREVIOUS_STAGE,
       );
     }
-
-    await assertStageReadyForEntry(targetStage, auctionId, {
-      notPublished: AuctionRaStagesErrorMessages.CARRY_FORWARD_TARGET_NOT_PUBLISHED,
-      notConfigured: AuctionRaStagesErrorMessages.CARRY_FORWARD_TARGET_NOT_CONFIGURED,
-    });
 
     // Shortlisted in the source stage AND still actively invited to the auction:
     // a withdrawn bidder is never carried forward.

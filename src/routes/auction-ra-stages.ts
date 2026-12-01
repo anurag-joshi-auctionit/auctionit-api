@@ -242,6 +242,33 @@ router.delete(
   },
 );
 
+router.delete(
+  "/:auctionId/ra-stages/:stageKey/invited-bidders/:bidderId",
+  requireAnyPermission(["auction.ra-stages.write"]),
+  async (req, res, next) => {
+    const auctionId = parseAuctionId(req.params.auctionId);
+    const stageKey = parseStageKey(req.params.stageKey);
+    const bidderId = parseBidderId(req.params.bidderId);
+    if (auctionId === null || stageKey === null || bidderId === null) {
+      res.status(400).json({ error: "Invalid auction id, stage key or bidder id." });
+      return;
+    }
+    const userId = req.user?.id ?? 1;
+    try {
+      await auctionRaStagesInvitationsService.removeFromStage(
+        auctionId,
+        stageKey,
+        bidderId,
+        userId,
+      );
+      res.json({ ok: true });
+    } catch (e) {
+      if (handleError(e, res)) return;
+      next(e);
+    }
+  },
+);
+
 router.get(
   "/:auctionId/ra-stages/:stageKey/responses",
   requireAnyPermission(["auctions.read", "auction.ra-stages.write"]),

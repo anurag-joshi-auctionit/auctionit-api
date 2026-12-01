@@ -7,6 +7,10 @@ import { auctionRaStages } from "../../db/schema/auction-ra-stages.js";
 import { bidders } from "../../db/schema/bidders.js";
 import { materials } from "../../db/schema/materials.js";
 import { users } from "../../db/schema/users.js";
+import {
+  AUCTION_RA_STAGE_KEYS,
+  type AuctionRaStageKey,
+} from "../../db/schema/question-templates.js";
 import type { InviteBiddersInput } from "../../lib/auction-ra-stages/schemas.js";
 import { blockedBidderIdsForClient } from "../../lib/bidders/blocked-for-client.js";
 import { AuctionRaStagesErrorMessages, AuctionRaStagesValidationMessages } from "../../messages/auction-ra-stages/messages.js";
@@ -30,6 +34,10 @@ export type InvitableBidderDto = {
   bidderId: number;
   companyName: string;
   materials: string[];
+  /** The bidder's location, so the invite dialog can filter on it client-side
+   * — its Locations picker is multi-select, which the single-value query
+   * parameter can't express. */
+  city: string | null;
 };
 
 export type InvitedBidderDto = {
@@ -81,6 +89,7 @@ export const auctionRaStagesInvitationsService = {
         id: bidders.id,
         companyName: bidders.companyName,
         materials: bidders.materials,
+        city: bidders.city,
       })
       .from(bidders)
       .where(and(...conditions));
@@ -101,6 +110,7 @@ export const auctionRaStagesInvitationsService = {
       bidderId: r.id,
       companyName: r.companyName,
       materials: r.materials.map((id) => materialLabelById.get(id) ?? `#${id}`),
+      city: r.city ?? null,
     }));
   },
 
@@ -190,6 +200,11 @@ export const auctionRaStagesInvitationsService = {
   async invite(auctionId: number, input: InviteBiddersInput, userId: number): Promise<void> {
     await requireEditableReverseAuction(auctionId);
     const stageRows = await ensureStagesExist(auctionId);
+    // A plain invite always enters at the FIRST enabled stage, even when that
+    // stage has closed — it does not quietly fall through to the next open one.
+    // Entering later means skipping a stage's qualification, which the admin
+    // has to choose deliberately by picking an entry stage (Advanced invite).
+    // The gate below turns a closed first stage into "reopen it, or choose".
     const entryStage = input.entryStage ?? earliestEnabledStageKey(stageRows);
     if (!entryStage) {
       throw new AuctionRaStageValidationError(
@@ -203,6 +218,8 @@ export const auctionRaStagesInvitationsService = {
       );
     }
     await assertStageReadyForEntry(entryStageRow, auctionId, {
+      notEnabled: AuctionRaStagesErrorMessages.ENTRY_STAGE_NOT_ENABLED,
+      closed: AuctionRaStagesErrorMessages.ENTRY_STAGE_CLOSED,
       notPublished: AuctionRaStagesErrorMessages.ENTRY_STAGE_NOT_PUBLISHED,
       notConfigured: AuctionRaStagesErrorMessages.ENTRY_STAGE_NOT_CONFIGURED,
     });
@@ -330,6 +347,105 @@ export const auctionRaStagesInvitationsService = {
                 stageIds.map((r) => r.id),
               ),
               inArray(auctionRaStageResponses.status, ["invited", "draft"]),
+            ),
+          );
+      }
+    });
+  },
+
+  /**
+   * Takes one bidder out of one stage, leaving the rest of their auction alone.
+   *
+   * `withdraw` is auction-wide and refuses anyone who has submitted anywhere,
+   * which makes it useless for clearing a stage: a bidder who submitted RFP and
+   * was then carried forward into RFQ could never be removed from RFQ, so RFQ
+   * could never be skipped. This is the narrow door that keeps that reachable.
+   */
+  async removeFromStage(
+    auctionId: number,
+    stageKey: AuctionRaStageKey,
+    bidderId: number,
+    userId: number,
+  ): Promise<void> {
+    await requireEditableReverseAuction(auctionId);
+    const stageRows = await ensureStagesExist(auctionId);
+    const stage = stageRows.find((r) => r.stageKey === stageKey);
+    if (!stage) {
+      throw new AuctionRaStageValidationError(AuctionRaStagesErrorMessages.STAGE_NOT_FOUND);
+    }
+
+    const [response] = await db
+      .select({ id: auctionRaStageResponses.id, status: auctionRaStageResponses.status })
+      .from(auctionRaStageResponses)
+      .where(
+        and(
+          eq(auctionRaStageResponses.auctionRaStageId, stage.id),
+          eq(auctionRaStageResponses.bidderId, bidderId),
+        ),
+      )
+      .limit(1);
+    if (!response) {
+      throw new AuctionRaStageValidationError(
+        AuctionRaStagesErrorMessages.BIDDER_NOT_INVITED,
+      );
+    }
+    if (response.status === "submitted") {
+      throw new AuctionRaStageValidationError(
+        AuctionRaStagesErrorMessages.CANNOT_REMOVE_SUBMITTED_STAGE_RESPONSE,
+      );
+    }
+
+    const now = formatUtcNow();
+    await db.transaction(async (tx) => {
+      await tx
+        .delete(auctionRaStageResponses)
+        .where(eq(auctionRaStageResponses.id, response.id));
+
+      // What is left of this bidder's presence in the auction decides whether
+      // the invitation itself survives, and where it should now point.
+      const remaining = await tx
+        .select({ stageKey: auctionRaStages.stageKey })
+        .from(auctionRaStageResponses)
+        .innerJoin(
+          auctionRaStages,
+          eq(auctionRaStages.id, auctionRaStageResponses.auctionRaStageId),
+        )
+        .where(
+          and(
+            eq(auctionRaStages.auctionId, auctionId),
+            eq(auctionRaStageResponses.bidderId, bidderId),
+          ),
+        );
+
+      if (remaining.length === 0) {
+        await tx
+          .update(auctionRaStageInvitedBidders)
+          .set({ isActive: false, withdrawnAt: now, withdrawnBy: userId })
+          .where(
+            and(
+              eq(auctionRaStageInvitedBidders.auctionId, auctionId),
+              eq(auctionRaStageInvitedBidders.bidderId, bidderId),
+              eq(auctionRaStageInvitedBidders.isActive, true),
+            ),
+          );
+        return;
+      }
+
+      // The invitation's entryStage is what the bidder's own stage list reads,
+      // so it must never point at a stage they have just left.
+      const earliestRemaining = AUCTION_RA_STAGE_KEYS.find((key) =>
+        remaining.some((r) => r.stageKey === key),
+      );
+      if (earliestRemaining) {
+        await tx
+          .update(auctionRaStageInvitedBidders)
+          .set({ entryStage: earliestRemaining })
+          .where(
+            and(
+              eq(auctionRaStageInvitedBidders.auctionId, auctionId),
+              eq(auctionRaStageInvitedBidders.bidderId, bidderId),
+              eq(auctionRaStageInvitedBidders.isActive, true),
+              eq(auctionRaStageInvitedBidders.entryStage, stageKey),
             ),
           );
       }

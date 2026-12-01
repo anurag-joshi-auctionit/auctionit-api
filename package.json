@@ -55,6 +55,8 @@
     "seed:backfill-standing-materials": "tsx src/db/seed/seed-backfill-standing-materials.ts",
     "seed:bidder-exemptions": "tsx src/db/seed/seed-bidder-exemptions.ts",
     "seed:live-auction": "tsx src/db/seed/seed-live-auction.ts",
+    "seed:ra-stage-auction": "tsx src/db/seed/seed-ra-stage-auction.ts",
+    "seed:ra-stage-auction:clean": "tsx src/db/seed/seed-ra-stage-auction-clean.ts",
     "seed:live-proxy-auction": "tsx src/db/seed/seed-live-proxy-auction.ts",
     "seed:live-reverse-proxy-auction": "tsx src/db/seed/seed-live-reverse-proxy-auction.ts",
     "live:load-harness": "tsx src/scripts/live-load-harness.ts",

@@ -21,6 +21,28 @@ const AuctionRaStageQuestion = z
   })
   .openapi("AuctionRaStageQuestion");
 
+export const AuctionRaStageToggle = z
+  .object({
+    canEnable: z.boolean(),
+    canDisable: z.boolean(),
+    blockedReason: z
+      .enum([
+        "auction_not_editable",
+        "auction_started",
+        "enable_requires_draft_auction",
+        "disable_has_submitted",
+        "disable_has_draft",
+        "disable_has_invited",
+      ])
+      .nullable()
+      .openapi({ description: "Why the move this stage can actually make — turning it off if it is on, on if it is off — is refused. Null when it is allowed." }),
+    invitedCount: z.number(),
+    draftCount: z.number(),
+    submittedCount: z.number(),
+  })
+  .openapi({ description: "Whether this stage's enabled flag can still be flipped. Counts are for this stage alone, so a bidder sitting in another stage never blocks it." })
+  .openapi("AuctionRaStageToggle");
+
 export const AuctionRaStage = z
   .object({
     key: z.enum(["rfi", "rfp", "rfq"]),
@@ -36,6 +58,7 @@ export const AuctionRaStage = z
     lineItems: z
       .array(z.unknown())
       .openapi({ description: "Always empty — RFQ line items are read from the auction's real lots instead." }),
+    toggle: AuctionRaStageToggle,
   })
   .openapi("AuctionRaStage");
 
@@ -107,6 +130,10 @@ export const AuctionRaStageInvitableBidder = z
     bidderId: z.number().int(),
     companyName: z.string(),
     materials: z.array(z.string()),
+    city: z
+      .string()
+      .nullable()
+      .openapi({ description: "The bidder's location, for filtering the invite list by several locations at once." }),
   })
   .openapi("AuctionRaStageInvitableBidder");
 

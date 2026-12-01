@@ -123,6 +123,17 @@ r.delete("/:auctionId/ra-stages/invited-bidders/:bidderId", {
   responses: { 200: OkBody },
 });
 
+r.delete("/:auctionId/ra-stages/:stageKey/invited-bidders/:bidderId", {
+  summary: "Remove an invited bidder from one stage",
+  description:
+    "Takes the bidder out of this stage alone, leaving their other stages untouched — unlike withdrawal, which is auction-wide and refuses anyone who has submitted anywhere. Refused once the bidder has submitted to this stage. If no stages remain, the auction invitation is deactivated; otherwise its entry stage moves to the earliest stage the bidder still occupies. This is how a stage holding carried-forward bidders is cleared so it can be skipped.",
+  params: AuctionIdStageKeyBidderIdParam,
+  responses: {
+    200: OkBody,
+    400: { description: "Bidder is not in this stage, or has already submitted to it.", schema: ValidationErrorBody },
+  },
+});
+
 r.get("/:auctionId/ra-stages/:stageKey/responses", {
   summary: "List a stage's bidder responses",
   params: AuctionIdStageKeyParam,

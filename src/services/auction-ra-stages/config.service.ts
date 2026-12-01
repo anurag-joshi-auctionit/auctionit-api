@@ -6,8 +6,20 @@ import { type AuctionRaStageKey } from "../../db/schema/question-templates.js";
 import { auctions } from "../../db/schema/auctions.js";
 import { clients } from "../../db/schema/clients.js";
 import type { SaveStagesConfigInput } from "../../lib/auction-ra-stages/schemas.js";
+import { AuctionRaStageToggleMessages } from "../../messages/auction-ra-stages/messages.js";
+import { stageToggleBlock } from "../../lib/auction-ra-stages/stage-toggle-gate.js";
 import { requireReverseAuction, requireEditableReverseAuction } from "./auction-context.js";
-import { ensureStagesExist, isStageLocked, loadStagesDto, type AuctionRaStagesDto } from "./dto.js";
+import {
+  EMPTY_STAGE_BIDDER_COUNTS,
+  ensureStagesExist,
+  hasBiddingStarted,
+  loadStagesDto,
+  stageBidderCountsByStageId,
+  type AuctionRaStagesDto,
+} from "./dto.js";
+import { AuctionRaStageValidationError } from "./errors.js";
+import { runRaStageLifecycleSync } from "./lifecycle-tick.service.js";
+import { STAGE_LABEL } from "./stage-entry.js";
 
 export type ActiveRaAuctionDto = {
   auctionId: number;
@@ -55,8 +67,8 @@ export const auctionRaStagesConfigService = {
   },
 
   async getStages(auctionId: number): Promise<AuctionRaStagesDto> {
-    await requireReverseAuction(auctionId);
-    return loadStagesDto(auctionId);
+    const ctx = await requireReverseAuction(auctionId);
+    return loadStagesDto(auctionId, ctx);
   },
 
   async saveConfig(
@@ -64,23 +76,60 @@ export const auctionRaStagesConfigService = {
     input: SaveStagesConfigInput,
     userId: number,
   ): Promise<AuctionRaStagesDto> {
-    await requireEditableReverseAuction(auctionId);
+    const ctx = await requireEditableReverseAuction(auctionId);
     const rows = await ensureStagesExist(auctionId);
     const now = formatUtcNow();
 
-    for (const row of rows) {
-      // Stages are locked once a bidder has submitted — skip those.
-      if (await isStageLocked(row.id)) continue;
+    // The settings sheet posts all three keys every time, so only the stages
+    // whose value actually moves are gated — re-saving an untouched form must
+    // never fail on a stage the admin did not ask to change.
+    const changes = rows
+      .map((row) => ({ row, enabled: input.enabledKeys.includes(row.stageKey) }))
+      .filter(({ row, enabled }) => enabled !== row.enabled);
+    if (changes.length === 0) return loadStagesDto(auctionId, ctx);
 
-      const enabled = input.enabledKeys.includes(row.stageKey);
-      if (enabled === row.enabled) continue;
+    const counts = await stageBidderCountsByStageId(
+      auctionId,
+      changes.map(({ row }) => row.id),
+    );
+    const biddingStarted = hasBiddingStarted(ctx);
 
-      await db
-        .update(auctionRaStages)
-        .set({ enabled, updatedAt: now, updatedBy: userId })
-        .where(eq(auctionRaStages.id, row.id));
+    for (const { row, enabled } of changes) {
+      const blocked = stageToggleBlock(
+        {
+          auctionStatus: ctx.auctionStatus,
+          biddingStarted,
+          ...(counts.get(row.id) ?? EMPTY_STAGE_BIDDER_COUNTS),
+        },
+        enabled,
+      );
+      if (blocked) {
+        // Refused out loud, not skipped: a silent no-op left the toggle
+        // snapping back with nothing to explain it.
+        throw new AuctionRaStageValidationError(
+          AuctionRaStageToggleMessages[blocked](
+            STAGE_LABEL[row.stageKey],
+            counts.get(row.id)?.invitedCount ?? 0,
+          ),
+        );
+      }
     }
 
-    return loadStagesDto(auctionId);
+    await db.transaction(async (tx) => {
+      for (const { row, enabled } of changes) {
+        await tx
+          .update(auctionRaStages)
+          .set({ enabled, updatedAt: now, updatedBy: userId })
+          .where(eq(auctionRaStages.id, row.id));
+      }
+    });
+
+    // Statuses are machine-owned and every lifecycle statement filters on
+    // `enabled`, so a stage just switched on keeps `draft` until the next
+    // sweep. Without this, inviting right after enabling fails for up to 30s
+    // with "the entry stage must be published first".
+    await runRaStageLifecycleSync({ auctionId });
+
+    return loadStagesDto(auctionId, ctx);
   },
 };

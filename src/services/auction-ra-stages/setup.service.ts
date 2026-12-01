@@ -15,6 +15,37 @@ import {
 } from "./dto.js";
 import { AuctionRaStageValidationError } from "./errors.js";
 import { runRaStageLifecycleSync } from "./lifecycle-tick.service.js";
+import { STAGE_LABEL } from "./stage-entry.js";
+
+/**
+ * Where a stage's Ends At is allowed to land. Stages run one after another and
+ * all of them before bidding, so a stage may not outlast the next enabled
+ * stage's start, nor the auction's own.
+ *
+ * Both rules matter most on the reopen path: pushing a closed stage's Ends At
+ * out is the sanctioned way to take late bidders, and it used to be able to
+ * swallow the following stage — the auction-start check was skipped entirely
+ * whenever a next stage existed, so nothing bounded it at all.
+ */
+function assertEndsAtWithinFlow(
+  endsAt: Date,
+  nextStage: { stageKey: AuctionRaStageKey; startsAt: string | null } | null,
+  auctionStartsAt: string,
+): void {
+  if (nextStage?.startsAt && endsAt.getTime() > new Date(nextStage.startsAt).getTime()) {
+    throw new AuctionRaStageValidationError(
+      AuctionRaStagesValidationMessages.ENDS_AT_AFTER_NEXT_STAGE_STARTS(
+        STAGE_LABEL[nextStage.stageKey],
+      ),
+    );
+  }
+  const auctionStart = new Date(auctionStartsAt);
+  if (!Number.isNaN(auctionStart.getTime()) && endsAt.getTime() >= auctionStart.getTime()) {
+    throw new AuctionRaStageValidationError(
+      AuctionRaStagesValidationMessages.ENDS_AT_AFTER_AUCTION_START,
+    );
+  }
+}
 
 export const auctionRaStagesSetupService = {
   async saveStageSetup(
@@ -40,19 +71,14 @@ export const auctionRaStagesSetupService = {
       }
       const nextKey = nextEnabledStageKey(rows, stageKey);
       const nextStage = nextKey ? rows.find((r) => r.stageKey === nextKey) : null;
-      if (!nextStage) {
-        const auctionStartsAt = new Date(ctx.auctionStartsAt);
-        if (endsAt.getTime() >= auctionStartsAt.getTime()) {
-          throw new AuctionRaStageValidationError(AuctionRaStagesValidationMessages.ENDS_AT_AFTER_AUCTION_START);
-        }
-      }
+      assertEndsAtWithinFlow(endsAt, nextStage ?? null, ctx.auctionStartsAt);
       const now = formatUtcNow();
       await db
         .update(auctionRaStages)
         .set({ endsAt: input.endsAt, updatedAt: now, updatedBy: userId })
         .where(eq(auctionRaStages.id, stage.id));
       await runRaStageLifecycleSync({ auctionId });
-      return loadStagesDto(auctionId);
+      return loadStagesDto(auctionId, ctx);
     }
 
     const startsAt = new Date(input.startsAt);
@@ -71,14 +97,7 @@ export const auctionRaStagesSetupService = {
 
     const nextKey = nextEnabledStageKey(rows, stageKey);
     const nextStage = nextKey ? rows.find((r) => r.stageKey === nextKey) : null;
-    if (!nextStage) {
-      const auctionStartsAt = new Date(ctx.auctionStartsAt);
-      if (endsAt.getTime() >= auctionStartsAt.getTime()) {
-        throw new AuctionRaStageValidationError(
-          AuctionRaStagesValidationMessages.ENDS_AT_AFTER_AUCTION_START,
-        );
-      }
-    }
+    assertEndsAtWithinFlow(endsAt, nextStage ?? null, ctx.auctionStartsAt);
 
     const now = formatUtcNow();
     await db.transaction(async (tx) => {
@@ -114,6 +133,6 @@ export const auctionRaStagesSetupService = {
     });
 
     await runRaStageLifecycleSync({ auctionId });
-    return loadStagesDto(auctionId);
+    return loadStagesDto(auctionId, ctx);
   },
 };

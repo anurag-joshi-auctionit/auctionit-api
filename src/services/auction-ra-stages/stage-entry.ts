@@ -4,6 +4,7 @@ import { auctionLots } from "../../db/schema/auction-lots.js";
 import { auctionRaStageQuestions, auctionRaStages } from "../../db/schema/auction-ra-stages.js";
 import type { AuctionRaStageKey } from "../../db/schema/question-templates.js";
 import { users } from "../../db/schema/users.js";
+import { stageEntryStatusBlock } from "../../lib/auction-ra-stages/stage-entry-gate.js";
 import { AuctionRaStageValidationError } from "./errors.js";
 
 export const STAGE_LABEL: Record<AuctionRaStageKey, string> = {
@@ -13,6 +14,8 @@ export const STAGE_LABEL: Record<AuctionRaStageKey, string> = {
 };
 
 export type StageEntryMessages = {
+  notEnabled: string;
+  closed: string;
   notPublished: string;
   notConfigured: string;
 };
@@ -22,17 +25,21 @@ export type StageEntryMessages = {
  * it — whether by a manual invite or by carrying shortlisted bidders forward
  * from the previous stage. Both callers share one copy so the two paths can
  * never drift apart; only the error wording differs, hence `messages`.
+ *
+ * The `enabled`/`status`/window rules live in `stageEntryStatusBlock`, which is
+ * pure and unit-tested; what stays here is the part that needs the database.
+ * Keeping the skipped-stage check in the shared gate is deliberate — it used to
+ * sit in the carry-forward path alone, so an explicit invite could still aim at
+ * a stage the admin had switched off.
  */
 export async function assertStageReadyForEntry(
   stage: typeof auctionRaStages.$inferSelect,
   auctionId: number,
   messages: StageEntryMessages,
 ): Promise<void> {
-  if (stage.status !== "published") {
-    throw new AuctionRaStageValidationError(messages.notPublished);
-  }
-  if (!stage.startsAt || !stage.endsAt) {
-    throw new AuctionRaStageValidationError(messages.notConfigured);
+  const block = stageEntryStatusBlock(stage);
+  if (block) {
+    throw new AuctionRaStageValidationError(messages[block]);
   }
 
   if (stage.stageKey === "rfq") {

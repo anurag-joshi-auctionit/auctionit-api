@@ -7020,6 +7020,9 @@
               ]
             },
             "description": "Always empty — RFQ line items are read from the auction's real lots instead."
+          },
+          "toggle": {
+            "$ref": "#/components/schemas/AuctionRaStageToggle"
           }
         },
         "required": [
@@ -7031,7 +7034,8 @@
           "publishedAt",
           "closedAt",
           "questions",
-          "lineItems"
+          "lineItems",
+          "toggle"
         ]
       },
       "AuctionRaStageQuestion": {
@@ -7096,6 +7100,49 @@
           "fileUpload"
         ]
       },
+      "AuctionRaStageToggle": {
+        "type": "object",
+        "properties": {
+          "canEnable": {
+            "type": "boolean"
+          },
+          "canDisable": {
+            "type": "boolean"
+          },
+          "blockedReason": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "auction_not_editable",
+              "auction_started",
+              "enable_requires_draft_auction",
+              "disable_has_submitted",
+              "disable_has_draft",
+              "disable_has_invited",
+              null
+            ],
+            "description": "Why the move this stage can actually make — turning it off if it is on, on if it is off — is refused. Null when it is allowed."
+          },
+          "invitedCount": {
+            "type": "number"
+          },
+          "draftCount": {
+            "type": "number"
+          },
+          "submittedCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "canEnable",
+          "canDisable",
+          "blockedReason",
+          "invitedCount",
+          "draftCount",
+          "submittedCount"
+        ],
+        "description": "Whether this stage's enabled flag can still be flipped. Counts are for this stage alone, so a bidder sitting in another stage never blocks it."
+      },
       "AuctionRaStageInvitableBidderList": {
         "type": "array",
         "items": {
@@ -7116,12 +7163,18 @@
             "items": {
               "type": "string"
             }
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "description": "The bidder's location, for filtering the invite list by several locations at once."
           }
         },
         "required": [
           "bidderId",
           "companyName",
-          "materials"
+          "materials",
+          "city"
         ]
       },
       "AuctionRaStageInviteFilterOptions": {
@@ -38599,6 +38652,120 @@
           },
           "400": {
             "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in or session expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auctions/{auctionId}/ra-stages/{stageKey}/invited-bidders/{bidderId}": {
+      "delete": {
+        "operationId": "deleteAuctionsByAuctionIdRaStagesByStageKeyInvitedBiddersByBidderId",
+        "tags": [
+          "Auctions – RA Stages"
+        ],
+        "summary": "Remove an invited bidder from one stage",
+        "description": "Takes the bidder out of this stage alone, leaving their other stages untouched — unlike withdrawal, which is auction-wide and refuses anyone who has submitted anywhere. Refused once the bidder has submitted to this stage. If no stages remain, the auction invitation is deactivated; otherwise its entry stage moves to the earliest stage the bidder still occupies. This is how a stage holding carried-forward bidders is cleared so it can be skipped.\n\n**Access:** login required.\n- Requires any of: `auction.ra-stages.write`.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "x-documented": true,
+        "x-permissions": {
+          "anyOf": [
+            [
+              "auction.ra-stages.write"
+            ]
+          ]
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "example": 1
+            },
+            "required": true,
+            "name": "auctionId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rfi",
+                "rfp",
+                "rfq"
+              ]
+            },
+            "required": true,
+            "name": "stageKey",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "required": true,
+            "name": "bidderId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkBody"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bidder is not in this stage, or has already submitted to it.",
             "content": {
               "application/json": {
                 "schema": {

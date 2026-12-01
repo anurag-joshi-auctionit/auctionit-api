@@ -122,6 +122,7 @@ async function requireResponseRow(
       isShortlisted: auctionRaStageResponses.isShortlisted,
       rejectionReason: auctionRaStageResponses.rejectionReason,
       stageId: auctionRaStages.id,
+      stageEnabled: auctionRaStages.enabled,
       stageStatus: auctionRaStages.status,
       startsAt: auctionRaStages.startsAt,
       endsAt: auctionRaStages.endsAt,
@@ -202,6 +203,7 @@ async function requireResponseRow(
   const [stageRow] = await db
     .select({
       stageId: auctionRaStages.id,
+      stageEnabled: auctionRaStages.enabled,
       stageStatus: auctionRaStages.status,
       startsAt: auctionRaStages.startsAt,
       endsAt: auctionRaStages.endsAt,
@@ -212,7 +214,14 @@ async function requireResponseRow(
     .from(auctionRaStages)
     .innerJoin(auctions, eq(auctions.id, auctionRaStages.auctionId))
     .innerJoin(clients, eq(clients.id, auctions.clientId))
-    .where(and(eq(auctionRaStages.auctionId, auctionId), eq(auctionRaStages.stageKey, stageKey)))
+    .where(
+      and(
+        eq(auctionRaStages.auctionId, auctionId),
+        eq(auctionRaStages.stageKey, stageKey),
+        // A stage the admin skipped is not a stage the bidder can walk into.
+        eq(auctionRaStages.enabled, true),
+      ),
+    )
     .limit(1);
 
   if (!stageRow) {
@@ -271,6 +280,9 @@ export async function listMyStageWindows(bidderId: number): Promise<RaStageWindo
       and(
         eq(auctionRaStageResponses.bidderId, bidderId),
         eq(auctions.status, "published"),
+        // Skipped stages are not part of the flow, so they are not the
+        // bidder's business — `listMyInvitations` already filters this way.
+        eq(auctionRaStages.enabled, true),
       ),
     );
 
@@ -531,12 +543,19 @@ async function persistAnswers(
 /** Shared window guard: the bidder may only write while the stage is open. */
 function assertStageWritable(row: {
   responseStatus: AuctionRaStageResponseStatus;
+  stageEnabled: boolean;
   stageStatus: string;
   startsAt: string | null;
   endsAt: string | null;
 }): void {
   if (row.responseStatus === "submitted") {
     throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.ALREADY_SUBMITTED);
+  }
+  // A skipped stage keeps the status it held when it was skipped — the
+  // lifecycle tick only touches enabled rows — so `enabled` has to be asked
+  // first or a disabled stage stays writable for as long as its window lasts.
+  if (!row.stageEnabled) {
+    throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.STAGE_NOT_OPEN);
   }
   if (row.stageStatus !== "published") {
     throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.STAGE_NOT_OPEN);
