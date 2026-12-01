@@ -59,8 +59,6 @@ export const AuctionRaStageToggleMessages: Record<
   auction_not_editable: (stage) =>
     `${stage} can't be changed on a closed or archived auction.`,
   auction_started: (stage) => `${stage} can't be changed — bidding has already started.`,
-  enable_requires_draft_auction: (stage) =>
-    `${stage} can't be turned on while the auction is published — unpublish the auction, set ${stage} up, then publish again.`,
   disable_has_submitted: (stage) =>
     `${stage} can't be skipped — bidders have already submitted responses to it.`,
   disable_has_draft: (stage) =>

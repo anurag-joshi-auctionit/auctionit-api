@@ -2,7 +2,6 @@
 export type StageToggleReason =
   | "auction_not_editable"
   | "auction_started"
-  | "enable_requires_draft_auction"
   | "disable_has_submitted"
   | "disable_has_draft"
   | "disable_has_invited";
@@ -20,11 +19,7 @@ export type StageToggleFacts = {
 /**
  * The one rule for turning a sourcing stage on or off.
  *
- * Enabling is frozen the moment the auction is published: the publish gate
- * checks that every enabled stage is configured, and it only runs at publish
- * time, so a stage switched on afterwards would never face it. Unpublishing is
- * the sanctioned way back.
- *
+ * Enabling is allowed before and after publish (until bidding starts).
  * Disabling stays open after publish — but only while the stage is empty. The
  * counts are deliberately per-stage so the admin can always clear the block by
  * removing those bidders from that one stage.
@@ -43,11 +38,7 @@ export function stageToggleBlock(
     return "auction_started";
   }
 
-  if (next) {
-    return facts.auctionStatus === "published"
-      ? "enable_requires_draft_auction"
-      : null;
-  }
+  if (next) return null;
 
   if (facts.submittedCount > 0) return "disable_has_submitted";
   if (facts.draftCount > 0) return "disable_has_draft";

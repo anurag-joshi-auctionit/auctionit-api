@@ -30,7 +30,6 @@ export const AuctionRaStageToggle = z
       .enum([
         "auction_not_editable",
         "auction_started",
-        "enable_requires_draft_auction",
         "disable_has_submitted",
         "disable_has_draft",
         "disable_has_invited",

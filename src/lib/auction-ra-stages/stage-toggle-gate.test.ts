@@ -16,10 +16,8 @@ describe("stageToggleBlock", () => {
     expect(stageToggleBlock(draftAuction, false)).toBeNull();
   });
 
-  it("refuses to enable a stage once the auction is published", () => {
-    // The publish gate only runs at publish time, so a stage switched on
-    // afterwards would never be checked for configuration.
-    expect(stageToggleBlock(publishedAuction, true)).toBe("enable_requires_draft_auction");
+  it("lets a stage be enabled after the auction is published", () => {
+    expect(stageToggleBlock(publishedAuction, true)).toBeNull();
   });
 
   it("still lets an empty stage be skipped after publish", () => {
