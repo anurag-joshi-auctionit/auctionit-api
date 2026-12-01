@@ -554,6 +554,7 @@ router.post(
           writer.needsReview(outcome.review);
           return;
         }
+        void broadcastSnapshot(id);
         writer.complete(outcome.result);
       });
     } catch (e) {
@@ -638,6 +639,7 @@ router.post(
           body.data.selections,
           (progress) => writer.progress(progress),
         );
+        void broadcastSnapshot(id);
         writer.complete(result);
       });
     } catch (e) {

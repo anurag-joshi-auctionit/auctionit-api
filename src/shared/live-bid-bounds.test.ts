@@ -174,3 +174,34 @@ describe("rank-based own-bid bounds", () => {
     }
   });
 });
+
+describe("an updated SBP drives bids on a no-bid lot", () => {
+  const noBid = (over: Partial<BidBoundsLot> = {}) =>
+    lot({ bidCount: 0, currentBid: 500, startBidPrice: 500, ...over });
+
+  it("forward: first bid floor follows the new SBP", () => {
+    expect(minBidFor(noBid({ startBidPrice: 800, currentBid: 800 }))).toBe(800);
+    expect(manualBidAmountError(noBid({ startBidPrice: 800, currentBid: 800 }), 790)).not.toBeNull();
+    expect(manualBidAmountError(noBid({ startBidPrice: 800, currentBid: 800 }), 800)).toBeNull();
+  });
+
+  it("forward with SBP + increment: floor is new SBP + increment", () => {
+    const l = noBid({ startBidPrice: 800, currentBid: 800, sbpPlusIncrement: true });
+    expect(minBidFor(l)).toBe(810);
+    expect(manualBidAmountError(l, 800)).not.toBeNull();
+    expect(manualBidAmountError(l, 810)).toBeNull();
+  });
+
+  it("reverse: first bid ceiling follows the new SBP", () => {
+    const l = noBid({
+      auctionType: "reverse",
+      startBidPrice: 900,
+      currentBid: 900,
+      bidLimit: 100,
+      sbpPlusIncrement: true,
+    });
+    expect(minBidFor(l)).toBe(890);
+    expect(manualBidAmountError(l, 900)).not.toBeNull();
+    expect(manualBidAmountError(l, 890)).toBeNull();
+  });
+});

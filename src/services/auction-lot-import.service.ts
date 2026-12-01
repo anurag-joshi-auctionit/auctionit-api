@@ -53,6 +53,7 @@ import {
   type ExistingLotByDisplayOrder,
   type PgLotInsertRow,
   type PgLotUpdateRow,
+  pgLotsWithLockedStartBidPrice,
 } from "./auctions-pg.service.js";
 import { AuctionValidationError } from "./auctions.service.js";
 
@@ -212,6 +213,26 @@ async function upsertResolvedLots(params: {
     }
 
     toInsert.push(toLotWriteRow(candidate));
+  }
+
+  // SBP may only change on lots without bids; reject those rows individually.
+  const lockedLotIds = await pgLotsWithLockedStartBidPrice(auctionId, toUpdate);
+  if (lockedLotIds.size > 0) {
+    for (let i = toUpdate.length - 1; i >= 0; i--) {
+      const row = toUpdate[i]!;
+      if (!lockedLotIds.has(row.lotId)) continue;
+      issues.push({
+        rowNumber: row.rowNumber,
+        kind: "error",
+        reason: AuctionsValidationMessages.START_BID_NOT_EDITABLE_WITH_BIDS,
+        fieldErrors: {
+          startBidPrice: [
+            AuctionsValidationMessages.START_BID_NOT_EDITABLE_WITH_BIDS,
+          ],
+        },
+      });
+      toUpdate.splice(i, 1);
+    }
   }
 
   // Soft-withdraw keeps the lot (and its lot number) in the auction, so

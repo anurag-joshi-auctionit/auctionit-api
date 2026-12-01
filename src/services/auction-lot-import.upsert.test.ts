@@ -58,6 +58,7 @@ const {
   parseAuctionLotImportXlsxBufferMock,
   pgBulkInsertLotsMock,
   pgBulkUpdateLotsMock,
+  pgLotsWithLockedStartBidPriceMock,
   pgLoadExistingLotsByDisplayOrderMock,
   pgWithdrawLotsMock,
   pgLoadUomCodeMapMock,
@@ -72,6 +73,7 @@ const {
   parseAuctionLotImportXlsxBufferMock: vi.fn(),
   pgBulkInsertLotsMock: vi.fn(),
   pgBulkUpdateLotsMock: vi.fn(),
+  pgLotsWithLockedStartBidPriceMock: vi.fn(),
   pgLoadExistingLotsByDisplayOrderMock: vi.fn(),
   pgWithdrawLotsMock: vi.fn(),
   pgLoadUomCodeMapMock: vi.fn(),
@@ -109,6 +111,8 @@ vi.mock("./auctions-pg.service.js", async (importOriginal) => {
     ...actual,
     pgBulkInsertLots: (...args: unknown[]) => pgBulkInsertLotsMock(...args),
     pgBulkUpdateLots: (...args: unknown[]) => pgBulkUpdateLotsMock(...args),
+    pgLotsWithLockedStartBidPrice: (...args: unknown[]) =>
+      pgLotsWithLockedStartBidPriceMock(...args),
     pgLoadExistingLotsByDisplayOrder: (...args: unknown[]) =>
       pgLoadExistingLotsByDisplayOrderMock(...args),
     pgWithdrawLots: (...args: unknown[]) => pgWithdrawLotsMock(...args),
@@ -145,6 +149,8 @@ describe("AuctionLotImportService upsert by display order", () => {
     parseAuctionLotImportXlsxBufferMock.mockReset();
     pgBulkInsertLotsMock.mockReset();
     pgBulkUpdateLotsMock.mockReset();
+    pgLotsWithLockedStartBidPriceMock.mockReset();
+    pgLotsWithLockedStartBidPriceMock.mockResolvedValue(new Set());
     pgLoadExistingLotsByDisplayOrderMock.mockReset();
     pgWithdrawLotsMock.mockReset();
     pgLoadUomCodeMapMock.mockReset();
@@ -223,6 +229,39 @@ describe("AuctionLotImportService upsert by display order", () => {
     expect(updated[0]?.lotNumber).toBe("L9");
     expect(updated[0]?.quantity).toBe(50);
     expect(pgWithdrawLotsMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects an SBP change on a lot with bids and leaves the lot untouched", async () => {
+    parseAuctionLotImportXlsxBufferMock.mockResolvedValue({
+      rows: [row(2, { lotNumber: "L1", displayOrder: 1, startBidPrice: 999 })],
+      rowErrors: [],
+    });
+    pgLoadExistingLotsByDisplayOrderMock.mockResolvedValue(
+      new Map([existingLot(10, 1, { lotNumber: "L1" })]),
+    );
+    pgLotsWithLockedStartBidPriceMock.mockResolvedValue(new Set([10]));
+
+    const result = expectImported(
+      await auctionLotImportService.runImportFromBuffer(
+        1,
+        1,
+        Buffer.from(""),
+        1,
+        "2099-06-15",
+      ),
+    );
+
+    expect(result.imported).toBe(0);
+    expect(pgBulkUpdateLotsMock).not.toHaveBeenCalled();
+    // The lot is in the file, so it must not be withdrawn either.
+    expect(pgWithdrawLotsMock).not.toHaveBeenCalled();
+    expect(result.issues).toEqual([
+      expect.objectContaining({
+        rowNumber: 2,
+        kind: "error",
+        reason: AuctionsValidationMessages.START_BID_NOT_EDITABLE_WITH_BIDS,
+      }),
+    ]);
   });
 
   it("inserts a new display order", async () => {

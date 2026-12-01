@@ -738,6 +738,54 @@ export async function pgStopNoBidExtensionLots(
     );
 }
 
+function startBidNotEditableError(): AuctionValidationError {
+  return new AuctionValidationError(
+    AuctionsValidationMessages.START_BID_NOT_EDITABLE_WITH_BIDS,
+    {
+      startBidPrice: [
+        AuctionsValidationMessages.START_BID_NOT_EDITABLE_WITH_BIDS,
+      ],
+    },
+  );
+}
+
+/**
+ * Lots (of `lotIds`) that hold any bid: a live ledger row, an armed proxy, a
+ * sealed-window bid, or a non-zero denormalised `bid_count`. Start bid price is
+ * only editable on lots NOT in this set. Pass `forUpdate` inside a transaction
+ * to lock the lot rows, the same lock `placeBid` takes.
+ */
+export async function pgLotsWithBids(
+  lotIds: number[],
+  executor: Tx | typeof db = db,
+  opts: { forUpdate?: boolean } = {},
+): Promise<Set<number>> {
+  if (lotIds.length === 0) return new Set();
+  const ids = sql.join(
+    lotIds.map((id) => sql`${id}`),
+    sql`, `,
+  );
+  // Lock every requested row first (a WHERE-filtered FOR UPDATE would skip the
+  // no-bid lots, which are exactly the ones a racing bid must not slip past).
+  if (opts.forUpdate) {
+    await executor.execute(
+      sql`SELECT id FROM auction_lots WHERE id IN (${ids}) FOR UPDATE`,
+    );
+  }
+  const res = await executor.execute<{ id: number }>(sql`
+    SELECT l.id
+    FROM auction_lots l
+    WHERE l.id IN (${ids})
+      AND (
+        l.bid_count > 0
+        OR EXISTS (SELECT 1 FROM auction_bids b WHERE b.lot_id = l.id)
+        OR EXISTS (SELECT 1 FROM auction_proxy_bids p WHERE p.lot_id = l.id AND p.is_active = true)
+        OR EXISTS (SELECT 1 FROM auction_sealed_bids sb WHERE sb.lot_id = l.id)
+      )
+  `);
+  return new Set(res.rows.map((r) => r.id));
+}
+
 /** True when any lot on the auction has at least one bid. */
 export async function pgAuctionHasBids(auctionId: number): Promise<boolean> {
   const [row] = await db
@@ -1871,18 +1919,10 @@ export async function pgPatchLot(
     );
   }
 
-  if (
-    existingLot.bidCount > 0 &&
-    Number(body.startBidPrice) !== Number(existingLot.startBidPrice)
-  ) {
-    throw new AuctionValidationError(
-      AuctionsValidationMessages.START_BID_NOT_EDITABLE_WITH_BIDS,
-      {
-        startBidPrice: [
-          AuctionsValidationMessages.START_BID_NOT_EDITABLE_WITH_BIDS,
-        ],
-      },
-    );
+  const sbpChanged =
+    Number(body.startBidPrice) !== Number(existingLot.startBidPrice);
+  if (sbpChanged && (await pgLotsWithBids([lotId])).has(lotId)) {
+    throw startBidNotEditableError();
   }
 
   const existingDisplayOrders = await pgLoadExistingDisplayOrderKeys(
@@ -1934,7 +1974,13 @@ export async function pgPatchLot(
 
   const now = formatUtcNow();
 
-  await db
+  await db.transaction(async (tx) => {
+    // Re-check under the lot lock `placeBid` takes: a bid landing after the
+    // early check above must not be followed by an SBP change.
+    if (sbpChanged && (await pgLotsWithBids([lotId], tx, { forUpdate: true })).has(lotId)) {
+      throw startBidNotEditableError();
+    }
+    await tx
     .update(auctionLots)
     .set({
       lotNumber: body.lotNumber.trim(),
@@ -1960,6 +2006,7 @@ export async function pgPatchLot(
     .where(
       and(eq(auctionLots.auctionId, auctionId), eq(auctionLots.id, lotId)),
     );
+  });
 
   const existingItems = await db
     .select({ id: auctionLotItems.id })
@@ -2908,6 +2955,7 @@ export async function pgReopenLots(
     }
 
     const existingById = new Map(existing.map((r) => [r.id, r]));
+    const lotsWithBids = await pgLotsWithBids(lotIds, tx, { forUpdate: true });
 
     // Uniqueness: new numbers must not collide with each other or with
     // other lots in the auction (active + withdrawn; excluding lots being updated).
@@ -2957,7 +3005,7 @@ export async function pgReopenLots(
       if (
         item.startBidPrice !== undefined &&
         item.startBidPrice !== null &&
-        current.bidCount > 0
+        lotsWithBids.has(item.lotId)
       ) {
         throw new AuctionValidationError(
           AuctionsValidationMessages.START_BID_NOT_EDITABLE_WITH_BIDS,
@@ -2972,7 +3020,7 @@ export async function pgReopenLots(
       if (
         item.startBidPrice !== undefined &&
         item.startBidPrice !== null &&
-        current.bidCount === 0
+        !lotsWithBids.has(item.lotId)
       ) {
         const bidLimitErr = bidLimitVsStartPriceError(
           auction.auctionType,
@@ -2987,7 +3035,7 @@ export async function pgReopenLots(
       }
 
       const startBidPriceForIncrement =
-        current.bidCount === 0 &&
+        !lotsWithBids.has(item.lotId) &&
         item.startBidPrice !== undefined &&
         item.startBidPrice !== null
           ? item.startBidPrice
@@ -3121,7 +3169,7 @@ export async function pgReopenLots(
       if (
         item.startBidPrice !== undefined &&
         item.startBidPrice !== null &&
-        current.bidCount === 0
+        !lotsWithBids.has(item.lotId)
       ) {
         set.startBidPrice = String(item.startBidPrice);
       }
@@ -4293,6 +4341,36 @@ export async function pgBulkInsertLots(
   );
 }
 
+/**
+ * Of the given import rows, the lot ids that hold bids AND whose start bid
+ * price the row would change. Those rows must be rejected.
+ */
+export async function pgLotsWithLockedStartBidPrice(
+  auctionId: number,
+  rows: { lotId: number; startBidPrice: number }[],
+  executor: Tx | typeof db = db,
+  opts: { forUpdate?: boolean } = {},
+): Promise<Set<number>> {
+  if (rows.length === 0) return new Set();
+  const lotIds = rows.map((r) => r.lotId);
+  const withBids = await pgLotsWithBids(lotIds, executor, opts);
+  if (withBids.size === 0) return withBids;
+  const current = await executor
+    .select({ id: auctionLots.id, startBidPrice: auctionLots.startBidPrice })
+    .from(auctionLots)
+    .where(
+      and(eq(auctionLots.auctionId, auctionId), inArray(auctionLots.id, [...withBids])),
+    );
+  const storedById = new Map(current.map((r) => [r.id, Number(r.startBidPrice)]));
+  return new Set(
+    rows
+      .filter(
+        (r) => withBids.has(r.lotId) && storedById.get(r.lotId) !== Number(r.startBidPrice),
+      )
+      .map((r) => r.lotId),
+  );
+}
+
 /** Bulk-update lots for import upsert (masters already resolved). */
 export async function pgBulkUpdateLots(
   auctionId: number,
@@ -4345,10 +4423,16 @@ export async function pgBulkUpdateLots(
   let nextItemId = needsNewItems ? await pgNextLotItemId() : 0;
 
   await db.transaction(async (tx) => {
+    // Backstop for the import's per-row pre-check: a bid may have landed since.
+    const locked = await pgLotsWithLockedStartBidPrice(auctionId, rows, tx, {
+      forUpdate: true,
+    });
+    if (locked.size > 0) throw startBidNotEditableError();
     for (const row of rows) {
       await tx
         .update(auctionLots)
         .set({
+          liveRev: sql`live_rev + 1`,
           lotNumber: row.lotNumber.trim(),
           materialLiftingDays: row.materialLiftingDays ?? null,
           plantLocationId: row.plantLocationId,
