@@ -35,7 +35,7 @@ export function auctionDateIsoForInstant(instant: Date = new Date()): string {
  * New encoding: UTC midnight of the chosen calendar day.
  * Legacy local-midnight values: resolve via IST calendar day.
  */
-function auctionCalendarYmd(auctionDate: string): Ymd | null {
+export function auctionCalendarYmd(auctionDate: string): Ymd | null {
   const d = new Date(auctionDate);
   if (Number.isNaN(d.getTime())) return null;
   if (
@@ -51,6 +51,21 @@ function auctionCalendarYmd(auctionDate: string): Ymd | null {
     };
   }
   return istYmd(d);
+}
+
+/**
+ * Stored `auction_date` (any encoding) → `YYYY-MM-DD`, or null when unparseable.
+ * The one normalizer for "is this the same auction day?": the admin sends IST
+ * midnight, the canonical column holds UTC midnight, and Postgres hands back its
+ * own text format — three spellings of one calendar day.
+ */
+export function auctionCalendarDayKey(
+  value: string | null | undefined,
+): string | null {
+  if (value == null) return null;
+  const ymd = auctionCalendarYmd(value);
+  if (!ymd) return null;
+  return `${ymd.year}-${pad2(ymd.month)}-${pad2(ymd.day)}`;
 }
 
 /**

@@ -20,6 +20,7 @@ import {
   type EntityOptionIdsResult,
 } from "../lib/options-query.js";
 import { ClientsErrorMessages, type ServiceFeeType } from "../messages/clients/messages.js";
+import { detectChanges, sameNumber } from "../lib/field-changes.js";
 import type {
   AuctionSettingsInput,
   ClientsListParams,
@@ -1096,14 +1097,51 @@ export class ClientsService {
     userId: number,
   ): Promise<void> {
     await this.requireClient(clientId);
-    if (await clientHasLiveAuction(clientId)) {
-      throw new ClientLiveAuctionError();
-    }
 
     const window = input.lastBidExtensionWindow;
     const interval = input.lastBidExtensionInterval;
     const max = input.lastBidExtensionCountMax;
     const staggerInterval = input.staggerInterval;
+
+    const [current] = await db
+      .select({
+        auctionPrefix: clients.auctionPrefix,
+        serviceFeeType: clients.serviceFeeType,
+        serviceFeeValue: clients.serviceFeeValue,
+        lastBidExtensionWindow: clients.lastBidExtensionWindow,
+        lastBidExtensionInterval: clients.lastBidExtensionInterval,
+        lastBidExtensionCountMax: clients.lastBidExtensionCountMax,
+        isStaggered: clients.isStaggered,
+        staggerInterval: clients.staggerInterval,
+      })
+      .from(clients)
+      .where(eq(clients.id, clientId))
+      .limit(1);
+
+    // The sheet posts every field it renders, so "is this editable right now?"
+    // has to be asked of what actually moved. Asking it of the request body
+    // refused saves that changed nothing at all.
+    const changed = current
+      ? detectChanges(
+          current,
+          {
+            auctionPrefix: input.auctionPrefix,
+            serviceFeeType: input.serviceFeeType,
+            serviceFeeValue: input.serviceFeeValue,
+            lastBidExtensionWindow: window,
+            lastBidExtensionInterval: interval,
+            lastBidExtensionCountMax: max,
+            isStaggered: input.isStaggered,
+            staggerInterval,
+          },
+          { serviceFeeValue: sameNumber },
+        )
+      : null;
+    if (changed && changed.size === 0) return;
+
+    if (await clientHasLiveAuction(clientId)) {
+      throw new ClientLiveAuctionError();
+    }
 
     await db
       .update(clients)

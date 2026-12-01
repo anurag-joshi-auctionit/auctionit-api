@@ -6,6 +6,7 @@ import {
 } from "../shared/bid-increment-vs-price.js";
 import { bidLimitVsStartPriceError } from "../shared/bid-limit-vs-start.js";
 import { collectLotWriteScheduleErrors, lotEndTimeVsStartError } from "../shared/lot-schedule.js";
+import { sameTimeOfDay } from "./field-changes.js";
 import {
   LOADING_SCOPE_VALUES,
   parseLoadingScope,
@@ -97,6 +98,13 @@ export function createAuctionLotWriteSchema(
   auctionDate?: string | null,
   publishedAt?: string | null,
   raStageMaxEndsAt?: string | null,
+  /**
+   * The lot's persisted times, on a patch. When the submitted times match
+   * them, the schedule is left alone: the lot editor resends every field, and
+   * re-checking an untouched schedule against a `publishedAt` that has since
+   * moved refused edits to unrelated fields like price or quantity.
+   */
+  existingLotTimes?: { lotStartTime: string | null; lotEndTime: string | null } | null,
 ) {
   const label = bidStepLabel(auctionType);
   return z
@@ -177,7 +185,11 @@ export function createAuctionLotWriteSchema(
         .transform((v) => (v == null || v === "" ? null : v)),
     })
     .superRefine((row, ctx) => {
-      if (auctionDate) {
+      const scheduleUnchanged =
+        existingLotTimes != null &&
+        sameTimeOfDay(row.lotStartTime, existingLotTimes.lotStartTime) &&
+        sameTimeOfDay(row.lotEndTime, existingLotTimes.lotEndTime);
+      if (auctionDate && !scheduleUnchanged) {
         const scheduleErrors = collectLotWriteScheduleErrors(
           row.lotStartTime,
           row.lotEndTime,

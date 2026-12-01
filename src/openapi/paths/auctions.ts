@@ -327,13 +327,19 @@ r.patch("/:id", {
     "(`status` back to `published`, `closedAt` cleared, and any stale no-bid-extension state on its lots reset). The consolidated EMD " +
     "amount can only change while the auction is published or closed (not draft/archived), and only while no bidder is attached to any " +
     "lot on the auction (detach everyone first) — unlike a per-range amount, it has no narrower scope to check. `clientId` cannot be " +
-    "changed. Changing no-bid extension settings is synced onto the lots.",
+    "changed. Changing no-bid extension settings is synced onto the lots. " +
+    "Every rule above fires only when the field's value actually changes — resending a field unchanged is a no-op, and a " +
+    "patch in which nothing changed writes nothing at all. " +
+    "`raStageKeys` sets which RA stages stay enabled, applied in the same transaction as the rest of the patch and " +
+    "validated against the auction type this patch leaves behind — so switching `auctionType` to `reverse` and enabling " +
+    "stages in one call works. Setting a non-reverse `auctionType` disables every stage on the auction. A refused stage " +
+    "comes back as a `raStageKeys` field error and nothing is written.",
   params: IdParam,
   body: patchAuctionSchema,
   responses: {
     200: OkBody,
     400: businessError(
-      "Invalid settings, duplicate auction number, auction date change with existing bids, EMD amount change while not published/closed, or while any bidder is attached.",
+      "Invalid settings, duplicate auction number, auction date change with existing bids, EMD amount change while not published/closed, while any bidder is attached, or an RA stage that cannot be toggled.",
     ),
     404: notFound,
   },

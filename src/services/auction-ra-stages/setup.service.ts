@@ -1,5 +1,6 @@
 import { AuctionRaStagesErrorMessages, AuctionRaStagesValidationMessages } from "../../messages/auction-ra-stages/messages.js";
 import { formatUtcNow } from "../../shared/date.js";
+import { sameInstant } from "../../lib/field-changes.js";
 import { eq } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { auctionRaStageQuestions, auctionRaStages } from "../../db/schema/auction-ra-stages.js";
@@ -62,6 +63,14 @@ export const auctionRaStagesSetupService = {
 
     if (locked) {
       // Questions and startsAt are locked — only endsAt may be updated.
+      // A resend of the unchanged value is accepted (the panel posts the whole
+      // stage every time); a real move is refused out loud rather than being
+      // dropped on the floor, which looked like a successful save.
+      if (!sameInstant(input.startsAt, stage.startsAt)) {
+        throw new AuctionRaStageValidationError(
+          AuctionRaStagesErrorMessages.STAGE_LOCKED,
+        );
+      }
       const endsAt = new Date(input.endsAt);
       if (Number.isNaN(endsAt.getTime())) {
         throw new AuctionRaStageValidationError(AuctionRaStagesValidationMessages.ENDS_AT_REQUIRED);

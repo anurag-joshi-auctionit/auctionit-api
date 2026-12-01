@@ -110,11 +110,13 @@ describe("auctionsService.update publishedAt vs existing lot starts", () => {
     pgLotTimesMock.mockResolvedValue([
       { lotStartTime, lotEndTime },
     ]);
+    // The persisted value differs from the one being saved, so this is a real
+    // change: an unchanged resend is now a no-op and writes nothing.
     selectQueue.push([
       {
         status: "draft",
         auctionDate,
-        publishedAt: publishedAtBeforeLotStart,
+        publishedAt: publishedAtAfterLotStart,
         clientId: 7,
       },
     ]);

@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { AuctionRaStageValidationError } from "../services/auction-ra-stages/errors.js";
+import { pgGetLotTimes } from "../services/auctions-pg.service.js";
 import { z } from "zod";
 import { requireAuth, requireAnyPermission } from "../auth/middleware.js";
 import { AUCTION_LOT_IMPORT_MAX_FILE_BYTES } from "../lib/auction-lot-import-constants.js";
@@ -197,6 +199,16 @@ function handleAuctionError(
       return;
     }
     res.status(400).json({ error: err.message });
+    return;
+  }
+  // A patch can carry `raStageKeys`, so a stage refusal surfaces here too.
+  // Without this it fell through to the generic handler as a 500.
+  if (err instanceof AuctionRaStageValidationError) {
+    res
+      .status(400)
+      .json(
+        fieldValidationErrorBody({ raStageKeys: [err.message] }, err.message),
+      );
     return;
   }
   if (err instanceof AuctionLotImportStagingError) {
@@ -808,11 +820,13 @@ router.patch("/:id/lots/:lotId", async (req, res, next) => {
     res.status(404).json({ error: AuctionsErrorMessages.AUCTION_NOT_FOUND });
     return;
   }
+  const existingLotTimes = await pgGetLotTimes(id, lotId);
   const body = createAuctionLotWriteSchema(
     ctx.auctionType,
     ctx.auctionDate,
     ctx.publishedAt,
     ctx.raStageMaxEndsAt,
+    existingLotTimes,
   ).safeParse(req.body);
   if (!body.success) {
     res.status(400).json(zodValidationErrorBody(body.error));

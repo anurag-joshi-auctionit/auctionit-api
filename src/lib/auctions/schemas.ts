@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AUCTION_RA_STAGE_KEYS } from "../../db/schema/question-templates.js";
 import { AuctionsValidationMessages } from "../../messages/auctions/messages.js";
 import { bidStepLabel } from "../../shared/bid-increment-vs-price.js";
 import { parseTimeOfDayString } from "../../shared/time-of-day.js";
@@ -197,6 +198,14 @@ export const patchAuctionSchema = z
     ...sealedBidFields,
     ipAddressRestrictionEnabled: z.boolean().nullable().optional(),
     isRankBased: z.boolean().optional(),
+    /**
+     * RA stages to leave enabled, applied in the same transaction as the rest
+     * of the patch. Carried here rather than on the stages route so that
+     * switching the auction type and its stages is one atomic intent: the
+     * stages route validates against the persisted type, which on a
+     * forward→reverse switch is the value this patch is about to replace.
+     */
+    raStageKeys: z.array(z.enum(AUCTION_RA_STAGE_KEYS)).optional(),
   })
   .superRefine((data, ctx) => {
     if (data.clientId !== undefined) {

@@ -75,6 +75,26 @@ import type {
   StaggerCorrectionBody,
 } from "../lib/auctions/schemas.js";
 import {
+  AUCTION_SETTINGS_GATED_FIELDS,
+  NO_BID_EXTENSION_FIELDS,
+  detectAuctionPatchChanges,
+  type AuctionPatchField,
+} from "../lib/auctions/patch-changes.js";
+import { auctionCalendarDayKey } from "../shared/lot-schedule.js";
+import {
+  disableAllStages,
+  planStageConfig,
+  writeStageConfig,
+  type PlannedStageChange,
+} from "./auction-ra-stages/config.service.js";
+import { loadAuctionRaStageContext } from "./auction-ra-stages/auction-context.js";
+import {
+  sameCalendarDay,
+  sameScalar,
+  sameTimeOfDay,
+  type ChangeSet,
+} from "../lib/field-changes.js";
+import {
   auctionDateIsoForInstant,
   canApproveLots,
   canArchiveAuction,
@@ -327,6 +347,23 @@ export type AuctionsListParams = {
 };
 
 
+/**
+ * Refuse settings edits on a closed auction — but only for fields that actually
+ * moved. Gating on a field merely being in the body meant a form that resends
+ * everything it renders could never be saved at all.
+ */
+export function assertAuctionSettingsFieldsEditable(
+  status: AuctionStatus,
+  changed: ChangeSet<AuctionPatchField>,
+): void {
+  if (canEditAuctionSettingsFields(status)) return;
+  if (changed.any(AUCTION_SETTINGS_GATED_FIELDS)) {
+    throw new AuctionValidationError(
+      AuctionsValidationMessages.AUCTION_SETTINGS_EDIT_REQUIRES_NOT_CLOSED,
+    );
+  }
+}
+
 /** Columns needed to place the sealed-bid window on the schedule gate. */
 const sealedGateColumns = {
   isSealedBid: auctions.isSealedBid,
@@ -356,15 +393,6 @@ type SealedBidSettings = {
   sealedBidEndTime: string | null;
 };
 
-/** Calendar day (YYYY-MM-DD) — the column stores the IST day as UTC midnight. */
-function sealedDateKey(v: string | null): string | null {
-  return v ? v.slice(0, 10) : null;
-}
-
-function sealedTimeKey(v: string | null): string | null {
-  return v ? v.slice(0, 5) : null;
-}
-
 /**
  * Sealed-bid columns to write for a patch, validated against the merged row.
  * Turning sealed-bid off clears the window and sealed-only.
@@ -381,16 +409,18 @@ export function mergeSealedBidPatch(
 ): Partial<SealedBidSettings> {
   // The admin editor resends the sealed fields on every save, so only a value
   // that actually differs counts as a change.
+  // Compared the same way as every other patch field: the day only for the
+  // date (the browser sends IST midnight, the column holds UTC midnight) and
+  // the clock only for the times (the `time` column adds `:ss`).
   const changed =
-    (body.isSealedBid !== undefined && body.isSealedBid !== current.isSealedBid) ||
+    (body.isSealedBid !== undefined &&
+      !sameScalar(body.isSealedBid, current.isSealedBid)) ||
     (body.sealedBidDate !== undefined &&
-      sealedDateKey(body.sealedBidDate) !== sealedDateKey(current.sealedBidDate)) ||
+      !sameCalendarDay(body.sealedBidDate, current.sealedBidDate)) ||
     (body.sealedBidStartTime !== undefined &&
-      sealedTimeKey(body.sealedBidStartTime) !==
-        sealedTimeKey(current.sealedBidStartTime)) ||
+      !sameTimeOfDay(body.sealedBidStartTime, current.sealedBidStartTime)) ||
     (body.sealedBidEndTime !== undefined &&
-      sealedTimeKey(body.sealedBidEndTime) !==
-        sealedTimeKey(current.sealedBidEndTime));
+      !sameTimeOfDay(body.sealedBidEndTime, current.sealedBidEndTime));
   if (!changed) return {};
   if (opts.windowLocked) {
     throw new AuctionValidationError(
@@ -456,7 +486,7 @@ function assertSealedBidSettings(
     );
   }
   const today = auctionDateIsoForInstant(opts.now ?? new Date());
-  if (sealedDateKey(s.sealedBidDate)! < sealedDateKey(today)!) {
+  if (auctionCalendarDayKey(s.sealedBidDate)! < auctionCalendarDayKey(today)!) {
     throw new AuctionValidationError(
       AuctionsValidationMessages.SEALED_BID_WINDOW_START_MUST_BE_FUTURE,
     );
@@ -469,7 +499,7 @@ export function assertSealedDateOnOrBeforeAuctionDate(
   auctionDate: string,
 ) {
   if (!s.isSealedBid || !s.sealedBidDate) return;
-  if (sealedDateKey(s.sealedBidDate)! > sealedDateKey(auctionDate)!) {
+  if (auctionCalendarDayKey(s.sealedBidDate)! > auctionCalendarDayKey(auctionDate)!) {
     const msg = AuctionsValidationMessages.SEALED_BID_DATE_AFTER_AUCTION_DATE;
     throw new AuctionValidationError(msg, { sealedBidDate: [msg] });
   }
@@ -1094,6 +1124,16 @@ export class AuctionsService {
         ...sealedGateColumns,
         clientId: auctions.clientId,
         consolidatedEmdAmount: auctions.consolidatedEmdAmount,
+        // Every column a patch field is compared against. A rule that fires on
+        // a field merely being present refuses saves that changed nothing.
+        auctionNumber: auctions.auctionNumber,
+        auctionType: auctions.auctionType,
+        noBidExtensionInterval: auctions.noBidExtensionInterval,
+        noBidExtensionCountMax: auctions.noBidExtensionCountMax,
+        isNoBidExtension: auctions.isNoBidExtension,
+        isStartBidPricePlusIncrement: auctions.isStartBidPricePlusIncrement,
+        ipAddressRestrictionEnabled: auctions.ipAddressRestrictionEnabled,
+        isRankBased: auctions.isRankBased,
       })
       .from(auctions)
       .where(eq(auctions.id, auctionId))
@@ -1101,7 +1141,31 @@ export class AuctionsService {
     const row = rows[0];
     if (!row) throw new AuctionNotFoundError();
 
-    this.assertAuctionSettingsFieldsEditable(row.status as AuctionStatus, body);
+    // The number is stored with the client prefix and sent without it, so it
+    // has to be resolved before it can be compared with the row at all.
+    let resolvedAuctionNumber: string | null | undefined;
+    if (body.auctionNumber !== undefined) {
+      try {
+        resolvedAuctionNumber = await this.resolveAuctionNumber(
+          row.clientId,
+          body.auctionNumber,
+        );
+      } catch (err) {
+        if (err instanceof AuctionValidationError) throw err;
+        if (err instanceof Error) throw new AuctionValidationError(err.message);
+        throw err;
+      }
+    }
+
+    const { raStageKeys, ...columnBody } = body;
+    const changed = detectAuctionPatchChanges(row, {
+      ...columnBody,
+      ...(body.auctionNumber !== undefined
+        ? { auctionNumber: resolvedAuctionNumber }
+        : {}),
+    });
+
+    assertAuctionSettingsFieldsEditable(row.status as AuctionStatus, changed);
 
     const patch: Partial<typeof auctions.$inferInsert> = {
       updatedAt: formatUtcNow(),
@@ -1109,12 +1173,9 @@ export class AuctionsService {
     };
 
     // clientId is immutable after create — not accepted on patch
-    if (body.auctionNumber !== undefined) {
+    if (changed.has("auctionNumber")) {
       try {
-        patch.auctionNumber = await this.resolveAuctionNumber(
-          row.clientId,
-          body.auctionNumber,
-        );
+        patch.auctionNumber = resolvedAuctionNumber ?? null;
         await this.assertAuctionNumberAvailable(
           row.clientId,
           patch.auctionNumber,
@@ -1128,29 +1189,22 @@ export class AuctionsService {
         throw err;
       }
     }
-    if (body.auctionType !== undefined) patch.auctionType = body.auctionType;
-    if (body.consolidatedEmdAmount !== undefined) {
-      const current =
-        row.consolidatedEmdAmount != null
-          ? Number(row.consolidatedEmdAmount)
-          : null;
-      if (body.consolidatedEmdAmount !== current) {
-        if (!canEditExecutionContent(row.status as AuctionStatus)) {
-          throw new AuctionValidationError(
-            AuctionsValidationMessages.EMD_WRITES_REQUIRE_PUBLISHED,
-          );
-        }
-        await this.assertNoBiddersAttached(auctionId);
+    if (changed.has("auctionType")) patch.auctionType = body.auctionType;
+    if (changed.has("consolidatedEmdAmount")) {
+      if (!canEditExecutionContent(row.status as AuctionStatus)) {
+        throw new AuctionValidationError(
+          AuctionsValidationMessages.EMD_WRITES_REQUIRE_PUBLISHED,
+        );
       }
+      await this.assertNoBiddersAttached(auctionId);
       patch.consolidatedEmdAmount =
         body.consolidatedEmdAmount != null
           ? String(body.consolidatedEmdAmount)
           : null;
     }
     let isReschedulingClosedAuction = false;
-    if (body.auctionDate !== undefined) {
-      const auctionDateChanged = body.auctionDate !== row.auctionDate;
-      if (auctionDateChanged && (await pgAuctionHasBids(auctionId))) {
+    if (changed.has("auctionDate")) {
+      if (await pgAuctionHasBids(auctionId)) {
         throw new AuctionValidationError(
           AuctionsValidationMessages.AUCTION_DATE_EDIT_REQUIRES_NO_BIDS,
           {
@@ -1164,16 +1218,19 @@ export class AuctionsService {
       // Rescheduling a closed (necessarily bid-free, per the check above)
       // auction is a republish: it goes back to published on the new date
       // rather than sitting "closed" with a future date.
-      if (auctionDateChanged && row.status === "closed") {
+      if (row.status === "closed") {
         patch.status = "published";
         patch.closedAt = null;
         isReschedulingClosedAuction = true;
       }
     }
-    if (body.publishedAt !== undefined) {
+    if (changed.has("publishedAt")) {
       patch.publishedAt = body.publishedAt;
     }
-    if (body.publishedAt !== undefined || body.auctionDate !== undefined) {
+    // Only re-validate the window when one of its inputs actually moved.
+    // `assertPublishedAtWindow` requires a future publish time, so running it on
+    // an unchanged resend refused every edit to an auction already published.
+    if (changed.has("publishedAt") || changed.has("auctionDate")) {
       const effectivePublishedAt = patch.publishedAt ?? row.publishedAt;
       const effectiveAuctionDate = patch.auctionDate ?? row.auctionDate;
       if (effectivePublishedAt) {
@@ -1185,16 +1242,16 @@ export class AuctionsService {
         );
       }
     }
-    if (body.noBidExtensionInterval !== undefined) {
+    if (changed.has("noBidExtensionInterval")) {
       patch.noBidExtensionInterval = body.noBidExtensionInterval;
     }
-    if (body.noBidExtensionCountMax !== undefined) {
+    if (changed.has("noBidExtensionCountMax")) {
       patch.noBidExtensionCountMax = body.noBidExtensionCountMax;
     }
-    if (body.isNoBidExtension !== undefined) {
+    if (changed.has("isNoBidExtension")) {
       patch.isNoBidExtension = body.isNoBidExtension;
     }
-    if (body.isStartBidPricePlusIncrement !== undefined) {
+    if (changed.has("isStartBidPricePlusIncrement")) {
       patch.isStartBidPricePlusIncrement = body.isStartBidPricePlusIncrement;
     }
     const sealedPatch = mergeSealedBidPatch(row, body, {
@@ -1220,22 +1277,62 @@ export class AuctionsService {
         patch.auctionDate ?? row.auctionDate,
       );
     }
-    if (body.ipAddressRestrictionEnabled !== undefined) {
+    if (changed.has("ipAddressRestrictionEnabled")) {
       patch.ipAddressRestrictionEnabled = body.ipAddressRestrictionEnabled;
     }
-    if (body.isRankBased !== undefined) patch.isRankBased = body.isRankBased;
+    if (changed.has("isRankBased")) patch.isRankBased = body.isRankBased;
 
-    const noBidSettingsTouched =
-      body.noBidExtensionInterval !== undefined ||
-      body.noBidExtensionCountMax !== undefined ||
-      body.isNoBidExtension !== undefined;
+    // Change-gated, not presence-gated: this re-arms is_no_bid_extension on
+    // active unbid lots and clears their stop metadata, so firing it on an
+    // unrelated settings save silently undid an operator's per-lot stop.
+    const noBidSettingsTouched = changed.any(NO_BID_EXTENSION_FIELDS);
+
+    // Nothing moved: don't bump updated_at, don't re-sync lots, don't write at
+    // all. `patch` always carries updatedAt + updatedBy, so two keys means
+    // empty. This sits after the closed-auction reschedule branch above, which
+    // adds status/closedAt and must still count as a change.
+    const ONLY_AUDIT_COLUMNS = 2;
+    const auctionColumnsChanged =
+      Object.keys(patch).length > ONLY_AUDIT_COLUMNS;
+
+    // RA stages ride along with the patch so that changing the auction type and
+    // its stages is one atomic intent. Validated against the EFFECTIVE type —
+    // the value this patch is about to write — because the stages route reads
+    // the persisted one, which on a forward→reverse switch is still forward.
+    const effectiveAuctionType = patch.auctionType ?? row.auctionType;
+    let plannedStages: PlannedStageChange[] = [];
+    // Moving an auction off `reverse` retires its stages whether or not the
+    // client said anything about them: neither the active-auction listing nor
+    // the lifecycle sweep filters on auction type, so an enabled stage left
+    // behind would keep ticking on a forward auction.
+    const turningOffStages =
+      changed.has("auctionType") && effectiveAuctionType !== "reverse";
+    if (raStageKeys !== undefined && !turningOffStages) {
+      const base = await loadAuctionRaStageContext(auctionId);
+      const stageCtx = {
+        ...base,
+        auctionType: effectiveAuctionType,
+        auctionStatus: (patch.status as string | undefined) ?? base.auctionStatus,
+        auctionDate: patch.auctionDate ?? base.auctionDate,
+      };
+      // Throws before anything is written, so a refused stage leaves the
+      // auction row untouched too.
+      plannedStages = await planStageConfig(stageCtx, raStageKeys);
+    }
+    const stagesChanged = plannedStages.length > 0 || turningOffStages;
+
+    if (!auctionColumnsChanged && !stagesChanged) return;
+
+    // A transaction only where there is more than one statement to keep
+    // together; a lone UPDATE is already atomic.
+    const needsTransaction = sealedFieldsChanged || stagesChanged;
 
     try {
-      if (sealedFieldsChanged) {
-        // Rescheduling the sealed-bid window invalidates any bids placed
-        // under the old one — soft-delete them in the same transaction as
-        // the window change, same shape as "Remove Bid" on auction_bid_logs.
-        await db.transaction(async (tx) => {
+      const runWrites = async (tx: Pick<typeof db, "update">) => {
+        if (sealedFieldsChanged) {
+          // Rescheduling the sealed-bid window invalidates any sealed bids
+          // placed under the old one — soft-delete them in the same
+          // transaction, same shape as "Remove Bid" on auction_bid_logs.
           await tx
             .update(auctionSealedBids)
             .set({
@@ -1249,16 +1346,34 @@ export class AuctionsService {
                 eq(auctionSealedBids.isRemoved, false),
               ),
             );
+        }
+        if (auctionColumnsChanged) {
           await tx.update(auctions).set(patch).where(eq(auctions.id, auctionId));
-        });
+        }
+        if (turningOffStages) {
+          await disableAllStages(auctionId, userId, tx);
+        } else if (plannedStages.length > 0) {
+          await writeStageConfig(plannedStages, userId, tx);
+        }
+      };
+
+      if (needsTransaction) {
+        await db.transaction(runWrites);
       } else {
-        await db.update(auctions).set(patch).where(eq(auctions.id, auctionId));
+        await runWrites(db);
       }
     } catch (err) {
       if (isAuctionNumberUniqueViolation(err)) {
         throw duplicateAuctionNumberError();
       }
       throw err;
+    }
+
+    if (stagesChanged) {
+      // Statuses are machine-owned and every lifecycle statement filters on
+      // `enabled`, so a stage just switched on keeps `draft` until the next
+      // sweep.
+      await runRaStageLifecycleSync({ auctionId });
     }
 
     // Lot create/import snapshots auctions.is_no_bid_extension onto each lot.
@@ -4238,29 +4353,6 @@ export class AuctionsService {
    * status-aware check. Only throws when the patch actually touches one of
    * them while the auction is closed.
    */
-  private assertAuctionSettingsFieldsEditable(
-    status: AuctionStatus,
-    body: PatchAuctionBody,
-  ): void {
-    if (canEditAuctionSettingsFields(status)) return;
-    const gatedFields = [
-      "auctionNumber",
-      "auctionType",
-      "publishedAt",
-      "noBidExtensionInterval",
-      "noBidExtensionCountMax",
-      "isNoBidExtension",
-      "isStartBidPricePlusIncrement",
-      "ipAddressRestrictionEnabled",
-      "isRankBased",
-    ] as const satisfies ReadonlyArray<keyof PatchAuctionBody>;
-    const touched = gatedFields.some((field) => body[field] !== undefined);
-    if (touched) {
-      throw new AuctionValidationError(
-        AuctionsValidationMessages.AUCTION_SETTINGS_EDIT_REQUIRES_NOT_CLOSED,
-      );
-    }
-  }
 
   /**
    * Edits to a published auction no longer unpublish it. A few destructive

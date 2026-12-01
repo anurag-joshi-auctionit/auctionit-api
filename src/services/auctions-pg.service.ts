@@ -3442,6 +3442,22 @@ export async function pgGetAuctionType(
  * the calendar day and, for the lot-start-vs-publishedAt check, the
  * auction's Published At instant).
  */
+/** A lot's persisted times, for deciding whether a patch moves its schedule. */
+export async function pgGetLotTimes(
+  auctionId: number,
+  lotId: number,
+): Promise<{ lotStartTime: string | null; lotEndTime: string | null } | null> {
+  const rows = await db
+    .select({
+      lotStartTime: auctionLots.startTime,
+      lotEndTime: auctionLots.endTime,
+    })
+    .from(auctionLots)
+    .where(and(eq(auctionLots.auctionId, auctionId), eq(auctionLots.id, lotId)))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
 export async function pgGetAuctionLotWriteContext(
   auctionId: number,
 ): Promise<{

@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, ilike, inArray, ne, or, sql, type SQL } from "drizzle-orm";
+import { detectChanges } from "../lib/field-changes.js";
 import {
   ServiceInvoicesErrorMessages,
   ServiceInvoicesValidationMessages,
@@ -1394,10 +1395,15 @@ export const serviceInvoicesService = {
     const existing = await this.get(id);
     if (!existing) throw new ServiceInvoiceNotFoundError();
 
-    const writingInvoiceFields =
-      input.invoiceNumber !== undefined ||
-      input.invoiceDate !== undefined ||
-      input.paymentDueDate !== undefined;
+    // Change-gated, not presence-gated: the accounts form posts all three
+    // fields together, so asking whether they were *sent* refused saves that
+    // only moved the status. `date` columns come back as plain YYYY-MM-DD, so
+    // a scalar compare is exact here.
+    const writingInvoiceFields = detectChanges(existing, {
+      invoiceNumber: input.invoiceNumber,
+      invoiceDate: input.invoiceDate,
+      paymentDueDate: input.paymentDueDate,
+    }).size > 0;
     const changingStatus =
       input.status != null && input.status !== existing.status;
 

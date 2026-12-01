@@ -62,6 +62,11 @@ describe("auctionsService.update no-bid lot sync", () => {
           status: "draft",
           auctionDate: "2026-09-07T00:00:00.000Z",
           clientId: 7,
+          // Persisted state must be off, so enabling is a real change: the lot
+          // re-sync is change-gated now, not fired on every save.
+          isNoBidExtension: false,
+          noBidExtensionInterval: 0,
+          noBidExtensionCountMax: 0,
         },
       ],
       [
@@ -108,6 +113,9 @@ describe("auctionsService.update no-bid lot sync", () => {
           status: "draft",
           auctionDate: "2026-09-07T00:00:00.000Z",
           clientId: 7,
+          isNoBidExtension: true,
+          noBidExtensionInterval: 60,
+          noBidExtensionCountMax: 3,
         },
       ],
       [

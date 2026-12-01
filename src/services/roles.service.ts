@@ -245,26 +245,45 @@ export class RolesService {
         RolesErrorMessages.ROLE_NOT_FOUND,
       );
     }
-    if (
-      role.isAdmin &&
-      updates.some((u) => !u.enabled && isGovernanceKey(u.key))
-    ) {
+    const keys = updates.map((u) => u.key);
+    const permRows = await db
+      .select({
+        id: permissions.id,
+        key: permissions.key,
+        enabled: rolePermissions.enabled,
+      })
+      .from(permissions)
+      .leftJoin(
+        rolePermissions,
+        and(
+          eq(rolePermissions.permissionId, permissions.id),
+          eq(rolePermissions.roleId, roleId),
+        ),
+      )
+      .where(inArray(permissions.key, keys));
+
+    const byKey = new Map(permRows.map((p) => [p.key, p.id]));
+    const storedByKey = new Map(permRows.map((p) => [p.key, p.enabled ?? false]));
+
+    // The matrix posts every permission key on every save, so only the ones
+    // whose value actually moves are gated or written. Testing the submitted
+    // value instead meant a governance key already stored as off on an admin
+    // role refused every unrelated change to that role.
+    const moved = updates.filter(
+      (u) => storedByKey.get(u.key) !== u.enabled && byKey.has(u.key),
+    );
+    if (moved.length === 0) return this.getRolePermissions(roleId);
+
+    if (role.isAdmin && moved.some((u) => !u.enabled && isGovernanceKey(u.key))) {
       throw new RolesServiceError(
         "validation",
         PermissionsValidationMessages.ADMIN_GOVERNANCE_LOCKED,
       );
     }
 
-    const keys = updates.map((u) => u.key);
-    const permRows = await db
-      .select({ id: permissions.id, key: permissions.key })
-      .from(permissions)
-      .where(inArray(permissions.key, keys));
-
-    const byKey = new Map(permRows.map((p) => [p.key, p.id]));
     const now = formatUtcNow();
 
-    for (const u of updates) {
+    for (const u of moved) {
       const permissionId = byKey.get(u.key);
       if (permissionId === undefined) continue;
       await db

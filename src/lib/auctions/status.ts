@@ -2,6 +2,7 @@ import type {
   AuctionScheduleBucket,
   AuctionStatus,
 } from "../../db/schema/auctions.js";
+import { auctionCalendarYmd } from "../../shared/lot-schedule.js";
 
 export type LotTimeInput = {
   lotStartTime: string | null;
@@ -116,25 +117,6 @@ export function auctionDateIsoForInstant(instant: Date = new Date()): string {
   return `${year}-${pad2(month)}-${pad2(day)}T00:00:00.000Z`;
 }
 
-function auctionCalendarYmd(auctionDate: string): Ymd | null {
-  const d = parseAuctionDate(auctionDate);
-  if (Number.isNaN(d.getTime())) return null;
-  // New encoding: UTC midnight of the chosen calendar day.
-  if (
-    d.getUTCHours() === 0 &&
-    d.getUTCMinutes() === 0 &&
-    d.getUTCSeconds() === 0 &&
-    d.getUTCMilliseconds() === 0
-  ) {
-    return {
-      year: d.getUTCFullYear(),
-      month: d.getUTCMonth() + 1,
-      day: d.getUTCDate(),
-    };
-  }
-  // Legacy local-midnight (UTC-shifted) values: resolve via IST calendar day.
-  return istYmd(d);
-}
 
 /**
  * Instant at 00:00 Asia/Kolkata on the auction calendar day.

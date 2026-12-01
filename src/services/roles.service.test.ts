@@ -51,6 +51,9 @@ describe("rolesService.setRolePermissions on admin roles", () => {
 
   it("rejects disabling a governance key", async () => {
     mockSelect([adminRole]);
+    // Stored as enabled, so switching it off is a real change. The rule is
+    // gated on what moves, not on what the matrix happened to post.
+    mockSelect([{ id: 12, key: "roles.write", enabled: true }]);
     const err = await rolesService
       .setRolePermissions(1, [{ key: "roles.write", enabled: false }])
       .catch((e: unknown) => e);
@@ -63,7 +66,8 @@ describe("rolesService.setRolePermissions on admin roles", () => {
 
   it("allows editing other keys and reports governance keys as enabled", async () => {
     mockSelect([adminRole]); // getById
-    mockSelect([{ id: 10, key: "emd.refunds.verify" }]); // permission ids
+    // Stored as enabled; the save switches it off, which is a real change.
+    mockSelect([{ id: 10, key: "emd.refunds.verify", enabled: true }]);
     const values = mockInsert();
     mockSelect([adminRole]); // getRolePermissions → getById
     mockSelect([
@@ -80,6 +84,26 @@ describe("rolesService.setRolePermissions on admin roles", () => {
     );
     const byKey = Object.fromEntries(result.permissions.map((p) => [p.key, p.enabled]));
     expect(byKey).toEqual({ "emd.refunds.verify": false, "roles.write": true });
+  });
+
+  it("accepts a resend of the whole matrix with nothing changed", async () => {
+    // The matrix posts every key on every save. Governance keys stored as off
+    // on an admin role used to refuse the entire save.
+    mockSelect([adminRole]);
+    mockSelect([
+      { id: 10, key: "emd.refunds.verify", enabled: true },
+      { id: 11, key: "roles.write", enabled: false },
+    ]);
+    mockSelect([adminRole]); // getRolePermissions → getById
+    mockSelect([]);
+
+    await expect(
+      rolesService.setRolePermissions(1, [
+        { key: "emd.refunds.verify", enabled: true },
+        { key: "roles.write", enabled: false },
+      ]),
+    ).resolves.toBeDefined();
+    expect(insertMock).not.toHaveBeenCalled();
   });
 });
 
