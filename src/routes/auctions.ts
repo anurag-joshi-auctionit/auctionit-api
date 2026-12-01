@@ -34,6 +34,7 @@ import { handleEmdError } from "../lib/emd/errors.js";
 import {
   broadcastLotDelta,
   broadcastSnapshot,
+  refreshBidderSessions,
 } from "../live/broadcast.js";
 import { entityOptionsQuerySchema, entityOptionIdsQuerySchema } from "../lib/options-query.js";
 import { auctionLotImportService } from "../services/auction-lot-import.service.js";
@@ -1376,7 +1377,9 @@ router.post("/:id/lot-bidder-map/submit", async (req, res, next) => {
   }
   try {
     const userId = req.user?.id ?? 1;
-    res.json(await auctionsService.submitLotBidderMap(id, body.data, userId));
+    const result = await auctionsService.submitLotBidderMap(id, body.data, userId);
+    refreshBidderSessions(id, body.data.rows.map((r) => r.bidderId));
+    res.json(result);
   } catch (e) {
     handleAuctionError(e, res, next);
   }
@@ -1400,7 +1403,9 @@ router.post("/:id/lot-bidder-map/remove", async (req, res, next) => {
   }
   try {
     const userId = req.user?.id ?? 1;
-    res.json(await auctionsService.removeLotBidderMap(id, body.data, userId));
+    const result = await auctionsService.removeLotBidderMap(id, body.data, userId);
+    refreshBidderSessions(id, body.data.bidderIds);
+    res.json(result);
   } catch (e) {
     handleAuctionError(e, res, next);
   }

@@ -105,6 +105,21 @@ export function writeSseEvent(
   write(client, `event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`);
 }
 
+/** Local SSE streams of the given bidders on an auction (this node only). */
+export function sseBidderClients(
+  auctionId: number,
+  bidderIds: Set<number>,
+): { user: SseUser; send: (event: string, payload: unknown) => void }[] {
+  const subs = byRoom.get(auctionPublicRoom(auctionId));
+  if (!subs) return [];
+  return [...subs]
+    .filter((c) => c.user.bidderId != null && bidderIds.has(c.user.bidderId))
+    .map((c) => ({
+      user: c.user,
+      send: (event, payload) => writeSseEvent(c, event, payload),
+    }));
+}
+
 export function addSseClient(opts: {
   res: Response;
   user: SseUser;

@@ -11,14 +11,17 @@ import {
   type SocketUser,
 } from "../live/socket.js";
 import { auctionPublicRoom } from "../live/rooms.js";
-import { ssePublishStanding } from "../live/sse-hub.js";
+import { sseBidderClients, ssePublishStanding } from "../live/sse-hub.js";
 import {
   liveAuctionService,
   projectDeltaForAudience,
   type LiveAuctionSnapshot,
   type LiveLotDelta,
 } from "../services/live-auction.service.js";
-import { resolveAuctionVisibility } from "../live/visibility.js";
+import {
+  invalidateBidderVisibility,
+  resolveAuctionVisibility,
+} from "../live/visibility.js";
 import {
   isPortalClientRole,
   userCanAccessAuction,
@@ -262,4 +265,35 @@ export async function pushJoinSnapshot(
 ): Promise<void> {
   const snapshot = await resolveJoinSnapshot(socket.data.user, auctionId);
   if (snapshot) socket.emit("live:snapshot", snapshot);
+}
+
+/**
+ * Lot–bidder maps changed (attach/detach). Drop the cached lot visibility and
+ * re-send each affected bidder's personalised snapshot, so their open session
+ * gets the right lots and a ledger-derived `yourStatus` (e.g. Outbid) instead
+ * of a shared payload that omits it. Covers this node's sockets and SSE streams.
+ */
+export function refreshBidderSessions(
+  auctionId: number,
+  bidderIds: number[],
+): void {
+  const ids = new Set(bidderIds);
+  if (ids.size === 0) return;
+  for (const id of ids) invalidateBidderVisibility(id);
+  void timedLive(`refreshBidderSessions:${auctionId}`, async () => {
+    const io = getIo();
+    if (io) {
+      const sockets = await io.in(auctionPublicRoom(auctionId)).fetchSockets();
+      for (const raw of sockets) {
+        const s = raw as unknown as LiveSocket;
+        const bidderId = s.data?.user?.bidderId;
+        if (bidderId == null || !ids.has(bidderId)) continue;
+        await pushJoinSnapshot(s, auctionId);
+      }
+    }
+    for (const c of sseBidderClients(auctionId, ids)) {
+      const snapshot = await resolveJoinSnapshot(c.user, auctionId);
+      if (snapshot) c.send("live:snapshot", snapshot);
+    }
+  }).catch((e) => console.error("bidder session refresh failed", e));
 }
