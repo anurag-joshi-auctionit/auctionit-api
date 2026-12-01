@@ -110,6 +110,9 @@ type HoldingLotRow = {
   range_display_order: number | null;
   range_from: string | null;
   range_to: string | null;
+  /** Display-order span of the holding's won lots; the label fallback when there is no range row. */
+  won_from: string | null;
+  won_to: string | null;
   lots_in_range: number;
   lot_id: number;
   lot_number: string | null;
@@ -159,6 +162,8 @@ function holdingLotsSql(bidderId: number) {
            aler.emd_amount AS nominal_amount, a.consolidated_emd_amount AS consolidated_emd,
            aler.display_order AS range_display_order,
            aler.lot_display_order_from AS range_from, aler.lot_display_order_to AS range_to,
+           MIN(al.display_order) OVER (PARTITION BY w.auction_id, w.emd_range_id) AS won_from,
+           MAX(al.display_order) OVER (PARTITION BY w.auction_id, w.emd_range_id) AS won_to,
            COUNT(*) OVER (PARTITION BY w.auction_id, w.emd_range_id)::int AS lots_in_range,
            wl.lot_id, al.lot_number, ${LOT_TITLE_SQL} AS title,
            a.auction_number, a.auction_date, c.company_name AS client_name,
@@ -188,6 +193,12 @@ function holdingLotsSql(bidderId: number) {
     ORDER BY a.auction_date DESC NULLS LAST, w.auction_id DESC,
              al.display_order NULLS LAST, al.id
   `;
+}
+
+function holdingRangeLabel(r: HoldingLotRow): string | null {
+  const from = r.range_from ?? r.won_from;
+  const to = r.range_to ?? r.won_to;
+  return from != null && to != null ? emdRangeLabel(toAmount(from), toAmount(to)) : null;
 }
 
 function toHoldingLot(r: HoldingLotRow): HoldingLot {
@@ -251,10 +262,8 @@ export class EmdReleaseService {
         lotNumber: r.lot_number,
         title: r.title,
         emdRangeId: r.emd_range_id,
-        emdRangeLabel:
-          r.range_from != null && r.range_to != null
-            ? emdRangeLabel(toAmount(r.range_from), toAmount(r.range_to))
-            : null,
+        // Legacy holdings have no range row: describe them by the lots won.
+        emdRangeLabel: holdingRangeLabel(r),
         emdAmount: toAmount(r.nominal_amount ?? r.winning),
         lotsInRange: r.lots_in_range,
         forfeitureOpen: r.forfeiture_open,
