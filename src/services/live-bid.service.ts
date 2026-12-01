@@ -54,7 +54,15 @@ export type BidResult =
       /** Rank-based auctions only: this bidder's own best bid on the lot. */
       yourBid: number | null;
     }
-  | { accepted: false; reason: string };
+  | {
+      accepted: false;
+      reason: string;
+      /**
+       * Set when the rejected bid still moved the lot (an earlier proxy
+       * answered it), so the route can push the new standing to clients.
+       */
+      affectedBidderIds?: AffectedBidderIds;
+    };
 
 export type ProxyResult =
   | {
@@ -339,10 +347,38 @@ export class LiveBidService {
           increment,
           sbpPlusIncrement: lot.sbp_plus_increment_enabled === true,
           direction,
+          rejectLosingPending: true,
         },
         { bidderId: input.bidderId, userId: input.userId, amount, ip },
       );
-      for (const id of settled) affected.add(id);
+      for (const id of settled.affected) affected.add(id);
+
+      // An earlier proxy holds the lot over this bid: the proxy's answer is
+      // already written (txn commits), but the manual bid itself is rejected.
+      if (settled.pendingLost) {
+        const after = await tx.execute<{ winner_bidder_id: number | null }>(sql`
+          SELECT winner_bidder_id FROM auction_lots WHERE id = ${input.lotId}
+        `);
+        const w = after.rows[0]?.winner_bidder_id;
+        if (w != null) affected.add(w);
+        await insertBidLog(tx, {
+          auctionId: input.auctionId,
+          lotId: input.lotId,
+          bidderId: input.bidderId,
+          userId: input.userId,
+          amount,
+          isProxy: false,
+          proxyAmount: null,
+          ip,
+          isAccepted: false,
+          rejectReason: LiveBidMessages.OUTBID_BY_EXISTING_PROXY,
+        });
+        return {
+          accepted: false,
+          reason: LiveBidMessages.OUTBID_BY_EXISTING_PROXY,
+          affectedBidderIds: [...affected],
+        };
+      }
 
       // ---- Anti-sniping auto-extend + lot staggering (per-client config) ----
       const extendResult = await this.maybeExtend(tx, lot, input);
@@ -516,7 +552,7 @@ export class LiveBidService {
         },
         { bidderId: input.bidderId, userId: input.userId, amount, ip },
       );
-      for (const id of settled) affected.add(id);
+      for (const id of settled.affected) affected.add(id);
     } else {
       // A bid that doesn't lead needs no settlement: the leader is unchanged
       // and every other proxy is exhausted. It just takes its rank.
@@ -820,7 +856,7 @@ export class LiveBidService {
           direction,
         },
       );
-      const affected = new Set<number>([input.bidderId, ...settled]);
+      const affected = new Set<number>([input.bidderId, ...settled.affected]);
 
       // Setting/raising a proxy is a bid event too — it can extend the lot.
       const extendResult = await this.maybeExtend(tx, lot, {
@@ -903,9 +939,14 @@ export class LiveBidService {
       increment: number;
       sbpPlusIncrement: boolean;
       direction: BidDirection;
+      /**
+       * Manual `placeBid` only: a pending bid that an earlier proxy outranks
+       * is not a bid — no ledger row, no stats; the proxy just answers it.
+       */
+      rejectLosingPending?: boolean;
     },
     pending?: { bidderId: number; userId: number; amount: number; ip: string | null },
-  ): Promise<AffectedBidderIds> {
+  ): Promise<{ affected: AffectedBidderIds; pendingLost: boolean }> {
     // Bidders this settlement moved — returned so the caller can tell the
     // broadcast exactly whose standing to re-push.
     const affected = new Set<number>();
@@ -1009,7 +1050,15 @@ export class LiveBidService {
       proxy: (typeof proxies)[number] | null;
     };
     const rows: Row[] = [];
-    if (pending) {
+    // Earlier always wins: if a proxy ends up holding the lot over this manual
+    // bid, the manual bid never led — reject it instead of recording a loser.
+    const pendingLost =
+      ctx.rejectLosingPending === true &&
+      !!pending &&
+      !!settlement &&
+      settlement.winnerIsProxy &&
+      settlement.winnerBidderId !== pending.bidderId;
+    if (pending && !pendingLost) {
       rows.push({
         bidderId: pending.bidderId,
         userId: pending.userId,
@@ -1112,7 +1161,7 @@ export class LiveBidService {
         })
         .where(eq(auctionLots.id, ctx.lotId));
     }
-    return [...affected];
+    return { affected: [...affected], pendingLost };
   }
 
   /** Writes a proxy's auto-bid, committed at the proxy's set time. */

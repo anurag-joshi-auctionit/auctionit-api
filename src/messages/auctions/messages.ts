@@ -688,6 +688,8 @@ export const LiveBidMessages = {
   BID_ACCEPTED: "Bid Accepted",
   BID_REJECTED: "Bid Rejected",
   OUTBID: "Outbid",
+  OUTBID_BY_EXISTING_PROXY:
+    "A standing auto-bid already holds this amount. You have been outbid.",
   BID_PLACING: "Placing bid…",
   PLACE_BID_FAILED: "Could not place bid",
   SET_PROXY_FAILED: "Could not set auto-bid",

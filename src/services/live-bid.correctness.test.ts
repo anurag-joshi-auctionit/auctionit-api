@@ -554,6 +554,12 @@ function placeBidLedger(opts: {
     amount: settlement.amount,
     order: winner.id,
   });
+  // A manual bid that an earlier proxy outranks was never a bid: it is
+  // rejected, not recorded as a losing tie.
+  const manualIdx = rows.findIndex(
+    (r) => r.bidderId === opts.manualBidderId && r.order === MANUAL,
+  );
+  if (manualIdx >= 0) rows.splice(manualIdx, 1);
   return {
     rows: ordered(),
     winnerBidderId: settlement.winnerBidderId,
@@ -562,7 +568,7 @@ function placeBidLedger(opts: {
 }
 
 describe("placeBid ledger — earlier always wins", () => {
-  it("equal-max tie: earlier proxy holds the amount, manual recorded as losing", () => {
+  it("equal-max tie: earlier proxy holds the amount, manual rejected (not recorded)", () => {
     // B1 proxy 50000 earlier; B2 manual 50000 → B1 wins at 50000.
     const ledger = placeBidLedger({
       manualBidderId: 2,
@@ -573,10 +579,7 @@ describe("placeBid ledger — earlier always wins", () => {
     });
     expect(ledger.winnerBidderId).toBe(1);
     expect(ledger.winnerAmount).toBe(50_000);
-    expect(ledger.rows).toEqual([
-      { bidderId: 1, amount: 50_000 },
-      { bidderId: 2, amount: 50_000 },
-    ]);
+    expect(ledger.rows).toEqual([{ bidderId: 1, amount: 50_000 }]);
   });
 
   it("earlier proxy above a manual bid matches it rather than adding an increment", () => {
@@ -590,10 +593,7 @@ describe("placeBid ledger — earlier always wins", () => {
     });
     expect(ledger.winnerBidderId).toBe(1);
     expect(ledger.winnerAmount).toBe(3_100);
-    expect(ledger.rows).toEqual([
-      { bidderId: 1, amount: 3_100 },
-      { bidderId: 2, amount: 3_100 },
-    ]);
+    expect(ledger.rows).toEqual([{ bidderId: 1, amount: 3_100 }]);
   });
 
   it("two proxies over a manual bid: the earlier, higher one holds the runner-up's limit", () => {
@@ -614,7 +614,6 @@ describe("placeBid ledger — earlier always wins", () => {
     expect(ledger.rows).toEqual([
       { bidderId: 1, amount: 5_000 },
       { bidderId: 2, amount: 5_000 },
-      { bidderId: 3, amount: 5_000 },
     ]);
   });
 

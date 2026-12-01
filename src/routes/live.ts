@@ -308,6 +308,9 @@ router.post("/auctions/:auctionId/lots/:lotId/bid", requirePortalRole("bidder"),
     });
     if (!result.accepted) {
       res.status(400).json({ error: result.reason });
+      // A proxy answered the rejected bid and moved the lot: push it.
+      if (result.affectedBidderIds)
+        broadcastLotDelta(auctionId, lotId, result.affectedBidderIds);
       return;
     }
     res.json({
