@@ -28,7 +28,15 @@ export const NO_BID_EXTENSION_LEAD_SEC = 1;
  */
 export const NO_BID_EXTENSION_STALENESS_GUARD_SEC = 60;
 
-/** Poll interval for the no-bid engine (ms). */
+/**
+ * Bidding closes this many seconds before a lot's effective end: the last
+ * accepted bid/proxy is at T-1s. The final second is reserved for the
+ * end-of-life resolver (no-bid extend + stagger cascade) so a bid can never
+ * race it. Keep in sync with the clients' LOT_PROCESSING_LEAD_SEC.
+ */
+export const BID_CUTOFF_SEC = 1;
+
+/** Safety-net poll interval for the no-bid engine (ms). The deadline scheduler fires at T0. */
 export const NO_BID_EXTENSION_TICK_MS = 2_000;
 
 /** @deprecated Use NO_BID_EXTENSION_LEAD_SEC */

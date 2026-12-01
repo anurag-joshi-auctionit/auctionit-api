@@ -18,6 +18,7 @@ import {
   type Contender,
 } from "../lib/auctions/proxy-settle.js";
 import { shouldLastBidExtension } from "../lib/auctions/last-bid-extension.js";
+import { BID_CUTOFF_SEC } from "../lib/auctions/no-bid-extension.js";
 import {
   shouldStagger,
 } from "../lib/auctions/stagger.js";
@@ -29,6 +30,8 @@ export type BidStanding = "winning" | "outbid";
 
 export type ExtendResult = {
   extended: boolean;
+  /** Lots whose end moved: the bid's lot plus any stagger-chained lots. */
+  movedLotIds: number[];
 };
 
 /**
@@ -48,6 +51,7 @@ export type BidResult =
       yourStatus: BidStanding;
       rev: number;
       extended: boolean;
+      movedLotIds: number[];
       affectedBidderIds: AffectedBidderIds;
       /** Rank-based auctions only: this bidder's live position on the lot. */
       yourRank: number | null;
@@ -73,6 +77,7 @@ export type ProxyResult =
       yourStatus: BidStanding;
       rev: number;
       extended: boolean;
+      movedLotIds: number[];
       affectedBidderIds: AffectedBidderIds;
       /** Rank-based auctions only: this bidder's live position on the lot. */
       yourRank: number | null;
@@ -269,7 +274,7 @@ export class LiveBidService {
       }>(sql`
         SELECT
           EXTRACT(EPOCH FROM (((a.auction_date::date + l.start_time) AT TIME ZONE 'Asia/Kolkata') - clock_timestamp()))::int AS time_to_start_sec,
-          EXTRACT(EPOCH FROM ((COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata')) - clock_timestamp()))::int AS time_left_sec,
+          EXTRACT(EPOCH FROM ((COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata')) - clock_timestamp()))::float8 AS time_left_sec,
           to_char(COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time)), 'YYYY-MM-DD"T"HH24:MI:SS') AS effective_end
         FROM auction_lots l
         JOIN auctions a ON a.auction_id = l.auction_id
@@ -286,7 +291,9 @@ export class LiveBidService {
       if (lot.time_to_start_sec > 0) {
         return await reject(LiveBidMessages.BIDDING_NOT_STARTED);
       }
-      if (lot.time_left_sec <= 0)
+      // Last bid is accepted at T-1s at the latest (ms precision): the final
+      // second belongs to the end-of-life resolver (no-bid extend / stagger).
+      if (lot.time_left_sec <= BID_CUTOFF_SEC)
         return await reject(LiveBidMessages.BIDDING_TIME_OVER);
 
       // Registered participant (auction-wide or this lot), T&C accepted, IP
@@ -417,6 +424,7 @@ export class LiveBidService {
         yourStatus: standingAfterSettle(row.winner_bidder_id, input.bidderId),
         rev: row.live_rev ?? 0,
         extended: extendResult.extended,
+        movedLotIds: extendResult.movedLotIds,
         affectedBidderIds: [...affected],
         yourRank: null,
         yourBid: null,
@@ -606,6 +614,7 @@ export class LiveBidService {
       yourStatus: standingAfterSettle(row.winner_bidder_id, input.bidderId),
       rev: row.live_rev ?? 0,
       extended: extendResult.extended,
+      movedLotIds: extendResult.movedLotIds,
       affectedBidderIds: [...affected],
       yourRank: mine?.rank ?? null,
       yourBid: mine?.best ?? amount,
@@ -721,7 +730,7 @@ export class LiveBidService {
       }>(sql`
         SELECT
           EXTRACT(EPOCH FROM (((a.auction_date::date + l.start_time) AT TIME ZONE 'Asia/Kolkata') - clock_timestamp()))::int AS time_to_start_sec,
-          EXTRACT(EPOCH FROM ((COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata')) - clock_timestamp()))::int AS time_left_sec,
+          EXTRACT(EPOCH FROM ((COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata')) - clock_timestamp()))::float8 AS time_left_sec,
           to_char(COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time)), 'YYYY-MM-DD"T"HH24:MI:SS') AS effective_end
         FROM auction_lots l
         JOIN auctions a ON a.auction_id = l.auction_id
@@ -736,7 +745,9 @@ export class LiveBidService {
       if (lot.time_to_start_sec > 0) {
         return await reject(LiveBidMessages.BIDDING_NOT_STARTED);
       }
-      if (lot.time_left_sec <= 0)
+      // Last bid is accepted at T-1s at the latest (ms precision): the final
+      // second belongs to the end-of-life resolver (no-bid extend / stagger).
+      if (lot.time_left_sec <= BID_CUTOFF_SEC)
         return await reject(LiveBidMessages.BIDDING_TIME_OVER);
 
       const gateErr = await bidderGateError(tx, {
@@ -910,6 +921,7 @@ export class LiveBidService {
         yourStatus: standingAfterSettle(row.winner_bidder_id, input.bidderId),
         rev: row.live_rev ?? 0,
         extended: extendResult.extended,
+        movedLotIds: extendResult.movedLotIds,
         affectedBidderIds: [...affected],
         yourRank: mine?.rank ?? null,
         yourBid: mine?.best ?? null,
@@ -1239,7 +1251,7 @@ export class LiveBidService {
       userId: number;
     },
   ): Promise<ExtendResult> {
-    const none: ExtendResult = { extended: false };
+    const none: ExtendResult = { extended: false, movedLotIds: [] };
     const inWindow = shouldLastBidExtension({
       isLastBidExtension: lot.is_last_bid_extension,
       lastBidExtensionWindow: lot.last_bid_extension_window,
@@ -1281,17 +1293,19 @@ export class LiveBidService {
     const enabled = lot.is_staggered === true;
     const stagBy = lot.stagger_interval ?? 0;
     const newEndMs = oldEndMs + extendBy * 1000;
+    const movedLotIds = [input.lotId];
     if (shouldStagger(enabled, stagBy) && newEndMs > 0) {
-      await applyCascadeFromAnchor(tx, {
+      const moved = await applyCascadeFromAnchor(tx, {
         auctionId: input.auctionId,
         anchorLotId: input.lotId,
         anchorEndMs: newEndMs,
         enabled,
         intervalSec: stagBy,
       });
+      for (const m of moved) movedLotIds.push(m.lotId);
     }
 
-    return { extended: true };
+    return { extended: true, movedLotIds };
   }
 
   // ---- Watch list -----------------------------------------------------------

@@ -13,7 +13,12 @@ import {
   getActiveAuctionIds,
   setLiveHandlers,
 } from "./live/socket.js";
-import { broadcastSnapshot, pushJoinSnapshot } from "./live/broadcast.js";
+import {
+  broadcastLotDelta,
+  broadcastSnapshot,
+  pushJoinSnapshot,
+} from "./live/broadcast.js";
+import { lotDeadlineScheduler } from "./services/lot-deadline-scheduler.js";
 import { initLiveRedis } from "./live/redis.js";
 import { initSseFanout } from "./live/sse-hub.js";
 import { initLiveTransportConfig } from "./live/transport-config.js";
@@ -159,14 +164,26 @@ void createSocketServer(httpServer).then(async () => {
   // keep running even when NO_BID_EXTENSION_ENABLED is off.
   {
     let running = false;
-    setInterval(() => {
-      if (running) return;
+    let queued = false;
+    const runTick = (): Promise<void> => {
+      // A fire that lands mid-tick is not dropped: it re-runs right after.
+      if (running) {
+        queued = true;
+        return Promise.resolve();
+      }
       running = true;
-      void noBidExtensionService
+      return noBidExtensionService
         .tick(NO_BID_EXTENSION_LEAD_SEC, env.NO_BID_EXTENSION_ENABLED)
         .then((result) => {
-          for (const auctionId of result.auctionIds) {
-            void broadcastSnapshot(auctionId);
+          // Push only the lots whose end moved (extended + stagger-chained) as
+          // lightweight deltas — fast — instead of rebuilding every audience's
+          // full snapshot. Full snapshots stay for auctions that just closed.
+          const moved = new Map<string, [number, number]>();
+          for (const r of [...result.extended, ...result.staggered]) {
+            moved.set(`${r.auctionId}:${r.lotId}`, [r.auctionId, r.lotId]);
+          }
+          for (const [auctionId, lotId] of moved.values()) {
+            broadcastLotDelta(auctionId, lotId);
           }
           for (const auctionId of result.closedAuctionIds) {
             console.log(`auction ${auctionId} auto-closed (bidding ended)`);
@@ -193,8 +210,17 @@ void createSocketServer(httpServer).then(async () => {
         .catch((err) => console.error("lot resolution tick failed", err))
         .finally(() => {
           running = false;
+          // End times may have moved: aim the timer at the new soonest deadline.
+          void lotDeadlineScheduler.rearm();
+          if (queued) {
+            queued = false;
+            void runTick();
+          }
         });
-    }, NO_BID_EXTENSION_TICK_MS);
+    };
+    // Safety-net poll; the deadline scheduler fires the tick at exact T0.
+    setInterval(() => void runTick(), NO_BID_EXTENSION_TICK_MS);
+    lotDeadlineScheduler.start(runTick);
   }
 
   if (env.EMD_SETTLEMENT_ENABLED) {

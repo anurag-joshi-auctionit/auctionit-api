@@ -86,25 +86,35 @@ async function applyCascadePlan(
   plan: CascadePlanItem[],
 ): Promise<StaggeredLot[]> {
   const out: StaggeredLot[] = [];
+  // One statement for the whole chain (was one round trip per lot), so the
+  // cascade cost no longer grows with the number of lots.
+  const values = sql.join(
+    plan.map(
+      (item) =>
+        sql`(${item.lotId}::int, ${new Date(item.newEndsAtMs).toISOString()}::timestamptz, ${new Date(item.oldEndsAtMs).toISOString()}::timestamptz)`,
+    ),
+    sql`, `,
+  );
+  const updated = await tx.execute<{
+    id: number;
+    old_end: string;
+    new_end: string;
+  }>(sql`
+    UPDATE auction_lots l
+    SET extended_end_time = v.new_end,
+        live_rev = l.live_rev + 1,
+        updated_at = now()
+    FROM (VALUES ${values}) AS v(id, new_end, old_end)
+    WHERE l.id = v.id
+    RETURNING l.id,
+      to_char(v.old_end AT TIME ZONE 'Asia/Kolkata',
+              'YYYY-MM-DD"T"HH24:MI:SS') AS old_end,
+      to_char(l.extended_end_time AT TIME ZONE 'Asia/Kolkata',
+              'YYYY-MM-DD"T"HH24:MI:SS') AS new_end
+  `);
+  const byId = new Map(updated.rows.map((r) => [r.id, r]));
   for (const item of plan) {
-    const newIso = new Date(item.newEndsAtMs).toISOString();
-    const oldIso = new Date(item.oldEndsAtMs).toISOString();
-    const updated = await tx.execute<{
-      old_end: string;
-      new_end: string;
-    }>(sql`
-      UPDATE auction_lots
-      SET extended_end_time = ${newIso}::timestamptz,
-          live_rev = live_rev + 1,
-          updated_at = now()
-      WHERE id = ${item.lotId}
-      RETURNING
-        to_char(${oldIso}::timestamptz AT TIME ZONE 'Asia/Kolkata',
-                'YYYY-MM-DD"T"HH24:MI:SS') AS old_end,
-        to_char(extended_end_time AT TIME ZONE 'Asia/Kolkata',
-                'YYYY-MM-DD"T"HH24:MI:SS') AS new_end
-    `);
-    const row = updated.rows[0];
+    const row = byId.get(item.lotId);
     if (!row) continue;
     out.push({
       lotId: item.lotId,

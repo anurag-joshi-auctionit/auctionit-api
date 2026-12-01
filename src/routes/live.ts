@@ -12,10 +12,8 @@ import {
   userCanAccessAuction,
   userCanAccessLot,
 } from "../services/client-scope.js";
-import {
-  broadcastLotDelta,
-  broadcastSnapshot,
-} from "../live/broadcast.js";
+import { broadcastLotDelta } from "../live/broadcast.js";
+import { notifyLotDeadlinesChanged } from "../services/lot-deadline-scheduler.js";
 import { resolveAuctionVisibility } from "../live/visibility.js";
 import { liveSseHandler } from "../live/sse-stream.js";
 import { closeAllSseClients } from "../live/sse-hub.js";
@@ -31,6 +29,22 @@ import {
 import { liveBidService } from "../services/live-bid.service.js";
 import { sealedBidService } from "../services/sealed-bid.service.js";
 import { createRateLimiter } from "../lib/rate-limit.js";
+
+/**
+ * A bid extended its lot (and possibly stagger-chained later lots): push each
+ * moved lot as a lightweight delta (the bid's own lot already gets one, with
+ * standing) and re-aim the deadline timer — no full-auction snapshot rebuild.
+ */
+function pushMovedLots(
+  auctionId: number,
+  bidLotId: number,
+  movedLotIds: number[],
+): void {
+  for (const id of movedLotIds) {
+    if (id !== bidLotId) broadcastLotDelta(auctionId, id);
+  }
+  notifyLotDeadlinesChanged();
+}
 
 const router = Router();
 router.use(requireAuth);
@@ -327,7 +341,7 @@ router.post("/auctions/:auctionId/lots/:lotId/bid", requirePortalRole("bidder"),
     // full snapshot for timer fields — but snapshot alone omits yourStatus, so
     // skipping the delta left the sole winner stuck on Outbid in the bidder UI.
     broadcastLotDelta(auctionId, lotId, result.affectedBidderIds);
-    if (result.extended) void broadcastSnapshot(auctionId);
+    if (result.extended) pushMovedLots(auctionId, lotId, result.movedLotIds);
   } catch (e) {
     next(e);
   }
@@ -528,7 +542,8 @@ router.post(
       });
       // Same as placeBid: delta+standing always; snapshot only when timers move.
       broadcastLotDelta(auctionId, lotId, result.affectedBidderIds);
-      if (result.extended) void broadcastSnapshot(auctionId);
+      if (result.extended)
+        pushMovedLots(auctionId, lotId, result.movedLotIds);
     } catch (e) {
       next(e);
     }
