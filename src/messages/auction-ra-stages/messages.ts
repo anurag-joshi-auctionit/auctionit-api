@@ -9,10 +9,6 @@ export const AuctionRaStagesValidationMessages = {
     "Starts At must be a future date and time — a stage can't be scheduled to open in the past.",
   ENDS_AT_AFTER_AUCTION_START:
     "Ends At must be before the auction starts — every sourcing stage has to finish before bidding begins.",
-  STARTS_AT_BEFORE_PREVIOUS_STAGE_ENDS: (previousStageLabel: string) =>
-    `Starts At must be on or after ${previousStageLabel}'s Ends At — stages run one after another, never at the same time.`,
-  ENDS_AT_AFTER_NEXT_STAGE_STARTS: (nextStageLabel: string) =>
-    `Ends At must be on or before ${nextStageLabel}'s Starts At — stages run one after another, never at the same time.`,
   REJECTION_REASON_REQUIRED: "Reason is required.",
   SELECT_AT_LEAST_ONE_BIDDER: "Select at least one bidder.",
   SELECT_ENTRY_STAGE_REQUIRED: "Select an entry stage for Advanced invite.",
