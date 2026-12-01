@@ -44,7 +44,6 @@ import { bidLimitVsStartPriceError } from "../shared/bid-limit-vs-start.js";
 import { bidIncrementVsPriceError } from "../shared/bid-increment-vs-price.js";
 import {
   collectLotWriteScheduleErrors,
-  isPublishedAtAfterNow,
   isPublishedAtOnOrBeforeAuctionDate,
 } from "../shared/lot-schedule.js";
 import { normalizeDisplayOrderKey } from "../lib/auction-lot-display-order.js";
@@ -506,20 +505,19 @@ export function assertSealedDateOnOrBeforeAuctionDate(
 }
 
 /**
- * publishedAt must be strictly after now and on/before the auction's
- * calendar day (IST) — the same rule the admin form enforces client-side
- * (`refinePublishedAt`), re-checked here since create/update can be reached
- * without going through that form.
+ * publishedAt must be on/before the auction's calendar day (IST) — the same
+ * rule the admin form enforces client-side (`refinePublishedAt`), re-checked
+ * here since create/update can be reached without going through that form.
+ *
+ * It is deliberately NOT required to be in the future. A publish time is a
+ * schedule, not a deadline: an auction published at 11:00 still carries 11:00
+ * once that moment passes, and demanding a future value made every later edit
+ * of the auction impossible for a reason the admin could not act on.
  */
 export function assertPublishedAtWindow(
   publishedAt: string,
   auctionDate: string,
-  opts: { now?: Date } = {},
 ) {
-  if (!isPublishedAtAfterNow(publishedAt, opts.now ?? new Date())) {
-    const msg = AuctionsValidationMessages.PUBLISHED_AT_MUST_BE_FUTURE;
-    throw new AuctionValidationError(msg, { publishedAt: [msg] });
-  }
   if (!isPublishedAtOnOrBeforeAuctionDate(publishedAt, auctionDate)) {
     const msg =
       AuctionsValidationMessages.PUBLISHED_AT_MUST_BE_ON_OR_BEFORE_AUCTION_DATE;
@@ -1228,8 +1226,6 @@ export class AuctionsService {
       patch.publishedAt = body.publishedAt;
     }
     // Only re-validate the window when one of its inputs actually moved.
-    // `assertPublishedAtWindow` requires a future publish time, so running it on
-    // an unchanged resend refused every edit to an auction already published.
     if (changed.has("publishedAt") || changed.has("auctionDate")) {
       const effectivePublishedAt = patch.publishedAt ?? row.publishedAt;
       const effectiveAuctionDate = patch.auctionDate ?? row.auctionDate;
