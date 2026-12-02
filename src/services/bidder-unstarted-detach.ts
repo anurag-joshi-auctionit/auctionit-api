@@ -14,17 +14,17 @@ export type DetachUnstartedResult = {
 
 /** Lot start is still ahead (or unset). Matches the live-bid IST clock. */
 const lotNotStartedSql = sql`(
-  l.start_time IS NULL
+  l.start_at IS NULL
   OR EXTRACT(EPOCH FROM (
-    ((a.auction_date::date + l.start_time) AT TIME ZONE 'Asia/Kolkata')
+    (l.start_at)
     - clock_timestamp()
   )) > 0
 )`;
 
 const lotStartedSql = sql`(
-  l.start_time IS NOT NULL
+  l.start_at IS NOT NULL
   AND EXTRACT(EPOCH FROM (
-    ((a.auction_date::date + l.start_time) AT TIME ZONE 'Asia/Kolkata')
+    (l.start_at)
     - clock_timestamp()
   )) <= 0
 )`;

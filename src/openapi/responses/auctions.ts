@@ -122,9 +122,6 @@ export const AuctionLot = z
     winingAmount: z.number().nullable().openapi({ description: "Winning amount (field name is misspelt in the API)." }),
     lotStartTime: TimeOfDay.nullable(),
     lotEndTime: TimeOfDay.nullable(),
-    lotEffectiveEndTime: TimeOfDay.nullable()
-      .optional()
-      .openapi({ description: "Effective end time including extensions. Only on the single-lot endpoint." }),
     bidIncrement: z.number().nullable(),
     bidLimit: z.number().nullable(),
     isApproved: z.boolean().nullable(),

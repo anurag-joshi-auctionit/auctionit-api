@@ -253,17 +253,14 @@ async function clientHasLiveAuction(clientId: number): Promise<boolean> {
         AND a.is_active = true
         AND a.auction_date::date = (now() AT TIME ZONE 'Asia/Kolkata')::date
         AND COALESCE(
-          (SELECT min(a.auction_date::date + l.start_time) AT TIME ZONE 'Asia/Kolkata'
+          (SELECT min(l.start_at)
              FROM auction_lots l
              WHERE l.auction_id = a.auction_id AND l.is_active) <= now(),
           false
         )
         AND COALESCE(
           (SELECT max(
-             COALESCE(
-               l.extended_end_time,
-               (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata'
-             )
+             l.end_at
            )
              FROM auction_lots l
              WHERE l.auction_id = a.auction_id AND l.is_active) > now(),

@@ -14,7 +14,8 @@ import {
 import { db } from "../db/index.js";
 import { bidDirectionFor } from "../shared/live-bid-bounds.js";
 import { loadRankings, withBidderRanks } from "../lib/auctions/rank.js";
-import { clearLotExtensionState } from "../lib/auctions/clear-lot-extension-state.js";
+import { resetLotExtensionCounters } from "../lib/auctions/reset-lot-extension-counters.js";
+import { shiftAuctionLotsToDate } from "../lib/auctions/lot-times.js";
 import {
   auctionLotBidderMaps,
   auctionLots,
@@ -665,26 +666,18 @@ async function assertLotsHaveWinningForApproval(
 
 /**
  * Latest effective lot end as a real instant (matches Live Monitor /
- * listLive): COALESCE(extended_end_time, auction_date + end_time).
- * Covers no-bid extension, last-bid anti-sniping, and stagger.
+ * listLive): max(end_at). end_at already includes no-bid extension,
+ * last-bid anti-sniping, and stagger.
  * Falls back to end of the auction day (IST) when no ends exist.
  */
 function latestLotEndSql() {
   return sql`COALESCE(
     (
-      SELECT MAX(
-        COALESCE(
-          ${auctionLots.extendedEndTime},
-          (${auctions.auctionDate}::date + ${auctionLots.endTime}) AT TIME ZONE 'Asia/Kolkata'
-        )
-      )
+      SELECT MAX(${auctionLots.endAt})
       FROM ${auctionLots}
       WHERE ${auctionLots.auctionId} = ${auctions.id}
         AND ${auctionLots.isActive} = true
-        AND (
-          ${auctionLots.extendedEndTime} IS NOT NULL
-          OR ${auctionLots.endTime} IS NOT NULL
-        )
+        AND ${auctionLots.endAt} IS NOT NULL
     ),
     ((${auctions.auctionDate}::date + interval '1 day' - interval '1 millisecond') AT TIME ZONE 'Asia/Kolkata')
   )`;
@@ -1321,10 +1314,13 @@ export class AuctionsService {
 
     // A transaction only where there is more than one statement to keep
     // together; a lone UPDATE is already atomic.
-    const needsTransaction = sealedFieldsChanged || stagesChanged;
+    const auctionDateMoved =
+      patch.auctionDate !== undefined && patch.auctionDate !== row.auctionDate;
+    const needsTransaction =
+      sealedFieldsChanged || stagesChanged || auctionDateMoved;
 
     try {
-      const runWrites = async (tx: Pick<typeof db, "update">) => {
+      const runWrites = async (tx: Pick<typeof db, "update" | "execute">) => {
         if (sealedFieldsChanged) {
           // Rescheduling the sealed-bid window invalidates any sealed bids
           // placed under the old one — soft-delete them in the same
@@ -1345,6 +1341,16 @@ export class AuctionsService {
         }
         if (auctionColumnsChanged) {
           await tx.update(auctions).set(patch).where(eq(auctions.id, auctionId));
+        }
+        // Lots carry absolute start_at / end_at: moving the auction date moves
+        // every lot with it, keeping each one's IST time of day.
+        if (auctionDateMoved) {
+          await shiftAuctionLotsToDate(
+            tx,
+            auctionId,
+            row.auctionDate,
+            patch.auctionDate!,
+          );
         }
         if (turningOffStages) {
           await disableAllStages(auctionId, userId, tx);
@@ -1379,11 +1385,11 @@ export class AuctionsService {
       await this.syncLotNoBidExtensionFromAuction(auctionId, userId);
     }
 
-    // A prior no-bid-extension run can leave extended_end_time in the past
-    // (on the old auction_date). Clear it so the new date's scheduled end is
-    // what counts — otherwise the republished auction reads as already ended.
+    // Republishing a rescheduled closed auction starts its lots fresh: the
+    // date shift above moved their times, and the extension counters from the
+    // earlier run would otherwise cap further extensions.
     if (isReschedulingClosedAuction) {
-      await clearLotExtensionState(db, auctionId, "all-active", userId);
+      await resetLotExtensionCounters(db, auctionId, "all-active", userId);
     }
   }
 
@@ -3328,9 +3334,9 @@ export class AuctionsService {
       SELECT a.auction_id AS id, a.status, a.auction_number, a.auction_type,
              a.client_id, c.company_name AS client_name,
              to_char(a.auction_date, 'YYYY-MM-DD') AS auction_date,
-             (SELECT EXTRACT(EPOCH FROM ((min(a.auction_date::date + l.start_time) AT TIME ZONE 'Asia/Kolkata') - now()))::int
+             (SELECT EXTRACT(EPOCH FROM ((min(l.start_at)) - now()))::int
                 FROM auction_lots l WHERE l.auction_id = a.auction_id AND l.is_active) AS first_start_sec,
-             (SELECT EXTRACT(EPOCH FROM ((max(COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata'))) - now()))::int
+             (SELECT EXTRACT(EPOCH FROM ((max(l.end_at)) - now()))::int
                 FROM auction_lots l WHERE l.auction_id = a.auction_id AND l.is_active) AS last_end_sec
       FROM auctions a
       LEFT JOIN clients c ON c.id = a.client_id
@@ -3501,9 +3507,9 @@ export class AuctionsService {
              l.winning_amount,
              l.winner_bidder_id, wb.company_name AS winner_bidder_name,
              l.bid_count, l.bidder_count,
-             to_char(a.auction_date::date + l.start_time, 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
+             to_char(l.start_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
              to_char(
-               COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time)),
+               l.end_at,
                'YYYY-MM-DD"T"HH24:MI:SS'
              ) AS end_time
       FROM auction_lots l
@@ -3557,7 +3563,7 @@ export class AuctionsService {
              c.company_name AS client_name,
              to_char(
                COALESCE(
-                 (SELECT min(a.auction_date::date + l.start_time)
+                 (SELECT min(l.start_at)
                     FROM auction_lots l
                     WHERE l.auction_id = a.auction_id AND l.is_active),
                  a.auction_date
@@ -3587,9 +3593,9 @@ export class AuctionsService {
     }>(sql`
       SELECT l.id, l.lot_number, l.quantity, u.code AS uom,
              l.start_bid_price, l.bid_increment,
-             to_char(a.auction_date::date + l.start_time, 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
+             to_char(l.start_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
              to_char(
-               COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time)),
+               l.end_at,
                'YYYY-MM-DD"T"HH24:MI:SS'
              ) AS end_time
       FROM auction_lots l
@@ -3668,15 +3674,15 @@ export class AuctionsService {
              a.client_id, c.company_name AS client_name,
              to_char(
                COALESCE(
-                 (SELECT min(a.auction_date::date + l.start_time)
+                 (SELECT min(l.start_at)
                     FROM auction_lots l
                     WHERE l.auction_id = a.auction_id AND l.is_active),
                  a.auction_date
                ), 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
              to_char(a.auction_date, 'YYYY-MM-DD') AS auction_date,
-             (SELECT EXTRACT(EPOCH FROM ((min(a.auction_date::date + l.start_time) AT TIME ZONE 'Asia/Kolkata') - now()))::int
+             (SELECT EXTRACT(EPOCH FROM ((min(l.start_at)) - now()))::int
                 FROM auction_lots l WHERE l.auction_id = a.auction_id AND l.is_active) AS first_start_sec,
-             (SELECT EXTRACT(EPOCH FROM ((max(COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata'))) - now()))::int
+             (SELECT EXTRACT(EPOCH FROM ((max(l.end_at)) - now()))::int
                 FROM auction_lots l WHERE l.auction_id = a.auction_id AND l.is_active) AS last_end_sec
       FROM auctions a
       LEFT JOIN clients c ON c.id = a.client_id

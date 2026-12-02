@@ -216,7 +216,7 @@ describe("deriveScheduleBucket", () => {
     ).toBeNull();
   });
 
-  it("stays live when scheduled end passed but extended_end_time is still ahead", () => {
+  it("stays live when the time-of-day end passed but end_at (extended) is still ahead", () => {
     const now = FIXED_NOW;
     const auctionDate = auctionDateIsoForInstant(now);
     const pastStart = new Date(now.getTime() - 7_200_000);
@@ -231,7 +231,7 @@ describe("deriveScheduleBucket", () => {
           {
             lotStartTime: timeOfDayIst(pastStart),
             lotEndTime: timeOfDayIst(pastEnd),
-            lotExtendedEndTime: extendedWall,
+            lotEndAt: extendedWall.replace(" ", "T"),
           },
         ],
         now,
@@ -301,14 +301,29 @@ describe("earliestLotStart / latestLotEnd", () => {
     expect(end?.toISOString()).toBe("2026-07-31T12:30:00.000Z"); // 18:00 IST
   });
 
-  it("prefers extended_end_time over scheduled end_time", () => {
+  it("honours an end_at that spilled past midnight into the next day", () => {
+    const auctionDate = "2026-07-31T00:00:00.000Z";
+    const end = latestLotEnd(
+      [
+        {
+          lotStartTime: "23:00:00",
+          lotEndTime: "00:03:00",
+          lotEndAt: "2026-08-01T00:03:00",
+        },
+      ],
+      auctionDate,
+    );
+    expect(end?.toISOString()).toBe("2026-07-31T18:33:00.000Z"); // 00:03 IST on 1 Aug
+  });
+
+  it("prefers lotEndAt over the end time-of-day", () => {
     const auctionDate = "2026-07-31T00:00:00.000Z";
     const end = latestLotEnd(
       [
         {
           lotStartTime: "10:00:00",
           lotEndTime: "12:00:00",
-          lotExtendedEndTime: "2026-07-31 14:30:00",
+          lotEndAt: "2026-07-31T14:30:00",
         },
       ],
       auctionDate,

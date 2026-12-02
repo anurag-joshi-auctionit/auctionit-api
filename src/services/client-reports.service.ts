@@ -235,9 +235,9 @@ class ClientReportsService {
              l.quantity,
              u.code AS unit,
              l.start_bid_price,
-             to_char((a.auction_date::date + l.start_time), 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
+             to_char(l.start_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
              to_char(
-               COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time)),
+               l.end_at,
                'YYYY-MM-DD"T"HH24:MI:SS'
              ) AS end_time,
              wb.company_name AS winning_bidder,
@@ -318,9 +318,9 @@ class ClientReportsService {
              a.auction_type,
              l.lot_number,
              l.start_bid_price,
-             to_char((a.auction_date::date + l.start_time), 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
+             to_char(l.start_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
              to_char(
-               COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time)),
+               l.end_at,
                'YYYY-MM-DD"T"HH24:MI:SS'
              ) AS end_time,
              b.company_name AS bidder_name,

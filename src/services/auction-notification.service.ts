@@ -88,7 +88,7 @@ async function loadAboutToStartCandidates(
   now: Date,
 ): Promise<AboutToStartCandidate[]> {
   const nowIso = now.toISOString();
-  const earliestStartIst = sql`MIN((${auctions.auctionDate}::date + ${auctionLots.startTime}) AT TIME ZONE 'Asia/Kolkata')`;
+  const earliestStartIst = sql`MIN(${auctionLots.startAt})`;
   const res = await db.execute<{
     auction_id: number;
     auction_number: string | null;
@@ -99,12 +99,12 @@ async function loadAboutToStartCandidates(
       ${auctions.id} AS auction_id,
       ${auctions.auctionNumber} AS auction_number,
       ${auctions.auctionDate} AS auction_date,
-      MIN(${auctionLots.startTime})::text AS earliest_start_time
+      to_char(MIN(${auctionLots.startAt}) AT TIME ZONE 'Asia/Kolkata', 'HH24:MI:SS') AS earliest_start_time
     FROM ${auctions}
     INNER JOIN ${auctionLots}
       ON ${auctionLots.auctionId} = ${auctions.id}
       AND ${auctionLots.isActive} = true
-      AND ${auctionLots.startTime} IS NOT NULL
+      AND ${auctionLots.startAt} IS NOT NULL
     WHERE ${auctions.status} = 'published'
       AND ${auctions.isActive} = true
     GROUP BY ${auctions.id}, ${auctions.auctionNumber}, ${auctions.auctionDate}

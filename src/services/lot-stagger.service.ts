@@ -7,10 +7,7 @@ import {
   type CascadePlanItem,
 } from "../lib/auctions/stagger.js";
 
-const EFFECTIVE_END = sql`COALESCE(
-  l.extended_end_time,
-  (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata'
-)`;
+const EFFECTIVE_END = sql`l.end_at`;
 
 export type StaggeredLot = {
   lotId: number;
@@ -57,7 +54,7 @@ export async function applyCascadeFromAnchor(
     JOIN auctions a ON a.auction_id = l.auction_id
     WHERE l.auction_id = ${opts.auctionId}
       AND l.is_active = true
-      AND l.end_time IS NOT NULL
+      AND l.end_at IS NOT NULL
       -- Reopened lots run on their own end time: never moved by, nor anchoring, the chain.
       AND NOT l.is_reopened
   `);
@@ -101,7 +98,7 @@ async function applyCascadePlan(
     new_end: string;
   }>(sql`
     UPDATE auction_lots l
-    SET extended_end_time = v.new_end,
+    SET end_at = v.new_end,
         live_rev = l.live_rev + 1,
         updated_at = now()
     FROM (VALUES ${values}) AS v(id, new_end, old_end)
@@ -109,7 +106,7 @@ async function applyCascadePlan(
     RETURNING l.id,
       to_char(v.old_end AT TIME ZONE 'Asia/Kolkata',
               'YYYY-MM-DD"T"HH24:MI:SS') AS old_end,
-      to_char(l.extended_end_time AT TIME ZONE 'Asia/Kolkata',
+      to_char(l.end_at AT TIME ZONE 'Asia/Kolkata',
               'YYYY-MM-DD"T"HH24:MI:SS') AS new_end
   `);
   const byId = new Map(updated.rows.map((r) => [r.id, r]));

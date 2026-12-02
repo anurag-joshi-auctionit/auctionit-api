@@ -6,18 +6,18 @@ import type { db } from "../../db/index.js";
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /**
- * Clear a lot's accrued extension state — extended_end_time, the no-bid/
- * last-bid counters, and no-bid stop metadata — so a stale extension from
- * before a schedule change can't silently outlive it. effective_end is
- * COALESCE(extended_end_time, scheduled end) everywhere (no-bid tick,
- * auto-close, live snapshot), so a leftover extended_end_time would
- * otherwise keep winning over a freshly-set start/end time.
+ * Reset a lot's extension counters — the no-bid / last-bid counts and the
+ * no-bid stop metadata — when its schedule is changed by an admin, so the
+ * edited start/end becomes the fresh baseline for further extensions.
  *
- * Pass "all-active" for every active lot in the auction (republishing a
- * rescheduled auction), or a specific lotIds list to touch only the lots
- * whose time actually changed (bulk import onto a live auction).
+ * Extensions move `end_at` in place (there is no separate override column), so
+ * the edited `end_at` is already the effective end; only the counters need
+ * clearing.
+ *
+ * Pass "all-active" for every active lot in the auction, or a lotIds list to
+ * touch only the lots whose time actually changed.
  */
-export async function clearLotExtensionState(
+export async function resetLotExtensionCounters(
   client: typeof db | Tx,
   auctionId: number,
   lotIds: number[] | "all-active",
@@ -30,7 +30,6 @@ export async function clearLotExtensionState(
   await client
     .update(auctionLots)
     .set({
-      extendedEndTime: null,
       lastBidExtensionCount: 0,
       noBidExtensionCount: 0,
       noBidExtensionStoppedAt: null,

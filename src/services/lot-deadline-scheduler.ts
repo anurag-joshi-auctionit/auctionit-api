@@ -22,14 +22,11 @@ export async function msUntilNextLotDeadline(): Promise<number | null> {
   const res = await db.execute<{ ms: string | null }>(sql`
     SELECT (EXTRACT(EPOCH FROM (MIN(e.end_at) - clock_timestamp())) * 1000)::bigint::text AS ms
     FROM (
-      SELECT COALESCE(
-               l.extended_end_time,
-               (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata'
-             ) AS end_at
+      SELECT l.end_at AS end_at
       FROM auction_lots l
       JOIN auctions a ON a.auction_id = l.auction_id
       WHERE l.is_active AND a.is_active AND a.status = 'published'
-        AND l.end_time IS NOT NULL
+        AND l.end_at IS NOT NULL
         AND NOT l.is_reopened
     ) e
     WHERE e.end_at > clock_timestamp()

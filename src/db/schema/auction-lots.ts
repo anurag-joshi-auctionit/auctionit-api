@@ -6,7 +6,6 @@ import {
   numeric,
   pgTable,
   smallint,
-  time,
   timestamp,
   varchar,
 } from "drizzle-orm/pg-core";
@@ -42,8 +41,13 @@ export const auctionLots = pgTable(
     /** Ceiling for forward auctions; floor for reverse (direction-neutral name). */
     bidLimit: numeric("bid_limit", { precision: 18, scale: 2 }),
     displayOrder: numeric("display_order", { precision: 10, scale: 3 }),
-    startTime: time("start_time"),
-    endTime: time("end_time"),
+    // Absolute lot window (timestamptz). The admin UI picks a time of day only;
+    // the API combines it with auctions.auction_date (IST) on write and shifts
+    // both when the auction date changes (see lib/auctions/lot-times.ts).
+    // Extensions (no-bid, last-bid, stagger) move end_at in place, so end_at is
+    // always the effective end — no separate override column.
+    startAt: timestamp("start_at", { withTimezone: true, mode: "string" }),
+    endAt: timestamp("end_at", { withTimezone: true, mode: "string" }),
     plantLocationId: integer("plant_location_id").references(
       () => plantLocations.id,
     ),
@@ -67,10 +71,8 @@ export const auctionLots = pgTable(
     winnerUserId: integer("winner_user_id"),
     winnerBidderId: integer("winner_bidder_id").references(() => bidders.id),
     winningAmount: numeric("winning_amount", { precision: 18, scale: 2 }),
-    // Live anti-sniping: when a bid extends a lot, the effective end time is
-    // stored here (overriding the derived auction_date + end_time). last_bid_extension_count
-    // caps against the client's last_bid_extension_count_max.
-    extendedEndTime: timestamp("extended_end_time", { withTimezone: true, mode: "string" }),
+    // Live anti-sniping: a bid extends end_at; last_bid_extension_count caps
+    // against the client's last_bid_extension_count_max.
     lastBidExtensionCount: integer("last_bid_extension_count").notNull().default(0),
     // No-bid lot extension — per-lot runtime state
     noBidExtensionCount: integer("no_bid_extension_count").notNull().default(0),

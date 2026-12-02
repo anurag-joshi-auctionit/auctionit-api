@@ -234,12 +234,12 @@ export class LiveBidService {
                l.start_bid_price, l.bid_increment, l.bid_limit, l.winning_amount,
                l.winner_bidder_id,
                l.display_order, l.last_bid_extension_count,
-               to_char(COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time)), 'YYYY-MM-DD"T"HH24:MI:SS') AS effective_end,
+               to_char(l.end_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS effective_end,
                a.auction_type, a.is_start_bid_price_plus_increment AS sbp_plus_increment_enabled,
                a.ip_address_restriction_enabled AS ip_restriction_enabled,
                a.is_rank_based, l.is_reopened,
-               EXTRACT(EPOCH FROM (((a.auction_date::date + l.start_time) AT TIME ZONE 'Asia/Kolkata') - now()))::int AS time_to_start_sec,
-               EXTRACT(EPOCH FROM ((COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata')) - now()))::int AS time_left_sec,
+               EXTRACT(EPOCH FROM ((l.start_at) - now()))::int AS time_to_start_sec,
+               EXTRACT(EPOCH FROM ((l.end_at) - now()))::int AS time_left_sec,
                c.is_last_bid_extension, c.last_bid_extension_window, c.last_bid_extension_interval, c.last_bid_extension_count_max,
                COALESCE(a.is_staggered, c.is_staggered) AS is_staggered,
                c.stagger_interval,
@@ -273,9 +273,9 @@ export class LiveBidService {
         effective_end: string | null;
       }>(sql`
         SELECT
-          EXTRACT(EPOCH FROM (((a.auction_date::date + l.start_time) AT TIME ZONE 'Asia/Kolkata') - clock_timestamp()))::int AS time_to_start_sec,
-          EXTRACT(EPOCH FROM ((COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata')) - clock_timestamp()))::float8 AS time_left_sec,
-          to_char(COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time)), 'YYYY-MM-DD"T"HH24:MI:SS') AS effective_end
+          EXTRACT(EPOCH FROM ((l.start_at) - clock_timestamp()))::int AS time_to_start_sec,
+          EXTRACT(EPOCH FROM ((l.end_at) - clock_timestamp()))::float8 AS time_left_sec,
+          to_char(l.end_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS effective_end
         FROM auction_lots l
         JOIN auctions a ON a.auction_id = l.auction_id
         WHERE l.id = ${input.lotId}
@@ -693,9 +693,9 @@ export class LiveBidService {
                a.ip_address_restriction_enabled AS ip_restriction_enabled,
                a.is_rank_based, l.is_reopened,
                l.display_order, l.last_bid_extension_count,
-               to_char(COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time)), 'YYYY-MM-DD"T"HH24:MI:SS') AS effective_end,
-               EXTRACT(EPOCH FROM (((a.auction_date::date + l.start_time) AT TIME ZONE 'Asia/Kolkata') - now()))::int AS time_to_start_sec,
-               EXTRACT(EPOCH FROM ((COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata')) - now()))::int AS time_left_sec,
+               to_char(l.end_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS effective_end,
+               EXTRACT(EPOCH FROM ((l.start_at) - now()))::int AS time_to_start_sec,
+               EXTRACT(EPOCH FROM ((l.end_at) - now()))::int AS time_left_sec,
                c.is_last_bid_extension, c.last_bid_extension_window, c.last_bid_extension_interval, c.last_bid_extension_count_max,
                COALESCE(a.is_staggered, c.is_staggered) AS is_staggered,
                c.stagger_interval,
@@ -729,9 +729,9 @@ export class LiveBidService {
         effective_end: string | null;
       }>(sql`
         SELECT
-          EXTRACT(EPOCH FROM (((a.auction_date::date + l.start_time) AT TIME ZONE 'Asia/Kolkata') - clock_timestamp()))::int AS time_to_start_sec,
-          EXTRACT(EPOCH FROM ((COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata')) - clock_timestamp()))::float8 AS time_left_sec,
-          to_char(COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time)), 'YYYY-MM-DD"T"HH24:MI:SS') AS effective_end
+          EXTRACT(EPOCH FROM ((l.start_at) - clock_timestamp()))::int AS time_to_start_sec,
+          EXTRACT(EPOCH FROM ((l.end_at) - clock_timestamp()))::float8 AS time_left_sec,
+          to_char(l.end_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS effective_end
         FROM auction_lots l
         JOIN auctions a ON a.auction_id = l.auction_id
         WHERE l.id = ${input.lotId}
@@ -1274,7 +1274,7 @@ export class LiveBidService {
     const oldEndMs = Number(oldEndRes.rows[0]?.old_end_ms ?? 0);
     await tx.execute(sql`
       UPDATE auction_lots
-      SET extended_end_time = ${lot.effective_end}::timestamptz + make_interval(secs => ${extendBy}),
+      SET end_at = ${lot.effective_end}::timestamptz + make_interval(secs => ${extendBy}),
           last_bid_extension_count = last_bid_extension_count + 1,
           live_rev = live_rev + 1,
           updated_at = now(), updated_by = ${input.userId}

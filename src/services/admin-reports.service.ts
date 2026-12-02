@@ -280,9 +280,9 @@ class AdminReportsService {
              l.quantity,
              u.code AS unit,
              l.start_bid_price,
-             to_char((a.auction_date::date + l.start_time), 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
+             to_char(l.start_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
              to_char(
-               COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time)),
+               l.end_at,
                'YYYY-MM-DD"T"HH24:MI:SS'
              ) AS end_time,
              wb.company_name AS winning_bidder,
@@ -350,9 +350,9 @@ class AdminReportsService {
              a.auction_type,
              l.lot_number,
              l.start_bid_price,
-             to_char((a.auction_date::date + l.start_time), 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
+             to_char(l.start_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
              to_char(
-               COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time)),
+               l.end_at,
                'YYYY-MM-DD"T"HH24:MI:SS'
              ) AS end_time,
              b.company_name AS bidder_name,
@@ -657,9 +657,9 @@ class AdminReportsService {
              a.auction_number,
              to_char(a.auction_date, 'YYYY-MM-DD') AS auction_date,
              l.lot_number,
-             to_char((a.auction_date::date + l.start_time), 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
+             to_char(l.start_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
              to_char(
-               COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time)),
+               l.end_at,
                'YYYY-MM-DD"T"HH24:MI:SS'
              ) AS end_time,
              l.quantity,
@@ -734,9 +734,9 @@ class AdminReportsService {
     }>(sql`
       SELECT l.id AS lot_id,
              l.lot_number,
-             to_char((a.auction_date::date + l.start_time), 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
+             to_char(l.start_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
              to_char(
-               COALESCE(l.extended_end_time, (a.auction_date::date + l.end_time)),
+               l.end_at,
                'YYYY-MM-DD"T"HH24:MI:SS'
              ) AS end_time,
              c.company_name AS client_name,

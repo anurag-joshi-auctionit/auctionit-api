@@ -11,12 +11,12 @@ export const CLOSE_LOCK_KEY = 4213_0002;
 
 /**
  * The close predicate itself: flip published → closed for auctions whose
- * bidding has ended (every active lot's effective end — COALESCE(extended_
- * end_time, auction_date + end_time) in IST — is in the past), stamping
+ * bidding has ended (every active lot's end_at — which already includes any
+ * extension — is in the past), stamping
  * closed_at. Idempotent (status = 'published' guard). Takes the caller's
  * transaction so it can run immediately after a no-bid extension UPDATE in
  * the SAME transaction — the whole point being that this query's own
- * COALESCE re-read sees any extended_end_time just written moments earlier,
+ * re-read sees any end_at just written moments earlier,
  * so a lot that was just extended can never be read as closed in the same
  * breath. Call under CLOSE_LOCK_KEY (see no-bid-extension.service.ts).
  */
@@ -35,10 +35,7 @@ export async function closeEndedLots(
       AND NOT EXISTS (
         SELECT 1 FROM auction_lots l
         WHERE l.auction_id = a.auction_id AND l.is_active
-          AND COALESCE(
-                l.extended_end_time,
-                (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata'
-              ) > now()
+          AND l.end_at > now()
       )
     RETURNING a.auction_id
   `);
