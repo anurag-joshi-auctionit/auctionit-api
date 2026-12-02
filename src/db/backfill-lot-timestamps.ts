@@ -7,7 +7,8 @@
  *   start_at = auction_date (IST day) + start_time
  *   end_at   = COALESCE(extended_end_time, auction_date (IST day) + end_time)
  *
- * Idempotent: adds the columns if missing, only fills rows where *_at is NULL.
+ * Idempotent and resumable: adds the columns if missing, fills rows where *_at
+ * is NULL in committed batches of BATCH ids (default 2000), then verifies.
  * Run BEFORE deploying the new API and BEFORE `pnpm db:push` drops the old
  * columns (which asks to confirm the data loss — answer yes afterwards).
  *
@@ -50,38 +51,66 @@ async function main() {
     return;
   }
 
-  await db.transaction(async (tx) => {
-    await tx.execute(sql`ALTER TABLE auction_lots ADD COLUMN IF NOT EXISTS start_at timestamptz`);
-    await tx.execute(sql`ALTER TABLE auction_lots ADD COLUMN IF NOT EXISTS end_at timestamptz`);
-    await tx.execute(sql`
-      UPDATE auction_lots l
-      SET start_at = (a.auction_date::date + l.start_time) AT TIME ZONE 'Asia/Kolkata'
-      FROM auctions a
-      WHERE a.auction_id = l.auction_id AND l.start_at IS NULL AND l.start_time IS NOT NULL
-    `);
-    await tx.execute(sql`
-      UPDATE auction_lots l
-      SET end_at = COALESCE(
-            l.extended_end_time,
-            (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata'
-          )
-      FROM auctions a
-      WHERE a.auction_id = l.auction_id AND l.end_at IS NULL
-        AND (l.end_time IS NOT NULL OR l.extended_end_time IS NOT NULL)
-    `);
-    const bad = await tx.execute<{ n: number }>(sql`
+  // Small committed batches (by id range) instead of one transaction over every
+  // lot: a single UPDATE of ~200k rows trips the server's statement_timeout and
+  // holds row locks for the whole run. Each batch lifts the timeout for itself
+  // only. Idempotent — a re-run (or a crash mid-way) just continues.
+  await db.execute(sql`ALTER TABLE auction_lots ADD COLUMN IF NOT EXISTS start_at timestamptz`);
+  await db.execute(sql`ALTER TABLE auction_lots ADD COLUMN IF NOT EXISTS end_at timestamptz`);
+
+  const range = await db.execute<{ lo: number | null; hi: number | null }>(
+    sql`SELECT min(id)::int AS lo, max(id)::int AS hi FROM auction_lots`,
+  );
+  const lo = range.rows[0]?.lo ?? 0;
+  const hi = range.rows[0]?.hi ?? 0;
+  const BATCH = Number(process.env.BATCH ?? 2000);
+  let filled = 0;
+  for (let from = lo; from <= hi; from += BATCH) {
+    const to = from + BATCH - 1;
+    await db.transaction(async (tx) => {
+      await tx.execute(sql`SET LOCAL statement_timeout = 0`);
+      const r = await tx.execute(sql`
+        UPDATE auction_lots l
+        SET start_at = CASE
+              WHEN l.start_at IS NULL AND l.start_time IS NOT NULL
+              THEN (a.auction_date::date + l.start_time) AT TIME ZONE 'Asia/Kolkata'
+              ELSE l.start_at END,
+            end_at = CASE
+              WHEN l.end_at IS NULL AND (l.end_time IS NOT NULL OR l.extended_end_time IS NOT NULL)
+              THEN COALESCE(
+                     l.extended_end_time,
+                     (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata')
+              ELSE l.end_at END
+        FROM auctions a
+        WHERE a.auction_id = l.auction_id
+          AND l.id BETWEEN ${from} AND ${to}
+          AND ((l.start_at IS NULL AND l.start_time IS NOT NULL)
+            OR (l.end_at IS NULL AND (l.end_time IS NOT NULL OR l.extended_end_time IS NOT NULL)))
+      `);
+      filled += r.rowCount ?? 0;
+    });
+    if (((from - lo) / BATCH) % 25 === 0) {
+      console.log(`  ... id ${from}/${hi}, filled so far: ${filled}`);
+    }
+  }
+
+  const bad = await db.transaction(async (tx) => {
+    await tx.execute(sql`SET LOCAL statement_timeout = 0`);
+    return tx.execute<{ n: number }>(sql`
       SELECT count(*)::int AS n
       FROM auction_lots l JOIN auctions a ON a.auction_id = l.auction_id
-      WHERE (l.end_time IS NOT NULL OR l.extended_end_time IS NOT NULL) AND l.end_at IS NULL
-         OR l.start_time IS NOT NULL AND l.start_at IS NULL
+      WHERE ((l.end_time IS NOT NULL OR l.extended_end_time IS NOT NULL) AND l.end_at IS NULL)
+         OR (l.start_time IS NOT NULL AND l.start_at IS NULL)
          OR l.end_at IS DISTINCT FROM COALESCE(
               l.extended_end_time,
               (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata')
     `);
-    if ((bad.rows[0]?.n ?? 0) > 0) {
-      throw new Error(`Verification failed: ${bad.rows[0]?.n} lots mismatch — rolled back.`);
-    }
   });
+  if ((bad.rows[0]?.n ?? 0) > 0) {
+    throw new Error(
+      `Verification failed: ${bad.rows[0]?.n} lots mismatch. The new columns are additive; fix and re-run (nothing old was touched).`,
+    );
+  }
   console.log("  Done. Verified end_at equals the old effective end for every lot.\n");
 }
 
