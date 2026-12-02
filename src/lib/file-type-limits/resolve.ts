@@ -44,3 +44,18 @@ export function limitsForQuestion(
     types.map((t) => [t, resolveMaxFileSizeMb(limits[t], questionOverrideMb)]),
   );
 }
+
+/**
+ * The master ceiling a question's own cap exceeds, or `null` when the cap is
+ * fine. Compared with the largest limit among the allowed types: a cap above
+ * one type's limit is still meaningful for another (it is clamped per file).
+ */
+export function capAboveMasterCeiling(
+  allowedTypes: readonly FileUploadType[],
+  questionCapMb: number | null | undefined,
+  limits: FileTypeLimitsMb,
+): number | null {
+  if (questionCapMb == null) return null;
+  const ceiling = Math.max(...Object.values(limitsForQuestion(allowedTypes, null, limits)));
+  return questionCapMb > ceiling ? ceiling : null;
+}

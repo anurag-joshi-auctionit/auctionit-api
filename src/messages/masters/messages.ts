@@ -11,6 +11,8 @@ export const MastersValidationMessages = {
 
 export const FileTypeLimitsValidationMessages = {
   MAX_SIZE_OUT_OF_RANGE: "Maximum file size must be a whole number between 1 and 100 MB.",
+  QUESTION_MAX_ABOVE_MASTER: (masterMb: number) =>
+    `Max file size can be at most ${masterMb} MB for the selected file types. Raise the limit in Masters > File Types first.`,
 } as const;
 
 export const MastersErrorMessages = {

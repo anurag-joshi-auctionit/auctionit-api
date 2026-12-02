@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_FILE_TYPE_LIMITS_MB } from "./constants.js";
 import {
   fileTypeForExtension,
+  capAboveMasterCeiling,
   limitsForQuestion,
   resolveMaxFileSizeMb,
 } from "./resolve.js";
@@ -43,5 +44,15 @@ describe("limitsForQuestion", () => {
       pdf: 10,
       video: 20,
     });
+  });
+});
+
+describe("capAboveMasterCeiling", () => {
+  it("flags a cap above the only allowed type's limit", () => {
+    expect(capAboveMasterCeiling(["images"], 30, DEFAULT_FILE_TYPE_LIMITS_MB)).toBe(10);
+  });
+  it("allows no cap, or one within the largest allowed limit", () => {
+    expect(capAboveMasterCeiling(["images"], null, DEFAULT_FILE_TYPE_LIMITS_MB)).toBeNull();
+    expect(capAboveMasterCeiling(["pdf", "video"], 50, DEFAULT_FILE_TYPE_LIMITS_MB)).toBeNull();
   });
 });

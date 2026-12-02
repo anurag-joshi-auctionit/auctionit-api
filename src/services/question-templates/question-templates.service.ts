@@ -1,4 +1,7 @@
 import { QuestionTemplatesErrorMessages } from "../../messages/question-templates/messages.js";
+import { FileTypeLimitsValidationMessages } from "../../messages/masters/messages.js";
+import { capAboveMasterCeiling } from "../../lib/file-type-limits/resolve.js";
+import { fileTypeLimitsMasterService } from "../masters/file-type-limits.service.js";
 import { formatUtcNow } from "../../shared/date.js";
 import { and, asc, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { db } from "../../db/index.js";
@@ -56,6 +59,32 @@ export type QuestionTemplatesListResult = {
   page: number;
   pageSize: number;
 };
+
+export class QuestionTemplateValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "QuestionTemplateValidationError";
+  }
+}
+
+async function assertQuestionCapsWithinMaster(
+  questions: QuestionTemplateInput["questions"],
+): Promise<void> {
+  const limits = await fileTypeLimitsMasterService.getLimitsMap();
+  for (const q of questions) {
+    if (q.answerType !== "file_upload") continue;
+    const ceiling = capAboveMasterCeiling(
+      q.fileUpload.allowedFileTypes,
+      q.fileUpload.maxFileSizeMb,
+      limits,
+    );
+    if (ceiling != null) {
+      throw new QuestionTemplateValidationError(
+        FileTypeLimitsValidationMessages.QUESTION_MAX_ABOVE_MASTER(ceiling),
+      );
+    }
+  }
+}
 
 export class QuestionTemplateNotFoundError extends Error {
   constructor(id: number | string) {
@@ -226,6 +255,7 @@ export const questionTemplatesService = {
   },
 
   async create(input: QuestionTemplateInput, userId: number): Promise<QuestionTemplateDto> {
+    await assertQuestionCapsWithinMaster(input.questions);
     const now = formatUtcNow();
     const created = await db.transaction(async (tx) => {
       const [row] = await tx
@@ -270,6 +300,7 @@ export const questionTemplatesService = {
     input: QuestionTemplateInput,
     userId: number,
   ): Promise<QuestionTemplateDto> {
+    await assertQuestionCapsWithinMaster(input.questions);
     const now = formatUtcNow();
     await db.transaction(async (tx) => {
       const [existing] = await tx

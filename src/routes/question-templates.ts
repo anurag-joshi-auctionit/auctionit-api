@@ -7,6 +7,7 @@ import {
 import { zodValidationErrorBody } from "../lib/validation-error.js";
 import {
   QuestionTemplateNotFoundError,
+  QuestionTemplateValidationError,
   questionTemplatesService,
 } from "../services/question-templates/question-templates.service.js";
 
@@ -23,6 +24,10 @@ function parseId(value: unknown): number | null {
 function handleError(e: unknown, res: Response): boolean {
   if (e instanceof QuestionTemplateNotFoundError) {
     res.status(404).json({ error: e.message });
+    return true;
+  }
+  if (e instanceof QuestionTemplateValidationError) {
+    res.status(400).json({ error: e.message });
     return true;
   }
   return false;

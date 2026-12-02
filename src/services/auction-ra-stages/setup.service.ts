@@ -6,6 +6,9 @@ import { db } from "../../db/index.js";
 import { auctionRaStageQuestions, auctionRaStages } from "../../db/schema/auction-ra-stages.js";
 import type { AuctionRaStageKey } from "../../db/schema/question-templates.js";
 import type { SaveStageSetupInput } from "../../lib/auction-ra-stages/schemas.js";
+import { FileTypeLimitsValidationMessages } from "../../messages/masters/messages.js";
+import { capAboveMasterCeiling } from "../../lib/file-type-limits/resolve.js";
+import { fileTypeLimitsMasterService } from "../masters/file-type-limits.service.js";
 import { requireEditableReverseAuction } from "./auction-context.js";
 import {
   ensureStagesExist,
@@ -86,6 +89,21 @@ export const auctionRaStagesSetupService = {
     }
 
     assertEndsAtBeforeAuctionStart(endsAt, ctx.auctionStartsAt);
+
+    const fileLimits = await fileTypeLimitsMasterService.getLimitsMap();
+    for (const q of input.questions) {
+      if (q.answerType !== "file_upload") continue;
+      const ceiling = capAboveMasterCeiling(
+        q.fileUpload.allowedFileTypes,
+        q.fileUpload.maxFileSizeMb,
+        fileLimits,
+      );
+      if (ceiling != null) {
+        throw new AuctionRaStageValidationError(
+          FileTypeLimitsValidationMessages.QUESTION_MAX_ABOVE_MASTER(ceiling),
+        );
+      }
+    }
 
     const now = formatUtcNow();
     await db.transaction(async (tx) => {
