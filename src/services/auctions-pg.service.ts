@@ -794,8 +794,11 @@ export async function pgAuctionHasBids(auctionId: number): Promise<boolean> {
   return !!row;
 }
 
-export async function pgLotBidderSummary(auctionId: number) {
-  const lots = await pgListLots(auctionId);
+export async function pgLotBidderSummary(
+  auctionId: number,
+  preloadedLots?: PgLotRow[],
+) {
+  const lots = preloadedLots ?? (await pgListLots(auctionId));
   const maps = await db
     .select({
       lotId: auctionLotBidderMaps.lotId,
@@ -1671,11 +1674,13 @@ export async function pgListAuctionDocumentsPaginated(
 
 export async function pgAuctionStats(auctionId: number) {
   const lots = await pgListLots(auctionId);
-  const lotsWithBidders = await pgLotBidderSummary(auctionId);
+  const [lotsWithBidders, documents, emdRanges, pool] = await Promise.all([
+    pgLotBidderSummary(auctionId, lots),
+    pgListAuctionDocuments(auctionId),
+    pgEmdRanges(auctionId),
+    pgBidderPool(auctionId),
+  ]);
   const mappedCount = lotsWithBidders.filter((l) => l.bidderCount > 0).length;
-  const documents = await pgListAuctionDocuments(auctionId);
-  const emdRanges = await pgEmdRanges(auctionId);
-  const pool = await pgBidderPool(auctionId);
 
   const totalQty = lots.reduce((s, l) => s + (l.quantity ?? 0), 0);
   const soldQty = lots.reduce(
@@ -2027,51 +2032,51 @@ export async function pgPatchLot(
     .where(
       and(eq(auctionLots.auctionId, auctionId), eq(auctionLots.id, lotId)),
     );
-  });
 
-  const existingItems = await db
-    .select({ id: auctionLotItems.id })
-    .from(auctionLotItems)
-    .where(
-      and(
-        eq(auctionLotItems.auctionId, auctionId),
-        eq(auctionLotItems.lotId, lotId),
-        eq(auctionLotItems.isActive, true),
-      ),
-    )
-    .orderBy(asc(auctionLotItems.id))
-    .limit(1);
+    const existingItems = await tx
+      .select({ id: auctionLotItems.id })
+      .from(auctionLotItems)
+      .where(
+        and(
+          eq(auctionLotItems.auctionId, auctionId),
+          eq(auctionLotItems.lotId, lotId),
+          eq(auctionLotItems.isActive, true),
+        ),
+      )
+      .orderBy(asc(auctionLotItems.id))
+      .limit(1);
 
-  if (existingItems[0]) {
-    await db
-      .update(auctionLotItems)
-      .set({
+    if (existingItems[0]) {
+      await tx
+        .update(auctionLotItems)
+        .set({
+          itemId: body.itemId,
+          quantity: String(body.quantity),
+          benchmarkMaterialLocationId: body.benchmarkMaterialLocationId ?? null,
+          materialName: body.materialName.trim(),
+          materialDescription: body.materialDescription ?? null,
+          updatedAt: now,
+          updatedBy: userId,
+        })
+        .where(eq(auctionLotItems.id, existingItems[0].id));
+    } else {
+      const nextItemId = await pgNextLotItemId();
+      await tx.insert(auctionLotItems).values({
+        id: nextItemId,
+        clientId,
+        auctionId,
+        lotId,
         itemId: body.itemId,
         quantity: String(body.quantity),
         benchmarkMaterialLocationId: body.benchmarkMaterialLocationId ?? null,
         materialName: body.materialName.trim(),
         materialDescription: body.materialDescription ?? null,
-        updatedAt: now,
-        updatedBy: userId,
-      })
-      .where(eq(auctionLotItems.id, existingItems[0].id));
-  } else {
-    const nextItemId = await pgNextLotItemId();
-    await db.insert(auctionLotItems).values({
-      id: nextItemId,
-      clientId,
-      auctionId,
-      lotId,
-      itemId: body.itemId,
-      quantity: String(body.quantity),
-      benchmarkMaterialLocationId: body.benchmarkMaterialLocationId ?? null,
-      materialName: body.materialName.trim(),
-      materialDescription: body.materialDescription ?? null,
-      isActive: true,
-      createdAt: now,
-      createdBy: userId,
-    });
-  }
+        isActive: true,
+        createdAt: now,
+        createdBy: userId,
+      });
+    }
+  });
 
   await pgUnionClientMaterialsFromItemIds(db, clientId, [body.itemId], userId);
 }
