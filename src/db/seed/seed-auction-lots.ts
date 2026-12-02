@@ -8,6 +8,7 @@ import {
 } from "./audit-user.js";
 import { connectMssql } from "./mssql.js";
 import { upsertBatched } from "./batch-write.js";
+import { lotTimeToIso } from "../../lib/auctions/lot-times.js";
 
 const LOTS_SQL = `
 SELECT
@@ -79,7 +80,7 @@ const UPSERT_LOT_HEAD = `
 INSERT INTO auction_lots (
   id, client_id, auction_id, lot_number,
   quantity, start_bid_price, uom_id, bid_increment, bid_quantity_increment,
-  bid_limit, display_order, start_time, end_time,
+  bid_limit, display_order, start_at, end_at,
   plant_location_id, material_location_id,
   material_lifting_days, loading_scope, gst_percentage, tcs_percentage,
   status, is_approved, reviewed_at, reviewed_by,
@@ -102,8 +103,8 @@ ON CONFLICT (id) DO UPDATE SET
   bid_quantity_increment = EXCLUDED.bid_quantity_increment,
   bid_limit = EXCLUDED.bid_limit,
   display_order = EXCLUDED.display_order,
-  start_time = EXCLUDED.start_time,
-  end_time = EXCLUDED.end_time,
+  start_at = EXCLUDED.start_at,
+  end_at = EXCLUDED.end_at,
   plant_location_id = EXCLUDED.plant_location_id,
   material_location_id = EXCLUDED.material_location_id,
   material_lifting_days = EXCLUDED.material_lifting_days,
@@ -299,8 +300,8 @@ async function main() {
     ] = await Promise.all([
       loadUomMap(pgPool),
       loadBenchmarkComboMap(pgPool),
-      pgPool.query<{ id: number; is_no_bid_extension: boolean }>(
-        "SELECT auction_id AS id, is_no_bid_extension FROM auctions",
+      pgPool.query<{ id: number; is_no_bid_extension: boolean; auction_date: string }>(
+        "SELECT auction_id AS id, is_no_bid_extension, auction_date::text AS auction_date FROM auctions",
       ),
       pgPool.query<{ id: number }>("SELECT id FROM clients"),
       pgPool.query<{ id: number }>("SELECT id FROM users"),
@@ -317,6 +318,7 @@ async function main() {
     }
 
     const validAuctionIds = new Set(auctionIds.rows.map((r) => r.id));
+    const auctionDateById = new Map(auctionIds.rows.map((r) => [r.id, r.auction_date]));
     const auctionNoBidExtension = new Map(
       auctionIds.rows.map((r) => [r.id, r.is_no_bid_extension ?? true] as const),
     );
@@ -399,8 +401,9 @@ async function main() {
           numericOrNull(r.bidQuantityIncrement),
           numericOrNull(r.bidLimit),
           numericOrNull(r.displayOrder),
-          asTimeOfDay(r.lotStartTime),
-          asTimeOfDay(r.lotEndTime),
+          // MSSQL stores time of day; Postgres keeps absolute instants on the auction's day.
+          lotTimeToIso(asTimeOfDay(r.lotStartTime), auctionDateById.get(r.auctionId)),
+          lotTimeToIso(asTimeOfDay(r.lotEndTime), auctionDateById.get(r.auctionId)),
           plantLocationId,
           materialLocationId,
           intOrNull(r.materialLiftingDays),

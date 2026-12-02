@@ -153,13 +153,13 @@ async function main() {
       await tx.execute(sql`
         INSERT INTO auction_lots
           (id, client_id, auction_id, lot_number, quantity, start_bid_price, uom_id,
-           bid_increment, display_order, start_time, end_time, status, is_approved,
+           bid_increment, display_order, start_at, end_at, status, is_approved,
            is_active, is_no_bid_extension, created_at, created_by)
         VALUES
           (${lotId}, ${clientId}, ${auctionId}, ${`Lot ${i}`}, 100, ${startBidPrice},
            ${uom?.id ?? null}, ${bidIncrement}, ${i},
-           ((now() AT TIME ZONE 'Asia/Kolkata') - make_interval(mins => ${leadMin}))::time,
-           ((now() AT TIME ZONE 'Asia/Kolkata') + make_interval(mins => ${durationMin}))::time,
+           (now() - make_interval(mins => ${leadMin})),
+           (now() + make_interval(mins => ${durationMin})),
            1, true, true, false, now(), ${createdBy})
       `);
       lotIds.push(lotId);
