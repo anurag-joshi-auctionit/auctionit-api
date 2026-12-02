@@ -5487,6 +5487,33 @@
                 "label"
               ]
             }
+          },
+          "itemBenchmarkMaterials": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "nullable": true,
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            },
+            "description": "Item id -> benchmark material mapped on the item (null when unmapped)."
+          },
+          "benchmarkMaterialIds": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Benchmark combo id -> its benchmark material id."
           }
         },
         "required": [
@@ -5495,7 +5522,9 @@
           "expiresAt",
           "rows",
           "items",
-          "benchmarks"
+          "benchmarks",
+          "itemBenchmarkMaterials",
+          "benchmarkMaterialIds"
         ]
       },
       "AuctionLotCreated": {

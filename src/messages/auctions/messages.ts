@@ -97,6 +97,8 @@ export const AuctionsValidationMessages = {
   BENCHMARK_MATERIAL_LOCATION_REQUIRED:
     "Benchmark material location is required",
   LOT_IMPORT_UNKNOWN_BENCHMARK: "Unknown benchmark material location.",
+  LOT_IMPORT_BENCHMARK_ITEM_MISMATCH:
+    "Benchmark material does not match the benchmark material mapped to the selected item",
   MATERIAL_NAME_REQUIRED: "Material name is required",
   LOADING_SCOPE_REQUIRED: "Loading scope is required",
   LOADING_SCOPE_INVALID: "Loading scope must be Buyer or Seller",

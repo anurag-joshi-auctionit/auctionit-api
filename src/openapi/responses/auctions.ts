@@ -368,6 +368,12 @@ export const AuctionLotImportStagingSession = z
     ),
     items: z.array(z.object({ id: int(), name: z.string() })),
     benchmarks: z.array(z.object({ id: int(), label: z.string() })),
+    itemBenchmarkMaterials: z
+      .record(z.string(), z.object({ id: int(), name: z.string() }).nullable())
+      .openapi({ description: "Item id -> benchmark material mapped on the item (null when unmapped)." }),
+    benchmarkMaterialIds: z
+      .record(z.string(), int())
+      .openapi({ description: "Benchmark combo id -> its benchmark material id." }),
   })
   .openapi("AuctionLotImportStagingSession");
 

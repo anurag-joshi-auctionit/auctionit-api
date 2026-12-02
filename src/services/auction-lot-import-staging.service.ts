@@ -16,6 +16,8 @@ import type {
 } from "../lib/auction-lot-import-types.js";
 import {
   pgLoadActiveBenchmarkOptions,
+  pgLoadClientItemBenchmarkMaterialMap,
+  pgLoadBenchmarkComboMaterialIdMap,
   pgListLotEditorOptions,
 } from "./auctions-pg.service.js";
 import { pgLoadClientActiveItems } from "./auction-lot-item-match.service.js";
@@ -120,10 +122,13 @@ export async function getLotImportStagingSession(
 ): Promise<AuctionLotImportStagingSessionView> {
   const session = await loadSessionRow(stagingId, auctionId, userId);
   const payload = session.payload as AuctionLotImportStagingPayload;
-  const [items, benchmarks] = await Promise.all([
-    pgLoadClientActiveItems(session.clientId),
-    pgLoadActiveBenchmarkOptions(),
-  ]);
+  const [items, benchmarks, itemBenchmarks, comboMaterialIds] =
+    await Promise.all([
+      pgLoadClientActiveItems(session.clientId),
+      pgLoadActiveBenchmarkOptions(),
+      pgLoadClientItemBenchmarkMaterialMap(session.clientId),
+      pgLoadBenchmarkComboMaterialIdMap(),
+    ]);
 
   return {
     stagingId: session.id,
@@ -131,6 +136,15 @@ export async function getLotImportStagingSession(
     expiresAt: session.expiresAt,
     items,
     benchmarks,
+    itemBenchmarkMaterials: Object.fromEntries(
+      [...itemBenchmarks].map(([id, v]) => [
+        id,
+        v.benchmarkMaterialId != null
+          ? { id: v.benchmarkMaterialId, name: v.benchmarkMaterialName ?? "" }
+          : null,
+      ]),
+    ),
+    benchmarkMaterialIds: Object.fromEntries(comboMaterialIds),
     rows: payload.rows
       .slice()
       .sort((a, b) => a.displayOrder - b.displayOrder)

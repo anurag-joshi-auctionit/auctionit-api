@@ -1,6 +1,7 @@
 import { normalizeFuzzyText } from "../shared/fuzzy-match.js";
 import { collectLotWriteScheduleErrors } from "../shared/lot-schedule.js";
 import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
+import { checkItemBenchmarkConflict } from "../lib/auction-lot-import-benchmark-check.js";
 import { eq, sql } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { auctions } from "../db/schema/index.js";
@@ -45,6 +46,8 @@ import {
   pgBulkUpdateLots,
   pgLoadBenchmarkComboLabelMap,
   pgLoadClientItemIdSet,
+  pgLoadClientItemBenchmarkMaterialMap,
+  pgLoadBenchmarkComboMaterialIdMap,
   pgLoadExistingLotsByDisplayOrder,
   pgLoadMaterialLocationNameMap,
   pgLoadPlantLocationNameMap,
@@ -443,6 +446,8 @@ export class AuctionLotImportService {
       materialMap,
       benchmarkMap,
       itemIds,
+      itemBenchmarks,
+      comboMaterialIds,
       existingByDisplayOrder,
     ] = await Promise.all([
       pgLoadUomCodeMap(),
@@ -450,6 +455,8 @@ export class AuctionLotImportService {
       pgLoadMaterialLocationNameMap(clientId),
       pgLoadBenchmarkComboLabelMap(),
       pgLoadClientItemIdSet(clientId),
+      pgLoadClientItemBenchmarkMaterialMap(clientId),
+      pgLoadBenchmarkComboMaterialIdMap(),
       pgLoadExistingLotsByDisplayOrder(auctionId),
     ]);
 
@@ -513,6 +520,15 @@ export class AuctionLotImportService {
           fieldErrors.itemId = [`Unknown item id: ${rawItemId}`];
         } else {
           itemId = rawItemId;
+          const conflict = checkItemBenchmarkConflict({
+            itemId,
+            benchmarkMaterialLocationId,
+            itemBenchmarks,
+            comboMaterialIds,
+          });
+          if (conflict && !fieldErrors.benchmarkMaterial) {
+            fieldErrors.benchmarkMaterial = [conflict];
+          }
         }
       }
 
@@ -721,7 +737,13 @@ export class AuctionLotImportService {
       userId,
     );
 
-    const [[auctionRow], itemIds, benchmarkMap] = await Promise.all([
+    const [
+      [auctionRow],
+      itemIds,
+      benchmarkMap,
+      itemBenchmarks,
+      comboMaterialIds,
+    ] = await Promise.all([
       db
         .select({ publishedAt: auctions.publishedAt })
         .from(auctions)
@@ -729,12 +751,15 @@ export class AuctionLotImportService {
         .limit(1),
       pgLoadClientItemIdSet(clientId),
       pgLoadBenchmarkComboLabelMap(),
+      pgLoadClientItemBenchmarkMaterialMap(clientId),
+      pgLoadBenchmarkComboMaterialIdMap(),
     ]);
     const validBenchmarkIds = new Set(benchmarkMap.values());
     const selectionByRow = new Map(
       selections.map((s) => [s.rowNumber, s]),
     );
 
+    const conflictErrors: string[] = [];
     for (const row of rows) {
       const selection = selectionByRow.get(row.rowNumber);
       const chosen =
@@ -759,6 +784,20 @@ export class AuctionLotImportService {
         );
       }
 
+      const effectiveBenchmarkId =
+        selection && "benchmarkMaterialLocationId" in selection
+          ? (selection.benchmarkMaterialLocationId ?? null)
+          : row.benchmarkMaterialLocationId;
+      const conflict = checkItemBenchmarkConflict({
+        itemId: chosen,
+        benchmarkMaterialLocationId: effectiveBenchmarkId,
+        itemBenchmarks,
+        comboMaterialIds,
+      });
+      if (conflict) {
+        conflictErrors.push(`Row ${row.rowNumber}: ${conflict}`);
+      }
+
       const scheduleErrors = collectLotWriteScheduleErrors(
         row.lotStartTime,
         row.lotEndTime,
@@ -773,6 +812,10 @@ export class AuctionLotImportService {
           AuctionsValidationMessages.LOT_TIME_INVALID;
         throw new AuctionValidationError(first, scheduleErrors);
       }
+    }
+
+    if (conflictErrors.length > 0) {
+      throw new AuctionValidationError(conflictErrors.join("; "));
     }
 
     const existingByDisplayOrder =

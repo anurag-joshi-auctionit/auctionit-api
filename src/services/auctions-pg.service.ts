@@ -3729,6 +3729,49 @@ export async function pgLoadClientItemIdSet(
   return new Set(rows.map((r) => r.id));
 }
 
+export type ItemBenchmarkMaterial = {
+  benchmarkMaterialId: number | null;
+  benchmarkMaterialName: string | null;
+};
+
+/** Active items of a client with the benchmark material mapped on each item. */
+export async function pgLoadClientItemBenchmarkMaterialMap(
+  clientId: number,
+): Promise<Map<number, ItemBenchmarkMaterial>> {
+  const rows = await db
+    .select({
+      id: items.id,
+      benchmarkMaterialId: items.benchmarkMaterialId,
+      benchmarkMaterialName: benchmarkMaterials.name,
+    })
+    .from(items)
+    .leftJoin(benchmarkMaterials, eq(benchmarkMaterials.id, items.benchmarkMaterialId))
+    .where(and(eq(items.clientId, clientId), eq(items.isActive, true)));
+  return new Map(
+    rows.map((r) => [
+      r.id,
+      {
+        benchmarkMaterialId: r.benchmarkMaterialId,
+        benchmarkMaterialName: r.benchmarkMaterialName,
+      },
+    ]),
+  );
+}
+
+/** Active benchmark material-location combo id -> its benchmark material id. */
+export async function pgLoadBenchmarkComboMaterialIdMap(): Promise<
+  Map<number, number>
+> {
+  const rows = await db
+    .select({
+      id: benchmarkMaterialLocations.id,
+      materialId: benchmarkMaterialLocations.materialId,
+    })
+    .from(benchmarkMaterialLocations)
+    .where(eq(benchmarkMaterialLocations.isActive, true));
+  return new Map(rows.map((r) => [r.id, r.materialId]));
+}
+
 export async function pgListLotEditorOptions(clientId: number) {
   const [plants, materials, uomRows, benchmarks, itemRows] = await Promise.all([
     db

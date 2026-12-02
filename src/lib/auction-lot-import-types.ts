@@ -87,4 +87,8 @@ export type AuctionLotImportStagingSessionView = {
   rows: AuctionLotImportStagingRowView[];
   items: { id: number; name: string }[];
   benchmarks: { id: number; label: string }[];
+  /** itemId -> benchmark material mapped on the item (null when unmapped). */
+  itemBenchmarkMaterials: Record<number, { id: number; name: string } | null>;
+  /** benchmark combo id -> its benchmark material id. */
+  benchmarkMaterialIds: Record<number, number>;
 };
