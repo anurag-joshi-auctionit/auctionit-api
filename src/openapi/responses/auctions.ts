@@ -36,6 +36,7 @@ export const AuctionListItem = z
   .object({
     auctionId: int(),
     auctionNumber: z.string().nullable(),
+    auctionType: z.string().nullable(),
     clientId: int(),
     clientName: z.string().nullable(),
     auctionDate: z.string(),

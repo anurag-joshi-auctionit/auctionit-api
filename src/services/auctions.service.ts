@@ -294,6 +294,7 @@ export type LotBidderMapExportRow = {
 export type AuctionListItem = {
   auctionId: number;
   auctionNumber: string | null;
+  auctionType: string | null;
   clientId: number;
   clientName: string | null;
   auctionDate: string;
@@ -837,6 +838,7 @@ export class AuctionsService {
       .select({
         auctionId: auctions.id,
         auctionNumber: auctions.auctionNumber,
+        auctionType: auctions.auctionType,
         clientId: auctions.clientId,
         clientName: clients.companyName,
         auctionDate: auctions.auctionDate,
@@ -870,6 +872,7 @@ export class AuctionsService {
         return {
           auctionId: r.auctionId,
           auctionNumber: r.auctionNumber ?? null,
+          auctionType: mapAuctionType(r.auctionType),
           clientId: r.clientId,
           clientName: r.clientName ?? null,
           auctionDate: r.auctionDate,
