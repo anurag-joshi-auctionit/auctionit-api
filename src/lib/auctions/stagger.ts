@@ -22,6 +22,11 @@ export type CascadeLotInput = {
   displayOrder: number | null;
   /** Effective end as epoch milliseconds. */
   effectiveEndMs: number;
+  /**
+   * Past its end but still a no-bid candidate the engine will keep open this
+   * tick: chain it like an open lot instead of skipping it as closed.
+   */
+  noBidPending?: boolean;
 };
 
 export type CascadePlanItem = {
@@ -77,7 +82,7 @@ export function planCascadeFromAnchor(input: {
     const lot = sorted[i]!;
     // Closed lots stay closed, but still anchor the chain for later lots.
     // Match open-lot gates elsewhere: still open while effectiveEnd >= now.
-    if (lot.effectiveEndMs < nowMs) {
+    if (lot.effectiveEndMs < nowMs && !lot.noBidPending) {
       prevEndMs = lot.effectiveEndMs;
       continue;
     }

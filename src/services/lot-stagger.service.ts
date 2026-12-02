@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "../db/index.js";
+import { NO_BID_EXTENSION_PENDING } from "../lib/auctions/no-bid-pending-sql.js";
 import {
   planCascadeFromAnchor,
   shouldStagger,
@@ -23,6 +24,7 @@ type SiblingRow = {
   id: number;
   display_order: string | null;
   effective_end_ms: string;
+  no_bid_pending: boolean;
 };
 
 /**
@@ -41,6 +43,13 @@ export async function applyCascadeFromAnchor(
     anchorEndMs: number;
     enabled: boolean;
     intervalSec: number;
+    /**
+     * No-bid tick only: treat siblings that already passed their end but are
+     * still no-bid candidates (no bid, within the staleness guard, extensions
+     * left) as open, so they chain behind the anchor in the same tick instead
+     * of being skipped as "closed" and extended one per 2s tick afterwards.
+     */
+    includeNoBidPending?: boolean;
   },
 ): Promise<StaggeredLot[]> {
   if (!shouldStagger(opts.enabled, opts.intervalSec)) return [];
@@ -49,7 +58,8 @@ export async function applyCascadeFromAnchor(
     SELECT
       l.id,
       l.display_order,
-      (EXTRACT(EPOCH FROM (${EFFECTIVE_END})) * 1000)::bigint::text AS effective_end_ms
+      (EXTRACT(EPOCH FROM (${EFFECTIVE_END})) * 1000)::bigint::text AS effective_end_ms,
+      ${NO_BID_EXTENSION_PENDING} AS no_bid_pending
     FROM auction_lots l
     JOIN auctions a ON a.auction_id = l.auction_id
     WHERE l.auction_id = ${opts.auctionId}
@@ -63,6 +73,7 @@ export async function applyCascadeFromAnchor(
     id: r.id,
     displayOrder: r.display_order == null ? null : Number(r.display_order),
     effectiveEndMs: Number(r.effective_end_ms),
+    noBidPending: opts.includeNoBidPending === true && r.no_bid_pending === true,
   }));
 
   const plan = planCascadeFromAnchor({

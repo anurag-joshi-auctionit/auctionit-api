@@ -256,4 +256,47 @@ describe("planCascadeFromAnchor — sequential chain", () => {
       }),
     ).toEqual([]);
   });
+
+  // Regression: lots usually share one end time. The no-bid tick fires just
+  // after it, so every sibling is already "past its end" — they must still
+  // chain behind the extended anchor in the same tick, not be skipped as closed
+  // and extended one per 2s tick (which also lets lots age out unextended).
+  describe("no-bid pending siblings (same-tick expiry)", () => {
+    const anchorEnd = T11 + min(5); // L1 after a 5m no-bid extension
+    const expired = (noBidPending: boolean) =>
+      fiveLotsAt(T11).map((l) =>
+        l.id === 1
+          ? { ...l, effectiveEndMs: anchorEnd }
+          : { ...l, noBidPending },
+      );
+
+    it("chains expired no-bid-pending siblings behind the anchor", () => {
+      const plan = planCascadeFromAnchor({
+        enabled: true,
+        intervalSec: 60,
+        anchorLotId: 1,
+        anchorEndMs: anchorEnd,
+        lots: expired(true),
+        nowMs: T11 + 15, // tick fires ~15ms after the shared end
+      });
+      expect(plan.map((p) => [p.lotId, p.newEndsAtMs - anchorEnd])).toEqual([
+        [2, sec(60)],
+        [3, sec(120)],
+        [4, sec(180)],
+        [5, sec(240)],
+      ]);
+    });
+
+    it("still skips expired siblings that are not no-bid pending (closed)", () => {
+      const plan = planCascadeFromAnchor({
+        enabled: true,
+        intervalSec: 60,
+        anchorLotId: 1,
+        anchorEndMs: anchorEnd,
+        lots: expired(false),
+        nowMs: T11 + 15,
+      });
+      expect(plan).toEqual([]);
+    });
+  });
 });

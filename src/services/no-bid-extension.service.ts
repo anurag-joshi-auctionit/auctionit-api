@@ -4,6 +4,7 @@ import {
   NO_BID_EXTENSION_LEAD_SEC,
   NO_BID_EXTENSION_STALENESS_GUARD_SEC,
 } from "../lib/auctions/no-bid-extension.js";
+import { NO_BID_EXTENSION_PENDING } from "../lib/auctions/no-bid-pending-sql.js";
 import { CLOSE_LOCK_KEY, closeEndedLots } from "./auction-close.service.js";
 import { applyCascadeFromAnchor } from "./lot-stagger.service.js";
 
@@ -47,30 +48,7 @@ type BumpedRow = {
 /** A lot's end instant (timestamptz). Extensions move it in place. */
 const EFFECTIVE_END = sql`l.ends_at`;
 
-/**
- * True when a lot (aliased `l`, its auction `a`) is still a no-bid-extension
- * candidate right now — i.e. the next tick's `bumpNoBidLots` would keep it
- * open, directly or by dragging it along via the stagger cascade. Mirrors
- * `bumpNoBidLots`'s WHERE clause minus the stagger rank tie-break: a lot with
- * no bid that's within the window is never actually closed next tick either
- * way, so the tie-break (which specific lot is the direct bump anchor)
- * doesn't matter for "is this lot closed" callers.
- *
- * Exported so every place that reports a lot as "closed" for live display —
- * not just this service's own auto-close step — agrees with the tick's
- * decision instead of racing a 2s-cadence timer with a raw timestamp
- * comparison. See live-auction.service.ts and auctions-pg.service.ts.
- */
-export const NO_BID_EXTENSION_PENDING = sql`(
-  l.is_active AND a.is_active AND a.status = 'published'
-  AND l.is_no_bid_extension AND NOT l.is_reopened
-  AND COALESCE(a.is_no_bid_extension, true)
-  AND COALESCE(a.no_bid_extension_interval, 0) > 0
-  AND l.no_bid_extension_count < COALESCE(a.no_bid_extension_count_max, 0)
-  AND COALESCE(l.winner_user_id, 0) = 0
-  AND l.bid_count = 0
-  AND (${EFFECTIVE_END}) >= now() - make_interval(secs => ${NO_BID_EXTENSION_STALENESS_GUARD_SEC})
-)`;
+export { NO_BID_EXTENSION_PENDING };
 
 /**
  * Port of legacy `usp_PushUpdate` — pushes out the end time of live lots that
@@ -83,7 +61,8 @@ export const NO_BID_EXTENSION_PENDING = sql`(
  * running them as separate, uncoordinated timers.
  *
  * When lot-staggering is enabled, only the earliest open lot per auction at
- * its effective end is no-bid-bumped; siblings move via stagger.
+ * its effective end is no-bid-bumped; siblings move via stagger — including
+ * siblings that expired in this same tick (see `includeNoBidPending`).
  *
  * Runs on a timer (see index.ts) rather than per-request: a lot has to extend
  * (or close) whether or not anyone is watching it.
@@ -139,6 +118,9 @@ export class NoBidExtensionService {
           anchorEndMs: Number(row.new_end_ms),
           enabled,
           intervalSec,
+          // Siblings that expired in this same tick (lots usually share one end
+          // time) must chain behind the anchor now, not wait one tick each.
+          includeNoBidPending: true,
         });
         staggered.push(...moved);
       }
