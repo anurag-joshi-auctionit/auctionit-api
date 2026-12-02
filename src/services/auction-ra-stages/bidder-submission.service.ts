@@ -40,6 +40,13 @@ import {
   type FileRefsByQuestionId,
 } from "../../lib/auction-ra-stages/file-refs.js";
 import { fileUploadService, FileValidationError } from "../file-upload.service.js";
+import { fileTypeLimitsMasterService } from "../masters/file-type-limits.service.js";
+import type { FileTypeLimitsMb } from "../../lib/file-type-limits/constants.js";
+import {
+  fileTypeForExtension,
+  limitsForQuestion,
+  resolveMaxFileSizeMb,
+} from "../../lib/file-type-limits/resolve.js";
 import {
   previousEnabledStageKey,
   questionRowToDto,
@@ -349,8 +356,32 @@ function quotesTableFor(status: AuctionRaStageResponseStatus): QuotesTable {
   return status === "submitted" ? auctionRaStageLotQuotes : auctionRaStageLotQuotesDraft;
 }
 
-function effectiveMaxFileSizeMb(question: StageQuestionRow): number {
-  return question.fileUploadMaxFileSizeMb ?? DEFAULT_MAX_FILE_SIZE_MB;
+/**
+ * Limit for one file: the master limit for the category its extension belongs
+ * to (among the question's allowed types), tightened by the question's own
+ * override. An extension in no category falls back to the default limit.
+ */
+function effectiveMaxFileSizeMb(
+  question: StageQuestionRow,
+  extension: string,
+  limits: FileTypeLimitsMb,
+): number {
+  const type = fileTypeForExtension(extension, question.fileUploadAllowedTypes);
+  const typeLimitMb = type ? limits[type] : DEFAULT_MAX_FILE_SIZE_MB;
+  return resolveMaxFileSizeMb(typeLimitMb, question.fileUploadMaxFileSizeMb);
+}
+
+/** Largest limit any allowed type gives this question; the upload service's backstop. */
+function questionCeilingMb(question: StageQuestionRow, limits: FileTypeLimitsMb): number {
+  return Math.max(
+    ...Object.values(
+      limitsForQuestion(
+        question.fileUploadAllowedTypes,
+        question.fileUploadMaxFileSizeMb,
+        limits,
+      ),
+    ),
+  );
 }
 
 function groupFilesByQuestionId(
@@ -370,34 +401,36 @@ function groupFilesByQuestionId(
  * the bidder gets the question's own limit and accepted types in the message.
  * The same bounds are still handed to the upload service as a backstop.
  */
-function assertUploadAllowed(question: StageQuestionRow, file: IncomingStageFile): void {
+function assertUploadAllowed(
+  question: StageQuestionRow,
+  file: IncomingStageFile,
+  limits: FileTypeLimitsMb,
+): void {
   if (file.buffer.length === 0) {
     throw new AuctionRaStageValidationError(BidderRaStagesValidationMessages.FILE_EMPTY);
   }
-  const limitMb = effectiveMaxFileSizeMb(question);
-  if (file.buffer.length > limitMb * 1024 * 1024) {
-    throw new AuctionRaStageValidationError(
-      BidderRaStagesValidationMessages.FILE_TOO_LARGE(limitMb),
-    );
-  }
+  const extension = raStageFileExtension(file.filename);
   const allowedExtensions = extensionsForFileUploadTypes(question.fileUploadAllowedTypes);
-  if (
-    allowedExtensions &&
-    !allowedExtensions.includes(raStageFileExtension(file.filename))
-  ) {
+  if (allowedExtensions && !allowedExtensions.includes(extension)) {
     throw new AuctionRaStageValidationError(
       BidderRaStagesValidationMessages.FILE_TYPE_NOT_ALLOWED(
         fileUploadTypeLabels(question.fileUploadAllowedTypes),
       ),
     );
   }
+  const limitMb = effectiveMaxFileSizeMb(question, extension, limits);
+  if (file.buffer.length > limitMb * 1024 * 1024) {
+    throw new AuctionRaStageValidationError(
+      BidderRaStagesValidationMessages.FILE_TOO_LARGE(limitMb),
+    );
+  }
 }
 
-function toValidationError(err: unknown): never {
+function toValidationError(err: unknown, ceilingMb: number): never {
   if (err instanceof FileValidationError) {
     throw new AuctionRaStageValidationError(
       err.message.includes("exceeds")
-        ? BidderRaStagesValidationMessages.FILE_TOO_LARGE(DEFAULT_MAX_FILE_SIZE_MB)
+        ? BidderRaStagesValidationMessages.FILE_TOO_LARGE(ceilingMb)
         : BidderRaStagesValidationMessages.FILE_TYPE_NOT_ALLOWED_GENERIC,
     );
   }
@@ -418,13 +451,15 @@ async function uploadFilesForQuestions(
   target: "draft" | "live",
 ): Promise<FileRefsByQuestionId> {
   const uploaded: FileRefsByQuestionId = new Map();
+  const limits = await fileTypeLimitsMasterService.getLimitsMap();
   for (const question of questionRows) {
     if (question.answerType !== "file_upload") continue;
     const questionId = String(question.id);
     const files = filesByQuestionId.get(questionId) ?? [];
     if (files.length === 0) continue;
 
-    for (const file of files) assertUploadAllowed(question, file);
+    for (const file of files) assertUploadAllowed(question, file, limits);
+    const ceilingMb = questionCeilingMb(question, limits);
 
     try {
       const results = await fileUploadService.uploadMany(
@@ -440,7 +475,7 @@ async function uploadFilesForQuestions(
               : raStageAnswerFolder(scope),
           minSizeBytes: 1,
           allowedExtensions: extensionsForFileUploadTypes(question.fileUploadAllowedTypes),
-          maxSizeBytes: effectiveMaxFileSizeMb(question) * 1024 * 1024,
+          maxSizeBytes: ceilingMb * 1024 * 1024,
           ...(target === "draft"
             ? { buildFileName: (original: string) => sanitizeRaStageFileName(original) }
             : {}),
@@ -456,7 +491,7 @@ async function uploadFilesForQuestions(
         })),
       );
     } catch (err) {
-      toValidationError(err);
+      toValidationError(err, ceilingMb);
     }
   }
   return uploaded;
@@ -747,6 +782,8 @@ export const bidderRaStageSubmissionService = {
       quotedAmount: quoteByLotId.get(l.id) ?? null,
     }));
 
+    const limits = await fileTypeLimitsMasterService.getLimitsMap();
+
     return {
       stageKey,
       stageStatus: row.stageStatus,
@@ -758,7 +795,7 @@ export const bidderRaStageSubmissionService = {
       responseStatus: row.responseStatus,
       isShortlisted: row.isShortlisted ?? null,
       rejectionReason: row.rejectionReason ?? null,
-      questions: questionRows.map(questionRowToDto),
+      questions: questionRows.map((q) => questionRowToDto(q, limits)),
       answers,
       lots,
     };

@@ -7,6 +7,7 @@ export const MASTERS_SLUGS = [
   "uoms",
   "subscription-types",
   "payment-types",
+  "file-type-limits",
   "emd-forfeiture-dispositions",
 ] as const;
 

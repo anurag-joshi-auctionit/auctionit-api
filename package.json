@@ -102,6 +102,7 @@
     "seed:subscription-types": "tsx src/db/seed/seed-subscription-types.ts",
     "seed:subscription-document-types": "tsx src/db/seed/seed-subscription-document-types.ts",
     "seed:payment-types": "tsx src/db/seed/seed-payment-types.ts",
+    "seed:file-type-limits": "tsx src/db/seed/seed-file-type-limits.ts",
     "seed:subscriptions": "tsx src/db/seed/seed-subscriptions.ts",
     "seed:subscription-documents": "tsx src/db/seed/seed-subscription-documents.ts",
     "seed:subscription-payment-requests": "tsx src/db/seed/seed-subscription-payment-requests.ts",

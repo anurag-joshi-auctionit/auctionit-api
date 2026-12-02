@@ -107,25 +107,25 @@
    "refinementSites": [
     {
      "module": "src/lib/auctions/schemas.ts",
-     "line": 49,
+     "line": 50,
      "kind": "addIssue",
      "path": "noBidExtensionCountMax"
     },
     {
      "module": "src/lib/auctions/schemas.ts",
-     "line": 54,
+     "line": 55,
      "kind": "addIssue",
      "path": "noBidExtensionInterval"
     },
     {
      "module": "src/lib/auctions/schemas.ts",
-     "line": 65,
+     "line": 66,
      "kind": "addIssue",
      "path": "noBidExtensionCountMax"
     },
     {
      "module": "src/lib/auctions/schemas.ts",
-     "line": 70,
+     "line": 71,
      "kind": "addIssue",
      "path": "noBidExtensionInterval"
     }
@@ -245,13 +245,13 @@
    "refinementSites": [
     {
      "module": "src/lib/auctions/schemas.ts",
-     "line": 201,
+     "line": 210,
      "kind": "superRefine",
      "path": "clientId"
     },
     {
      "module": "src/lib/auctions/schemas.ts",
-     "line": 203,
+     "line": 212,
      "kind": "addIssue",
      "path": "clientId"
     }
@@ -443,7 +443,7 @@
    "refinementSites": [
     {
      "module": "src/lib/auctions/schemas.ts",
-     "line": 203,
+     "line": 212,
      "kind": "addIssue",
      "path": "clientId"
     }
@@ -512,19 +512,19 @@
    "refinementSites": [
     {
      "module": "src/lib/auction-lot-write-schema.ts",
-     "line": 76,
+     "line": 77,
      "kind": "superRefine",
      "path": null
     },
     {
      "module": "src/lib/auction-lot-write-schema.ts",
-     "line": 78,
+     "line": 79,
      "kind": "addIssue",
      "path": null
     },
     {
      "module": "src/lib/auction-lot-write-schema.ts",
-     "line": 85,
+     "line": 86,
      "kind": "addIssue",
      "path": null
     }
@@ -657,13 +657,13 @@
    "refinementSites": [
     {
      "module": "src/lib/auctions/schemas.ts",
-     "line": 348,
+     "line": 357,
      "kind": "superRefine",
      "path": "reasonForRevision"
     },
     {
      "module": "src/lib/auctions/schemas.ts",
-     "line": 352,
+     "line": 361,
      "kind": "addIssue",
      "path": "reasonForRevision"
     }
@@ -1889,7 +1889,7 @@
    "refinementSites": [
     {
      "module": "src/lib/auctions/schemas.ts",
-     "line": 151,
+     "line": 152,
      "kind": "addIssue",
      "path": "sealedBidDate"
     }
@@ -1913,7 +1913,7 @@
    "refinementSites": [
     {
      "module": "src/lib/auctions/schemas.ts",
-     "line": 115,
+     "line": 116,
      "kind": "addIssue",
      "path": "sealedBidDate"
     }
@@ -1931,7 +1931,7 @@
    "refinementSites": [
     {
      "module": "src/lib/auctions/schemas.ts",
-     "line": 140,
+     "line": 141,
      "kind": "addIssue",
      "path": "sealedBidEndTime"
     }
@@ -1955,13 +1955,13 @@
    "refinementSites": [
     {
      "module": "src/lib/auctions/schemas.ts",
-     "line": 122,
+     "line": 123,
      "kind": "addIssue",
      "path": "sealedBidStartTime"
     },
     {
      "module": "src/lib/auctions/schemas.ts",
-     "line": 129,
+     "line": 130,
      "kind": "addIssue",
      "path": "sealedBidEndTime"
     }
@@ -1985,13 +1985,13 @@
    "refinementSites": [
     {
      "module": "src/lib/auctions/schemas.ts",
-     "line": 115,
+     "line": 116,
      "kind": "addIssue",
      "path": "sealedBidDate"
     },
     {
      "module": "src/lib/auctions/schemas.ts",
-     "line": 122,
+     "line": 123,
      "kind": "addIssue",
      "path": "sealedBidStartTime"
     }
@@ -5586,6 +5586,18 @@
    "condition": ""
   },
   {
+   "constant": "FileTypeLimitsValidationMessages.MAX_SIZE_OUT_OF_RANGE",
+   "copy": "Maximum file size must be a whole number between 1 and 100 MB.",
+   "observedAt": [],
+   "refinementSites": [],
+   "referencedIn": [
+    "src/lib/file-type-limits/schemas.ts",
+    "src/lib/question-templates/schemas.ts"
+   ],
+   "clientCheckable": "",
+   "condition": ""
+  },
+  {
    "constant": "ItemsValidationMessages.BENCHMARK_MATERIAL_NOT_FOUND",
    "copy": "Benchmark material not found.",
    "observedAt": [
@@ -8573,7 +8585,8 @@
     "hasTransform": false,
     "checks": [
      "number_format",
-     "greater_than"
+     "greater_than",
+     "less_than"
     ]
    },
    {
@@ -8643,6 +8656,88 @@
     "checks": [
      "overwrite",
      "max_length"
+    ]
+   }
+  ],
+  "src/lib/auction-ra-stages/schemas.ts#stageResponsesListQuerySchema": [
+   {
+    "path": "page",
+    "type": "number",
+    "required": false,
+    "nullable": false,
+    "hasDefault": true,
+    "hasTransform": false,
+    "checks": [
+     "number_format",
+     "greater_than"
+    ]
+   },
+   {
+    "path": "pageSize",
+    "type": "number",
+    "required": false,
+    "nullable": false,
+    "hasDefault": true,
+    "hasTransform": false,
+    "checks": [
+     "number_format",
+     "greater_than",
+     "less_than"
+    ]
+   },
+   {
+    "path": "search",
+    "type": "string",
+    "required": false,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": false,
+    "checks": [
+     "overwrite"
+    ]
+   },
+   {
+    "path": "responseStatus",
+    "type": "enum",
+    "required": false,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": false,
+    "checks": [
+     "enum(3)"
+    ]
+   },
+   {
+    "path": "reviewStatus",
+    "type": "enum",
+    "required": false,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": false,
+    "checks": [
+     "enum(3)"
+    ]
+   },
+   {
+    "path": "sortBy",
+    "type": "enum",
+    "required": false,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": false,
+    "checks": [
+     "enum(3)"
+    ]
+   },
+   {
+    "path": "sortOrder",
+    "type": "enum",
+    "required": false,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": false,
+    "checks": [
+     "enum(2)"
     ]
    }
   ],
@@ -9024,6 +9119,17 @@
     "hasDefault": false,
     "hasTransform": false,
     "checks": []
+   },
+   {
+    "path": "raStageKeys.N",
+    "type": "enum",
+    "required": true,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": false,
+    "checks": [
+     "enum(3)"
+    ]
    }
   ],
   "src/lib/auctions/schemas.ts#reopenLotsCorrectionSchema": [
@@ -14354,6 +14460,21 @@
     ]
    }
   ],
+  "src/lib/file-type-limits/schemas.ts#patchFileTypeLimitSchema": [
+   {
+    "path": "maxSizeMb",
+    "type": "number",
+    "required": true,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": false,
+    "checks": [
+     "number_format",
+     "greater_than",
+     "less_than"
+    ]
+   }
+  ],
   "src/lib/items/schemas.ts#createItemSchema": [
    {
     "path": "clientId",
@@ -16110,7 +16231,8 @@
     "hasTransform": false,
     "checks": [
      "number_format",
-     "greater_than"
+     "greater_than",
+     "less_than"
     ]
    }
   ],
@@ -16245,7 +16367,8 @@
     "hasTransform": false,
     "checks": [
      "number_format",
-     "greater_than"
+     "greater_than",
+     "less_than"
     ]
    }
   ],

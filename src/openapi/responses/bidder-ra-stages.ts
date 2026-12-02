@@ -30,6 +30,9 @@ const QuestionOption = z.object({ value: z.string() });
 const QuestionFileUpload = z.object({
   allowedFileTypes: z.array(z.string()),
   maxFileSizeMb: z.number().int().nullable(),
+  maxFileSizeMbByType: z
+    .record(z.string(), z.number().int())
+    .describe("Effective limit in MB per allowed file type: the Masters limit, tightened by maxFileSizeMb."),
 });
 
 const BidderRaStageQuestion = z

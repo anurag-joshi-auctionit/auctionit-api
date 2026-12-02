@@ -117,9 +117,9 @@ export const ClientsErrorMessages = {
   FAILED_TO_LOAD_DOCUMENT_HISTORY: "Failed to load document history.",
   FAILED_TO_UPLOAD_DOCUMENT: "Failed to upload document.",
   DOCUMENT_UPLOAD_NETWORK_FAILED:
-    "Upload was blocked before reaching the API (network error or reverse-proxy body limit). Client documents allow up to 10 MB (TnC 5 MB); the API proxy must allow at least 25 MB (nginx: client_max_body_size 25m).",
+    "Upload was blocked before reaching the API (network error or reverse-proxy body limit). Client documents allow up to 10 MB (TnC 5 MB); the API proxy must allow at least 110 MB (nginx: client_max_body_size 110m).",
   DOCUMENT_UPLOAD_PROXY_TOO_LARGE:
-    "Upload rejected by the reverse proxy (413 Request Entity Too Large). Raise the API proxy body limit to at least 25 MB (nginx: client_max_body_size 25m).",
+    "Upload rejected by the reverse proxy (413 Request Entity Too Large). Raise the API proxy body limit to at least 110 MB (nginx: client_max_body_size 110m).",
   FAILED_TO_LOAD_DOCUMENT_TYPES: "Failed to load document types.",
   DOCUMENT_TYPE_NOT_FOUND: "Document type not found.",
   INVALID_DOCUMENT_FILE: "File is invalid or unsupported.",

@@ -109,6 +109,9 @@
       "name": "Masters – Payment types"
     },
     {
+      "name": "Masters – File types"
+    },
+    {
       "name": "Masters – EMD forfeiture dispositions"
     },
     {
@@ -2475,11 +2478,19 @@
               "maxFileSizeMb": {
                 "type": "integer",
                 "nullable": true
+              },
+              "maxFileSizeMbByType": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "description": "Effective limit in MB per allowed file type: the Masters limit, tightened by maxFileSizeMb."
               }
             },
             "required": [
               "allowedFileTypes",
-              "maxFileSizeMb"
+              "maxFileSizeMb",
+              "maxFileSizeMbByType"
             ]
           }
         },
@@ -7082,11 +7093,19 @@
               "maxFileSizeMb": {
                 "type": "integer",
                 "nullable": true
+              },
+              "maxFileSizeMbByType": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "description": "Effective limit in MB per allowed file type: the Masters limit, tightened by maxFileSizeMb."
               }
             },
             "required": [
               "allowedFileTypes",
-              "maxFileSizeMb"
+              "maxFileSizeMb",
+              "maxFileSizeMbByType"
             ]
           }
         },
@@ -7115,7 +7134,6 @@
             "enum": [
               "auction_not_editable",
               "auction_started",
-              "enable_requires_draft_auction",
               "disable_has_submitted",
               "disable_has_draft",
               "disable_has_invited",
@@ -12871,6 +12889,49 @@
           "id",
           "name",
           "isActive"
+        ]
+      },
+      "MasterFileTypeLimitList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MasterFileTypeLimit"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "One row per upload category, unpaginated."
+      },
+      "MasterFileTypeLimit": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "fileType": {
+            "type": "string"
+          },
+          "extensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "maxSizeMb": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "id",
+          "fileType",
+          "extensions",
+          "maxSizeMb"
         ]
       },
       "MasterDispositionList": {
@@ -38133,8 +38194,8 @@
                             "maxFileSizeMb": {
                               "type": "integer",
                               "nullable": true,
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "minimum": 1,
+                              "maximum": 100,
                               "default": null
                             }
                           },
@@ -39745,8 +39806,8 @@
                             "maxFileSizeMb": {
                               "type": "integer",
                               "nullable": true,
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "minimum": 1,
+                              "maximum": 100,
                               "default": null
                             }
                           },
@@ -40086,8 +40147,8 @@
                             "maxFileSizeMb": {
                               "type": "integer",
                               "nullable": true,
-                              "minimum": 0,
-                              "exclusiveMinimum": true,
+                              "minimum": 1,
+                              "maximum": 100,
                               "default": null
                             }
                           },
@@ -60659,6 +60720,195 @@
           },
           "404": {
             "description": "Payment type not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/masters/file-type-limits": {
+      "get": {
+        "operationId": "getMastersFileTypeLimits",
+        "tags": [
+          "Masters – File types"
+        ],
+        "summary": "List file type limits",
+        "description": "Max upload size (MB) per upload category (pdf, video, ...), wrapped in `{ items }`. Rows are fixed; only the size is editable.\n\n**Access:** login required.\n- Requires any of: `module.masters`.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "x-documented": true,
+        "x-permissions": {
+          "anyOf": [
+            [
+              "module.masters"
+            ]
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterFileTypeLimitList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in or session expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/masters/file-type-limits/{id}": {
+      "patch": {
+        "operationId": "patchMastersFileTypeLimitsById",
+        "tags": [
+          "Masters – File types"
+        ],
+        "summary": "Update file type limit",
+        "description": "**Access:** login required.\n- Requires any of: `module.masters`.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "x-documented": true,
+        "x-permissions": {
+          "anyOf": [
+            [
+              "module.masters"
+            ]
+          ]
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "example": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "maxSizeMb": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "maxSizeMb"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterFileTypeLimit"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid id, or size outside 1-100 MB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in or session expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "File type not found.",
             "content": {
               "application/json": {
                 "schema": {

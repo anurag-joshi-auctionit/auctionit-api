@@ -40,6 +40,7 @@ export * from "./bidder-document-types.js";
 export * from "./bidder-document-logs.js";
 export * from "./subscription-types.js";
 export * from "./payment-types.js";
+export * from "./file-type-limits.js";
 export * from "./subscriptions.js";
 export * from "./subscription-document-types.js";
 export * from "./subscription-documents.js";

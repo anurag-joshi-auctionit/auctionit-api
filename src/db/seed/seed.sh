@@ -308,6 +308,7 @@ run_phase_b() {
   run seed:bidder-bank-accounts
   run seed:subscription-types
   run seed:payment-types
+  run seed:file-type-limits
   run seed:subscriptions
   run seed:subscription-payment-requests
 }

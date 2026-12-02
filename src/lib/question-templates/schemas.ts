@@ -1,5 +1,7 @@
 import { QuestionTemplatesValidationMessages } from "../../messages/question-templates/messages.js";
 import { z } from "zod";
+import { FileTypeLimitsValidationMessages } from "../../messages/masters/messages.js";
+import { MAX_UPLOAD_SIZE_MB, MIN_UPLOAD_SIZE_MB } from "../file-type-limits/constants.js";
 import {
   FILE_UPLOAD_TYPES,
   QUESTION_ANSWER_TYPES,
@@ -14,7 +16,13 @@ const questionOptionSchema = z.object({
 
 const fileUploadConfigSchema = z.object({
   allowedFileTypes: z.array(z.enum(FILE_UPLOAD_TYPES)).default([]),
-  maxFileSizeMb: z.number().int().positive().nullable().default(null),
+  maxFileSizeMb: z
+    .number()
+    .int()
+    .min(MIN_UPLOAD_SIZE_MB, FileTypeLimitsValidationMessages.MAX_SIZE_OUT_OF_RANGE)
+    .max(MAX_UPLOAD_SIZE_MB, FileTypeLimitsValidationMessages.MAX_SIZE_OUT_OF_RANGE)
+    .nullable()
+    .default(null),
 });
 
 export const questionInputSchema = z.object({

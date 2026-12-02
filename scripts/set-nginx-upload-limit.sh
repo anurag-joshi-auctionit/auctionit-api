@@ -4,10 +4,10 @@
 # block (not the first unrelated vhost).
 #
 # Usage:
-#   sudo ./scripts/set-nginx-upload-limit.sh 25m
+#   sudo ./scripts/set-nginx-upload-limit.sh 110m
 set -euo pipefail
 
-LIMIT="${1:-25m}"
+LIMIT="${1:-110m}"
 API_SERVER_NAME="${API_SERVER_NAME:-staging.api.auctionit.ai}"
 
 if [[ "$(id -u)" -ne 0 ]]; then

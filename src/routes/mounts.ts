@@ -31,6 +31,7 @@ import bidderDocumentTypesMasterRouter from "./masters/bidder-document-types.js"
 import clientDocumentTypesMasterRouter from "./masters/client-document-types.js";
 import subscriptionTypesMasterRouter from "./masters/subscription-types.js";
 import paymentTypesMasterRouter from "./masters/payment-types.js";
+import fileTypeLimitsMasterRouter from "./masters/file-type-limits.js";
 import emdForfeitureDispositionsMasterRouter from "./masters/emd-forfeiture-dispositions.js";
 import auctionDocumentTypesMasterRouter from "./masters/auction-document-types.js";
 import benchmarkMaterialsMasterRouter from "./masters/benchmark-materials.js";
@@ -127,6 +128,7 @@ export const routeMounts: RouteMount[] = [
     tag: "Masters – Subscription types",
   },
   { prefix: "/masters/payment-types", router: paymentTypesMasterRouter, tag: "Masters – Payment types" },
+  { prefix: "/masters/file-type-limits", router: fileTypeLimitsMasterRouter, tag: "Masters – File types" },
   {
     prefix: "/masters/emd-forfeiture-dispositions",
     router: emdForfeitureDispositionsMasterRouter,

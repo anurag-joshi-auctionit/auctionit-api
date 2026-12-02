@@ -2,10 +2,13 @@ import type { NextFunction, Request, RequestHandler, Response } from "express";
 import multer from "multer";
 import { fieldValidationErrorBody } from "../validation-error.js";
 
-export function createMemoryUpload(options: { maxBytes: number }) {
+export function createMemoryUpload(options: { maxBytes: number; maxFiles?: number }) {
   return multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: options.maxBytes },
+    limits: {
+      fileSize: options.maxBytes,
+      ...(options.maxFiles != null ? { files: options.maxFiles } : {}),
+    },
   });
 }
 

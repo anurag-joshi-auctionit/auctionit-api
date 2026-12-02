@@ -1,4 +1,5 @@
 import { extname } from "node:path";
+import { MAX_UPLOAD_SIZE_MB } from "../file-type-limits/constants.js";
 import type {
   AuctionRaStageKey,
   FileUploadType,
@@ -9,9 +10,10 @@ export const DEFAULT_MAX_FILE_SIZE_MB = 10;
 
 /**
  * Hard ceiling on a single uploaded file, enforced by multer on the bidder
- * routes. A per-question limit above this can never be honoured.
+ * routes. The real per-type limit comes from the file-type-limits master and is
+ * checked per file in the submission service; this is only the outer bound.
  */
-export const MAX_RA_STAGE_UPLOAD_MB = 20;
+export const MAX_RA_STAGE_UPLOAD_MB = MAX_UPLOAD_SIZE_MB;
 
 /**
  * Expansion of the stored answer-type categories into real file extensions.

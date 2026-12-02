@@ -155,6 +155,8 @@ export const PERMISSION_KEYS = [
   "masters.subscription-types.write",
   "masters.payment-types.read",
   "masters.payment-types.write",
+  "masters.file-type-limits.read",
+  "masters.file-type-limits.write",
   "masters.emd-forfeiture-dispositions.read",
   "masters.emd-forfeiture-dispositions.write",
 

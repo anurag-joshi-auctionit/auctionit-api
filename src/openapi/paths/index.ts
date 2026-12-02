@@ -35,6 +35,7 @@ import "./masters/emd-forfeiture-dispositions.js";
 import "./masters/lifting-bidder-disposition.js";
 import "./masters/lifting-client-disposition.js";
 import "./masters/payment-types.js";
+import "./masters/file-type-limits.js";
 import "./masters/subscription-types.js";
 import "./masters/uoms.js";
 import "./materials.js";

@@ -12,5 +12,6 @@ export const BidderRaStagesValidationMessages = {
     `This file type is not allowed for this question. Accepted: ${types}`,
   FILE_TYPE_NOT_ALLOWED_GENERIC: "This file type is not allowed for this question.",
   FILE_EMPTY: "This file is empty.",
+  TOO_MANY_FILES: "Too many files in one request. Remove some files and try again.",
   LOT_QUOTE_EXCEEDS_MAX_PRICE: "One or more lot quotes exceed the maximum allowed price.",
 } as const;

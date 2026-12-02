@@ -685,6 +685,18 @@ export const PERMISSION_CATALOG: readonly PermissionCatalogEntry[] = [
     "Masters",
   ),
   entry(
+    "masters.file-type-limits.read",
+    "View file type limits",
+    "Read master",
+    "Masters",
+  ),
+  entry(
+    "masters.file-type-limits.write",
+    "Manage file type limits",
+    "Write master",
+    "Masters",
+  ),
+  entry(
     "masters.emd-forfeiture-dispositions.read",
     "View EMD forfeiture dispositions",
     "Read master",

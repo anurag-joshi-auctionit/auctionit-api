@@ -9,7 +9,15 @@ export const MastersValidationMessages = {
   BENCHMARK_LOCATION_NAME_EXISTS: "A benchmark location with this name already exists.",
 } as const;
 
+export const FileTypeLimitsValidationMessages = {
+  MAX_SIZE_OUT_OF_RANGE: "Maximum file size must be a whole number between 1 and 100 MB.",
+} as const;
+
 export const MastersErrorMessages = {
+  INVALID_FILE_TYPE_LIMIT_ID: "Invalid file type id",
+  FILE_TYPE_LIMIT_NOT_FOUND: (id: number | string) =>
+    `File type not found: ${id}`,
+  FILE_TYPE_LIMIT_UPDATE_FAILED: "Failed to update file type limit.",
   INVALID_UOM_ID: "Invalid UOM id",
   INVALID_DOCUMENT_TYPE_ID: "Invalid document type id",
   INVALID_PAYMENT_TYPE_ID: "Invalid payment type id",

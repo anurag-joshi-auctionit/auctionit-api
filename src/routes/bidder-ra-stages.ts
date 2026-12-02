@@ -1,4 +1,5 @@
-import { Router, type Response } from "express";
+import { Router, type RequestHandler, type Response } from "express";
+import multer from "multer";
 import { BidderRaStagesValidationMessages } from "../messages/bidder-ra-stages/messages.js";
 import { requireAuth, requirePortalRole } from "../auth/middleware.js";
 import { AUCTION_RA_STAGE_KEYS, type AuctionRaStageKey } from "../db/schema/question-templates.js";
@@ -14,11 +15,23 @@ const router = Router();
 
 router.use(requireAuth, requirePortalRole("bidder"));
 
-const upload = createMemoryUpload({ maxBytes: MAX_RA_STAGE_UPLOAD_MB * 1024 * 1024 });
-const uploadAny = anyMemoryUpload(
+const upload = createMemoryUpload({
+  maxBytes: MAX_RA_STAGE_UPLOAD_MB * 1024 * 1024,
+  // Uploads are held in memory, so cap how many large files one request carries.
+  maxFiles: 10,
+});
+const uploadAnyInner = anyMemoryUpload(
   upload,
   BidderRaStagesValidationMessages.FILE_TOO_LARGE(MAX_RA_STAGE_UPLOAD_MB),
 );
+const uploadAny: RequestHandler = (req, res, next) =>
+  uploadAnyInner(req, res, (err?: unknown) => {
+    if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_COUNT") {
+      res.status(400).json({ error: BidderRaStagesValidationMessages.TOO_MANY_FILES });
+      return;
+    }
+    next(err);
+  });
 
 function bidderIdOf(req: import("express").Request): number | null {
   return req.user?.bidderId ?? null;

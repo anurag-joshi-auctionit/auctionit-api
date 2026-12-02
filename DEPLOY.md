@@ -41,7 +41,7 @@ psql "$(grep ^DATABASE_URL .env | cut -d= -f2-)" \
 
 ### Reverse proxy body size (document uploads)
 
-Auction / client / bidder document uploads use **multipart** (not base64 JSON). If you put nginx, Caddy, Cloudflare Tunnel, or another reverse proxy in front of the API, set the request body limit to at least **25m** so app-level caps (catalogue/TnC 5 MB, client/bidder docs 10 MB) are reachable.
+Auction / client / bidder document uploads use **multipart** (not base64 JSON). If you put nginx, Caddy, Cloudflare Tunnel, or another reverse proxy in front of the API, set the request body limit to at least **110m** (bidder RA-stage uploads can be up to 100 MB per file, set in Settings > Masters > File Types) so app-level caps (catalogue/TnC 5 MB, client/bidder docs 10 MB) are reachable.
 
 Without this, nginx’s default **1m** limit returns **413 Request Entity Too Large** for files above ~1 MB. The browser often surfaces that as a CORS / “Failed to fetch” toast because the 413 HTML response has no `Access-Control-Allow-Origin` header.
 
@@ -53,7 +53,7 @@ ssh <user>@10.10.130.137
 # Option A — helper script (from the repo on the server)
 cd ~/auctionit-api
 git pull
-sudo ./scripts/set-nginx-upload-limit.sh 25m
+sudo ./scripts/set-nginx-upload-limit.sh 110m
 
 # Option B — manual: find the vhost that proxies to the API on :4000
 sudo nginx -T 2>/dev/null | grep -nE 'server_name|staging\.api|client_max_body_size|proxy_pass|4000'
@@ -63,7 +63,7 @@ sudo nginx -T 2>/dev/null | grep -nE 'server_name|staging\.api|client_max_body_s
 If editing by hand, in the `server { ... }` block for `staging.api.auctionit.ai`, add:
 
 ```nginx
-client_max_body_size 25m;
+client_max_body_size 110m;
 ```
 
 Example:
@@ -71,7 +71,7 @@ Example:
 ```nginx
 server {
     server_name staging.api.auctionit.ai;
-    client_max_body_size 25m;
+    client_max_body_size 110m;
 
     location / {
         proxy_pass http://127.0.0.1:4000;
@@ -97,12 +97,12 @@ curl -s -o /tmp/upload-body.txt -w "HTTP %{http_code}\n" \
 # Expect 401/400 from Express — NOT 413
 ```
 
-Apply the same `client_max_body_size 25m;` on production API hosts if they terminate uploads the same way.
+Apply the same `client_max_body_size 110m;` on production API hosts if they terminate uploads the same way.
 
 | Proxy | Setting |
 |-------|---------|
-| **Caddy** | `request_body { max_size 25MB }` |
-| **Traefik** | buffering / max request body ≥ 25MB |
+| **Caddy** | `request_body { max_size 110MB }` |
+| **Traefik** | buffering / max request body ≥ 110MB |
 
 ### Start under pm2
 

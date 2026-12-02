@@ -441,9 +441,9 @@ export const AuctionsErrorMessages = {
   CANNOT_SAVE_EMD_RANGES: "Cannot save EMD ranges",
   FAILED_TO_UPLOAD_DOCUMENT: "Failed to upload document",
   DOCUMENT_UPLOAD_NETWORK_FAILED:
-    "Upload was blocked before reaching the API (network error or reverse-proxy body limit). Auction documents allow up to 5 MB; the API proxy must allow at least 25 MB (nginx: client_max_body_size 25m).",
+    "Upload was blocked before reaching the API (network error or reverse-proxy body limit). Auction documents allow up to 5 MB; the API proxy must allow at least 110 MB (nginx: client_max_body_size 110m).",
   DOCUMENT_UPLOAD_PROXY_TOO_LARGE:
-    "Upload rejected by the reverse proxy (413 Request Entity Too Large). Raise the API proxy body limit to at least 25 MB (nginx: client_max_body_size 25m).",
+    "Upload rejected by the reverse proxy (413 Request Entity Too Large). Raise the API proxy body limit to at least 110 MB (nginx: client_max_body_size 110m).",
   FAILED_TO_LOAD_ADDITIONAL_FIELDS: "Failed to load additional fields.",
   FAILED_TO_SAVE_ADDITIONAL_FIELDS: "Failed to save additional fields.",
   FAILED_TO_IMPORT_ADDITIONAL_FIELDS: "Failed to import additional fields.",

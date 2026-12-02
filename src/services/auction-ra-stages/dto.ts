@@ -7,7 +7,11 @@ import { auctionRaStageResponses } from "../../db/schema/auction-ra-stage-respon
 import {
   AUCTION_RA_STAGE_KEYS,
   type AuctionRaStageKey,
+  type FileUploadType,
 } from "../../db/schema/question-templates.js";
+import type { FileTypeLimitsMb } from "../../lib/file-type-limits/constants.js";
+import { limitsForQuestion } from "../../lib/file-type-limits/resolve.js";
+import { fileTypeLimitsMasterService } from "../masters/file-type-limits.service.js";
 import {
   stageToggleBlock,
   type StageToggleReason,
@@ -21,7 +25,13 @@ export type AuctionRaStageQuestionDto = {
   weight: number;
   required: boolean;
   options: { value: string }[];
-  fileUpload: { allowedFileTypes: string[]; maxFileSizeMb: number | null };
+  fileUpload: {
+    allowedFileTypes: string[];
+    /** The question's own cap, if set. Never above the master limit for a type. */
+    maxFileSizeMb: number | null;
+    /** Effective limit per allowed type (master limit with the question cap applied). */
+    maxFileSizeMbByType: Partial<Record<FileUploadType, number>>;
+  };
 };
 
 /**
@@ -56,6 +66,7 @@ export type AuctionRaStagesDto = Record<AuctionRaStageKey, AuctionRaStageDto>;
 
 export function questionRowToDto(
   row: typeof auctionRaStageQuestions.$inferSelect,
+  limits: FileTypeLimitsMb,
 ): AuctionRaStageQuestionDto {
   return {
     id: String(row.id),
@@ -67,6 +78,11 @@ export function questionRowToDto(
     fileUpload: {
       allowedFileTypes: row.fileUploadAllowedTypes,
       maxFileSizeMb: row.fileUploadMaxFileSizeMb ?? null,
+      maxFileSizeMbByType: limitsForQuestion(
+        row.fileUploadAllowedTypes,
+        row.fileUploadMaxFileSizeMb,
+        limits,
+      ),
     },
   };
 }
@@ -204,7 +220,7 @@ export async function loadStagesDto(
   const ids = rows.map((r) => r.id);
   const biddingStarted = hasBiddingStarted(ctx);
 
-  const [questionRows, submittedRows, bidderCounts] = await Promise.all([
+  const [questionRows, submittedRows, bidderCounts, fileLimits] = await Promise.all([
     ids.length
       ? db
           .select()
@@ -224,6 +240,7 @@ export async function loadStagesDto(
           )
       : [],
     stageBidderCountsByStageId(auctionId, ids),
+    fileTypeLimitsMasterService.getLimitsMap(),
   ]);
 
   const lockedStageIds = new Set(submittedRows.map((r) => r.stageId));
@@ -245,7 +262,7 @@ export async function loadStagesDto(
       closedAt: row.closedAt ?? null,
       questions: questionRows
         .filter((q) => q.auctionRaStageId === row.id)
-        .map(questionRowToDto),
+        .map((q) => questionRowToDto(q, fileLimits)),
       lineItems: [],
       toggle: {
         canEnable: enableBlock == null,
