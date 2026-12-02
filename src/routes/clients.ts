@@ -65,13 +65,20 @@ const router = Router();
 
 const CLIENT_READERS = ["module.clients", "clients.read"];
 
-/** Client pickers are also used by the Accounts role to filter EMD forfeitures and accounts-facing service invoices. */
+/**
+ * Client pickers are also used by the Accounts role to filter EMD forfeitures and accounts-facing service invoices,
+ * and by question templates / auction RA stages (Save as Template client selector).
+ */
 const CLIENT_OPTION_READERS = [
   ...CLIENT_READERS,
   "emd.forfeitures.read",
   "emd.forfeitures.pay",
   "service-invoices.read",
   "service-invoices.accounts-edit",
+  "question-templates.read",
+  "question-templates.write",
+  "auctions.read",
+  "auction.ra-stages.write",
 ];
 
 router.get(
