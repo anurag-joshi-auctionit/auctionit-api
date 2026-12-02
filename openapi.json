@@ -19170,7 +19170,7 @@
           "Clients"
         ],
         "summary": "Client options for a picker",
-        "description": "Active clients for select inputs. Empty `q` returns up to `limit` (max 100); a search returns all matches. Ids in `ids` (comma-separated) are always included.\n\n**Access:** login required.\n- Requires any of: `module.clients`, `clients.read`, `emd.forfeitures.read`, `emd.forfeitures.pay`, `service-invoices.read`, `service-invoices.accounts-edit`.",
+        "description": "Active clients for select inputs. Empty `q` returns up to `limit` (max 100); a search returns all matches. Ids in `ids` (comma-separated) are always included.\n\n**Access:** login required.\n- Requires any of: `module.clients`, `clients.read`, `emd.forfeitures.read`, `emd.forfeitures.pay`, `service-invoices.read`, `service-invoices.accounts-edit`, `question-templates.read`, `question-templates.write`, `auctions.read`, `auction.ra-stages.write`.",
         "security": [
           {
             "bearerAuth": []
@@ -19188,7 +19188,11 @@
               "emd.forfeitures.read",
               "emd.forfeitures.pay",
               "service-invoices.read",
-              "service-invoices.accounts-edit"
+              "service-invoices.accounts-edit",
+              "question-templates.read",
+              "question-templates.write",
+              "auctions.read",
+              "auction.ra-stages.write"
             ]
           ]
         },
@@ -19282,7 +19286,7 @@
           "Clients"
         ],
         "summary": "Client ids matching a search (select all)",
-        "description": "**Access:** login required.\n- Requires any of: `module.clients`, `clients.read`, `emd.forfeitures.read`, `emd.forfeitures.pay`, `service-invoices.read`, `service-invoices.accounts-edit`.",
+        "description": "**Access:** login required.\n- Requires any of: `module.clients`, `clients.read`, `emd.forfeitures.read`, `emd.forfeitures.pay`, `service-invoices.read`, `service-invoices.accounts-edit`, `question-templates.read`, `question-templates.write`, `auctions.read`, `auction.ra-stages.write`.",
         "security": [
           {
             "bearerAuth": []
@@ -19300,7 +19304,11 @@
               "emd.forfeitures.read",
               "emd.forfeitures.pay",
               "service-invoices.read",
-              "service-invoices.accounts-edit"
+              "service-invoices.accounts-edit",
+              "question-templates.read",
+              "question-templates.write",
+              "auctions.read",
+              "auction.ra-stages.write"
             ]
           ]
         },
@@ -29209,7 +29217,7 @@
           "Auctions"
         ],
         "summary": "Update auction settings",
-        "description": "Partial update of auction settings. Allowed at any auction status (draft, published — including live — or closed). Writes apply immediately — a published auction stays published and does not need re-publishing. Sealed-bid settings (date/start/end) can be changed at any time the auction is draft or published — even while the window is open or after it has closed, moving it forward to a later time or a future day. If any sealed bids exist on the auction when the window actually changes, they are disabled (soft-deleted) as part of the same update, so bidders rebid under the new schedule. The sealed-bid date can't be before today or after the auction date — its time of day is otherwise independent of the auction's/lots' schedule. `auctionDate` can only change when no lot on the auction has any bids — remove all bids from every lot first (via the lot-correction `remove_all_bids` type), then retry. Changing the date of a closed (necessarily bid-free) auction republishes it on the new date (`status` back to `published`, `closedAt` cleared, and any stale no-bid-extension state on its lots reset). The consolidated EMD amount can only change while the auction is published or closed (not draft/archived), and only while no bidder is attached to any lot on the auction (detach everyone first) — unlike a per-range amount, it has no narrower scope to check. `clientId` cannot be changed. Changing no-bid extension settings is synced onto the lots. Every rule above fires only when the field's value actually changes — resending a field unchanged is a no-op, and a patch in which nothing changed writes nothing at all. `raStageKeys` sets which RA stages stay enabled, applied in the same transaction as the rest of the patch and validated against the auction type this patch leaves behind — so switching `auctionType` to `reverse` and enabling stages in one call works. Setting a non-reverse `auctionType` disables every stage on the auction. A refused stage comes back as a `raStageKeys` field error and nothing is written.\n\n**Access:** login required.\n- Requires any of: `module.auctions`, `auctions.read`.",
+        "description": "Partial update of auction settings. Allowed at any auction status (draft, published — including live — or closed). Writes apply immediately — a published auction stays published and does not need re-publishing. Sealed-bid settings (date/start/end) can be changed at any time the auction is draft or published — even while the window is open or after it has closed, moving it forward to a later time or a future day. If any sealed bids exist on the auction when the window actually changes, they are disabled (soft-deleted) as part of the same update, so bidders rebid under the new schedule. The sealed-bid date can't be before today or after the auction date — its time of day is otherwise independent of the auction's/lots' schedule. `auctionDate` can only change when no lot on the auction has any bids — remove all bids from every lot first (via the lot-correction `remove_all_bids` type), then retry. Changing the date of a closed (necessarily bid-free) auction republishes it on the new date (`status` back to `published`, `closedAt` cleared, and any stale no-bid-extension state on its lots reset). The consolidated EMD amount can only change while the auction is published or closed (not draft/archived), and only while no bidder is attached to any lot on the auction (detach everyone first) — unlike a per-range amount, it has no narrower scope to check. `clientId` cannot be changed. Changing no-bid extension settings is synced onto the lots. Every rule above fires only when the field's value actually changes — resending a field unchanged is a no-op, and a patch in which nothing changed writes nothing at all. `auctionType` can only change when every lot's Bid Limit is valid against its Start Bid Price for the new type (forward: Bid Limit > Start Bid Price; reverse: 0 < Bid Limit < Start Bid Price) — otherwise an `auctionType` field error is returned and nothing is written. `raStageKeys` sets which RA stages stay enabled, applied in the same transaction as the rest of the patch and validated against the auction type this patch leaves behind — so switching `auctionType` to `reverse` and enabling stages in one call works. Setting a non-reverse `auctionType` disables every stage on the auction. A refused stage comes back as a `raStageKeys` field error and nothing is written.\n\n**Access:** login required.\n- Requires any of: `module.auctions`, `auctions.read`.",
         "security": [
           {
             "bearerAuth": []
@@ -29348,7 +29356,7 @@
             }
           },
           "400": {
-            "description": "Invalid settings, duplicate auction number, auction date change with existing bids, EMD amount change while not published/closed, while any bidder is attached, or an RA stage that cannot be toggled. Also returned for an invalid path id and for request-schema errors. Business-rule errors are `{ error }`, or `{ error, fieldErrors }` when tied to fields.",
+            "description": "Invalid settings, duplicate auction number, auction date change with existing bids, auction type change with lots whose Bid Limit is invalid for the new type, EMD amount change while not published/closed, while any bidder is attached, or an RA stage that cannot be toggled. Also returned for an invalid path id and for request-schema errors. Business-rule errors are `{ error }`, or `{ error, fieldErrors }` when tied to fields.",
             "content": {
               "application/json": {
                 "schema": {

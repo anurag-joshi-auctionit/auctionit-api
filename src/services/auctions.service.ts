@@ -175,6 +175,7 @@ import {
   pgInsertEmdRange,
   pgReplaceEmdRanges,
   pgAuctionHasBids,
+  pgAuctionHasLotsViolatingBidLimitRule,
   pgLotsWithAttachedBidders,
   pgListAuctionDocumentsPaginated,
   pgListAuctionDocumentTypes,
@@ -1180,7 +1181,22 @@ export class AuctionsService {
         throw err;
       }
     }
-    if (changed.has("auctionType")) patch.auctionType = body.auctionType;
+    if (changed.has("auctionType")) {
+      if (
+        body.auctionType &&
+        (await pgAuctionHasLotsViolatingBidLimitRule(
+          auctionId,
+          body.auctionType,
+        ))
+      ) {
+        const msg =
+          body.auctionType === "reverse"
+            ? AuctionsValidationMessages.AUCTION_TYPE_CHANGE_INVALID_LOT_BID_LIMITS_REVERSE
+            : AuctionsValidationMessages.AUCTION_TYPE_CHANGE_INVALID_LOT_BID_LIMITS_FORWARD;
+        throw new AuctionValidationError(msg, { auctionType: [msg] });
+      }
+      patch.auctionType = body.auctionType;
+    }
     if (changed.has("consolidatedEmdAmount")) {
       if (!canEditExecutionContent(row.status as AuctionStatus)) {
         throw new AuctionValidationError(

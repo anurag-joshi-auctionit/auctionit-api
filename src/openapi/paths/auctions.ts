@@ -330,6 +330,8 @@ r.patch("/:id", {
     "changed. Changing no-bid extension settings is synced onto the lots. " +
     "Every rule above fires only when the field's value actually changes — resending a field unchanged is a no-op, and a " +
     "patch in which nothing changed writes nothing at all. " +
+    "`auctionType` can only change when every lot's Bid Limit is valid against its Start Bid Price for the new type (forward: Bid Limit > " +
+    "Start Bid Price; reverse: 0 < Bid Limit < Start Bid Price) — otherwise an `auctionType` field error is returned and nothing is written. " +
     "`raStageKeys` sets which RA stages stay enabled, applied in the same transaction as the rest of the patch and " +
     "validated against the auction type this patch leaves behind — so switching `auctionType` to `reverse` and enabling " +
     "stages in one call works. Setting a non-reverse `auctionType` disables every stage on the auction. A refused stage " +
@@ -339,7 +341,7 @@ r.patch("/:id", {
   responses: {
     200: OkBody,
     400: businessError(
-      "Invalid settings, duplicate auction number, auction date change with existing bids, EMD amount change while not published/closed, while any bidder is attached, or an RA stage that cannot be toggled.",
+      "Invalid settings, duplicate auction number, auction date change with existing bids, auction type change with lots whose Bid Limit is invalid for the new type, EMD amount change while not published/closed, while any bidder is attached, or an RA stage that cannot be toggled.",
     ),
     404: notFound,
   },

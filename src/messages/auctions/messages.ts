@@ -170,6 +170,10 @@ export const AuctionsValidationMessages = {
     "Lots and bidder mappings can only be edited before the auction is closed",
   AUCTION_DATE_EDIT_REQUIRES_NO_BIDS:
     "Auction date can only be changed when no lot has bids. Remove all bids from every lot first, then try again.",
+  AUCTION_TYPE_CHANGE_INVALID_LOT_BID_LIMITS_FORWARD:
+    "Cannot change to Forward auction: some lots have a Bid Limit that is not greater than the Start Bid Price. Update the lots first.",
+  AUCTION_TYPE_CHANGE_INVALID_LOT_BID_LIMITS_REVERSE:
+    "Cannot change to Reverse auction: some lots have a Bid Limit that is not less than the Start Bid Price. Update the lots first.",
   DOCUMENTS_EDIT_REQUIRES_DRAFT_OR_PRE_LIVE:
     "Documents can only be uploaded while draft or published before live",
   AUCTION_SETTINGS_EDIT_REQUIRES_NOT_CLOSED:
@@ -516,7 +520,7 @@ export const AuctionLotImportUiMessages = {
     "Use Delete All Lots, then re-import, to fully overwrite display order with no withdrawn history",
     "Use only values from the template dropdowns where provided",
     "Lot Start Time and Lot End Time must be 24-hour HH:mm (e.g. 13:00, 13:30)",
-    "Bid Limit must be ≥ Start Bid Price (forward) or < Start Bid Price (reverse); Lot End Time must be ≥ Lot Start Time",
+    "Bid Limit must be > Start Bid Price (forward) or < Start Bid Price (reverse); Lot End Time must be ≥ Lot Start Time",
   ],
 } as const;
 

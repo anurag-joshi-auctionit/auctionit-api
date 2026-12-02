@@ -794,6 +794,33 @@ export async function pgAuctionHasBids(auctionId: number): Promise<boolean> {
   return !!row;
 }
 
+/**
+ * True when any lot on the auction has a Start Bid Price / Bid Limit pair that
+ * is invalid for `auctionType` (used to guard auction type changes).
+ */
+export async function pgAuctionHasLotsViolatingBidLimitRule(
+  auctionId: number,
+  auctionType: string,
+): Promise<boolean> {
+  const rows = await db
+    .select({
+      startBidPrice: auctionLots.startBidPrice,
+      bidLimit: auctionLots.bidLimit,
+    })
+    .from(auctionLots)
+    .where(eq(auctionLots.auctionId, auctionId));
+  return rows.some(
+    (r) =>
+      r.startBidPrice != null &&
+      r.bidLimit != null &&
+      bidLimitVsStartPriceError(
+        auctionType,
+        Number(r.bidLimit),
+        Number(r.startBidPrice),
+      ) !== null,
+  );
+}
+
 export async function pgLotBidderSummary(
   auctionId: number,
   preloadedLots?: PgLotRow[],
