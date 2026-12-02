@@ -12,11 +12,11 @@ export type AuctionsListSortBy =
 export function earliestLotStartSql() {
   return sql`COALESCE(
     (
-      SELECT MIN(${auctionLots.startAt})
+      SELECT MIN(${auctionLots.startsAt})
       FROM ${auctionLots}
       WHERE ${auctionLots.auctionId} = ${auctions.id}
         AND ${auctionLots.isActive} = true
-        AND ${auctionLots.startAt} IS NOT NULL
+        AND ${auctionLots.startsAt} IS NOT NULL
     ),
     ${auctions.auctionDate}
   )`;

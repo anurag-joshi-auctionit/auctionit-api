@@ -116,13 +116,13 @@ async function queryHeader(
            to_char(a.auction_date, 'YYYY-MM-DD') AS auction_date,
            c.company_name AS client_name,
            (${upcomingAuctionSql}) AS upcoming,
-           to_char(lt.start_at AT TIME ZONE 'Asia/Kolkata', 'HH24:MI') AS start_time,
-           to_char(lt.end_at AT TIME ZONE 'Asia/Kolkata', 'HH24:MI') AS end_time
+           to_char(lt.starts_at AT TIME ZONE 'Asia/Kolkata', 'HH24:MI') AS start_time,
+           to_char(lt.ends_at AT TIME ZONE 'Asia/Kolkata', 'HH24:MI') AS end_time
     FROM auctions a
     JOIN clients c ON c.id = a.client_id
     LEFT JOIN LATERAL (
-      SELECT min(l.start_at) AS start_at,
-             max(l.end_at) AS end_at
+      SELECT min(l.starts_at) AS starts_at,
+             max(l.ends_at) AS ends_at
       FROM auction_lots l
       WHERE l.auction_id = a.auction_id AND l.is_active = true
     ) lt ON true

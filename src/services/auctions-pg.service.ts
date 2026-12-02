@@ -112,9 +112,9 @@ import { reconcileWinningHoldForCorrection } from "./emd-winning-hold.service.js
 import { CLOSE_LOCK_KEY } from "./auction-close.service.js";
 import { NO_BID_EXTENSION_PENDING } from "./no-bid-extension.service.js";
 import {
-  lotEndAtSql,
+  lotEndsAtSql,
   lotEndTimeSql,
-  lotStartAtSql,
+  lotStartsAtSql,
   lotStartTimeSql,
   lotTimeChanged,
   lotTimeToIso,
@@ -307,7 +307,7 @@ const lotSelect = {
 
 const lotIsClosedExpr = sql<boolean>`(
   EXTRACT(EPOCH FROM (
-    ${auctionLots.endAt} - now()
+    ${auctionLots.endsAt} - now()
   )) <= 0
 )`;
 
@@ -406,9 +406,9 @@ function buildLotsOrderBy(
       case "lotNumber":
         return auctionLots.lotNumber;
       case "startTime":
-        return auctionLots.startAt;
+        return auctionLots.startsAt;
       case "endTime":
-        return auctionLots.endAt;
+        return auctionLots.endsAt;
       case "quantity":
         return auctionLots.quantity;
       case "startBidPrice":
@@ -594,16 +594,16 @@ export async function pgLotTimes(
   Array<{
     lotStartTime: string | null;
     lotEndTime: string | null;
-    lotStartAt: string | null;
-    lotEndAt: string | null;
+    lotStartsAt: string | null;
+    lotEndsAt: string | null;
   }>
 > {
   const rows = await db
     .select({
       lotStartTime: lotStartTimeSql,
       lotEndTime: lotEndTimeSql,
-      lotStartAt: lotStartAtSql,
-      lotEndAt: lotEndAtSql,
+      lotStartsAt: lotStartsAtSql,
+      lotEndsAt: lotEndsAtSql,
     })
     .from(auctionLots)
     .where(
@@ -1888,8 +1888,8 @@ export async function pgPatchLot(
       plantLocationId: auctionLots.plantLocationId,
       materialLocationId: auctionLots.materialLocationId,
       uomId: auctionLots.uomId,
-      startAt: auctionLots.startAt,
-      endAt: auctionLots.endAt,
+      startsAt: auctionLots.startsAt,
+      endsAt: auctionLots.endsAt,
       bidCount: auctionLots.bidCount,
       startBidPrice: auctionLots.startBidPrice,
     })
@@ -1906,7 +1906,7 @@ export async function pgPatchLot(
 
   if (
     existingLot.bidCount > 0 &&
-    lotTimeChanged(body.lotStartTime, existingLot.startAt)
+    lotTimeChanged(body.lotStartTime, existingLot.startsAt)
   ) {
     throw new AuctionValidationError(
       AuctionsValidationMessages.LOT_START_TIME_NOT_EDITABLE_WITH_BIDS,
@@ -1979,8 +1979,8 @@ export async function pgPatchLot(
     .where(eq(auctions.id, auctionId))
     .limit(1);
   const auctionDate = auctionRow?.auctionDate ?? null;
-  const startChanged = lotTimeChanged(body.lotStartTime, existingLot.startAt);
-  const endChanged = lotTimeChanged(body.lotEndTime, existingLot.endAt);
+  const startChanged = lotTimeChanged(body.lotStartTime, existingLot.startsAt);
+  const endChanged = lotTimeChanged(body.lotEndTime, existingLot.endsAt);
 
   await db.transaction(async (tx) => {
     // Re-check under the lot lock `placeBid` takes: a bid landing after the
@@ -2000,13 +2000,13 @@ export async function pgPatchLot(
       startBidPrice: String(body.startBidPrice),
       bidLimit: String(body.bidLimit),
       bidIncrement: String(body.bidIncrement),
-      // start_at / end_at are only rewritten when the submitted time of day
+      // starts_at / ends_at are only rewritten when the submitted time of day
       // differs from the stored one, so re-saving a lot that was extended
       // (possibly past midnight) never drags its end back onto the auction day.
       // An admin changing the schedule also resets the extension counters:
       // the edited time is the new baseline for no-bid / last-bid extensions.
-      ...(startChanged ? { startAt: lotTimeToIso(body.lotStartTime, auctionDate) } : {}),
-      ...(endChanged ? { endAt: lotTimeToIso(body.lotEndTime, auctionDate) } : {}),
+      ...(startChanged ? { startsAt: lotTimeToIso(body.lotStartTime, auctionDate) } : {}),
+      ...(endChanged ? { endsAt: lotTimeToIso(body.lotEndTime, auctionDate) } : {}),
       ...(startChanged || endChanged
         ? {
             lastBidExtensionCount: 0,
@@ -2248,7 +2248,7 @@ export async function pgApplyLotCorrection(
         uom_id: number | null;
         plant_location_id: number | null;
         material_location_id: number | null;
-        end_at: string | null;
+        ends_at: string | null;
         bid_limit: string | null;
         last_bid_extension_count: number;
         auction_type: string | null;
@@ -2272,7 +2272,7 @@ export async function pgApplyLotCorrection(
                l.uom_id,
                l.plant_location_id,
                l.material_location_id,
-               to_char(l.end_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD"T"HH24:MI:SS') AS end_at,
+               to_char(l.ends_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD"T"HH24:MI:SS') AS ends_at,
                l.last_bid_extension_count,
                l.is_reopened,
                a.auction_type,
@@ -2624,7 +2624,7 @@ export async function pgApplyLotCorrection(
         const effectiveEnd = effectiveLotEnd(
           {
             lotEndTime: null,
-            lotEndAt: lot.end_at,
+            lotEndsAt: lot.ends_at,
           },
           lot.auction_date,
         );
@@ -2950,7 +2950,7 @@ export async function pgReopenLots(
         lotNumber: auctionLots.lotNumber,
         bidCount: auctionLots.bidCount,
         startBidPrice: auctionLots.startBidPrice,
-        startAt: auctionLots.startAt,
+        startsAt: auctionLots.startsAt,
         bidLimit: auctionLots.bidLimit,
         uomId: auctionLots.uomId,
         displayOrder: auctionLots.displayOrder,
@@ -3081,13 +3081,13 @@ export async function pgReopenLots(
           },
         );
       }
-      if (current.startAt) {
-        const endAt = parseLotDateTime(item.lotEndTime, scheduleDate);
-        const startAt = new Date(current.startAt);
+      if (current.startsAt) {
+        const endsAt = parseLotDateTime(item.lotEndTime, scheduleDate);
+        const startsAt = new Date(current.startsAt);
         if (
-          endAt &&
-          startAt &&
-          endAt.getTime() <= startAt.getTime()
+          endsAt &&
+          startsAt &&
+          endsAt.getTime() <= startsAt.getTime()
         ) {
           throw new AuctionValidationError(
             AuctionsValidationMessages.LOT_END_TIME_BEFORE_START,
@@ -3101,7 +3101,7 @@ export async function pgReopenLots(
       }
     }
 
-    // Lots carry absolute start_at / end_at, so lots that are not reopened keep
+    // Lots carry absolute starts_at / ends_at, so lots that are not reopened keep
     // their original (past) end and stay closed — nothing to freeze. Settlement
     // reopen only runs on the auction's own day, so no date shift is needed.
 
@@ -3122,7 +3122,7 @@ export async function pgReopenLots(
       // bid floor to start price despite existing ledger rows.
       const set: {
         status: number;
-        endAt: string | null;
+        endsAt: string | null;
         lotNumber: string;
         bidIncrement: string;
         quantity: string;
@@ -3141,12 +3141,12 @@ export async function pgReopenLots(
         updatedBy: number;
       } = {
         status: 1,
-        endAt: lotTimeToIso(item.lotEndTime, scheduleDate),
+        endsAt: lotTimeToIso(item.lotEndTime, scheduleDate),
         lotNumber: item.lotNumber.trim(),
         bidIncrement: String(item.bidIncrement),
         quantity: String(item.quantity),
         uomId,
-        // The new end_at (on today's auction_date) replaces the past end;
+        // The new ends_at (on today's auction_date) replaces the past end;
         // counters reset below.
         lastBidExtensionCount: 0,
         noBidExtensionCount: 0,
@@ -3214,7 +3214,7 @@ export async function pgIsLotClosed(
     SELECT (
       (
         EXTRACT(EPOCH FROM (
-          l.end_at - now()
+          l.ends_at - now()
         )) <= 0
       )
       AND NOT (${NO_BID_EXTENSION_PENDING})
@@ -4182,7 +4182,7 @@ export type PgLotUpdateRow = PgLotInsertRow & {
 
 export type CreateLotBody = AuctionLotWriteBody;
 
-/** The auction's stored date, used to turn lot time-of-day into start_at / end_at. */
+/** The auction's stored date, used to turn lot time-of-day into starts_at / ends_at. */
 async function pgGetAuctionDate(auctionId: number): Promise<string | null> {
   const [row] = await db
     .select({ auctionDate: auctions.auctionDate })
@@ -4232,8 +4232,8 @@ export async function pgCreateLot(
     uomId,
     bidIncrement: String(body.bidIncrement),
     bidLimit: String(body.bidLimit),
-    startAt: lotTimeToIso(body.lotStartTime, auctionDate),
-    endAt: lotTimeToIso(body.lotEndTime, auctionDate),
+    startsAt: lotTimeToIso(body.lotStartTime, auctionDate),
+    endsAt: lotTimeToIso(body.lotEndTime, auctionDate),
     plantLocationId: body.plantLocationId,
     materialLocationId: body.materialLocationId ?? null,
     materialLiftingDays: body.materialLiftingDays ?? null,
@@ -4296,8 +4296,8 @@ export async function pgBulkInsertLots(
       uomId: row.uomId,
       bidIncrement: String(row.bidIncrement),
       bidLimit: String(row.bidLimit),
-      startAt: lotTimeToIso(row.lotStartTime, auctionDate),
-      endAt: lotTimeToIso(row.lotEndTime, auctionDate),
+      startsAt: lotTimeToIso(row.lotStartTime, auctionDate),
+      endsAt: lotTimeToIso(row.lotEndTime, auctionDate),
       plantLocationId: row.plantLocationId,
       materialLocationId: row.materialLocationId,
       materialLiftingDays: row.materialLiftingDays ?? null,
@@ -4392,15 +4392,15 @@ export async function pgBulkUpdateLots(
   const existingLotRows = await db
     .select({
       id: auctionLots.id,
-      startAt: auctionLots.startAt,
-      endAt: auctionLots.endAt,
+      startsAt: auctionLots.startsAt,
+      endsAt: auctionLots.endsAt,
     })
     .from(auctionLots)
     .where(
       and(eq(auctionLots.auctionId, auctionId), inArray(auctionLots.id, lotIds)),
     );
   const priorTimesByLotId = new Map(
-    existingLotRows.map((r) => [r.id, { startAt: r.startAt, endAt: r.endAt }]),
+    existingLotRows.map((r) => [r.id, { startsAt: r.startsAt, endsAt: r.endsAt }]),
   );
 
   const existingItemRows = await db
@@ -4436,11 +4436,11 @@ export async function pgBulkUpdateLots(
     });
     if (locked.size > 0) throw startBidNotEditableError();
     for (const row of rows) {
-      // Only rewrite start_at / end_at when the imported time of day differs
+      // Only rewrite starts_at / ends_at when the imported time of day differs
       // from the stored one (an extended lot keeps its extended end otherwise).
       const prior = priorTimesByLotId.get(row.lotId);
-      const startChanged = lotTimeChanged(row.lotStartTime, prior?.startAt);
-      const endChanged = lotTimeChanged(row.lotEndTime, prior?.endAt);
+      const startChanged = lotTimeChanged(row.lotStartTime, prior?.startsAt);
+      const endChanged = lotTimeChanged(row.lotEndTime, prior?.endsAt);
       await tx
         .update(auctionLots)
         .set({
@@ -4454,8 +4454,8 @@ export async function pgBulkUpdateLots(
           startBidPrice: String(row.startBidPrice),
           bidLimit: String(row.bidLimit),
           bidIncrement: String(row.bidIncrement),
-          ...(startChanged ? { startAt: lotTimeToIso(row.lotStartTime, auctionDate) } : {}),
-          ...(endChanged ? { endAt: lotTimeToIso(row.lotEndTime, auctionDate) } : {}),
+          ...(startChanged ? { startsAt: lotTimeToIso(row.lotStartTime, auctionDate) } : {}),
+          ...(endChanged ? { endsAt: lotTimeToIso(row.lotEndTime, auctionDate) } : {}),
           loadingScope: row.loadingScope,
           displayOrder: String(row.displayOrder),
           remark: row.remark.trim(),

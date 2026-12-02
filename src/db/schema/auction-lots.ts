@@ -44,10 +44,10 @@ export const auctionLots = pgTable(
     // Absolute lot window (timestamptz). The admin UI picks a time of day only;
     // the API combines it with auctions.auction_date (IST) on write and shifts
     // both when the auction date changes (see lib/auctions/lot-times.ts).
-    // Extensions (no-bid, last-bid, stagger) move end_at in place, so end_at is
+    // Extensions (no-bid, last-bid, stagger) move ends_at in place, so ends_at is
     // always the effective end — no separate override column.
-    startAt: timestamp("start_at", { withTimezone: true, mode: "string" }),
-    endAt: timestamp("end_at", { withTimezone: true, mode: "string" }),
+    startsAt: timestamp("starts_at", { withTimezone: true, mode: "string" }),
+    endsAt: timestamp("ends_at", { withTimezone: true, mode: "string" }),
     plantLocationId: integer("plant_location_id").references(
       () => plantLocations.id,
     ),
@@ -71,7 +71,7 @@ export const auctionLots = pgTable(
     winnerUserId: integer("winner_user_id"),
     winnerBidderId: integer("winner_bidder_id").references(() => bidders.id),
     winningAmount: numeric("winning_amount", { precision: 18, scale: 2 }),
-    // Live anti-sniping: a bid extends end_at; last_bid_extension_count caps
+    // Live anti-sniping: a bid extends ends_at; last_bid_extension_count caps
     // against the client's last_bid_extension_count_max.
     lastBidExtensionCount: integer("last_bid_extension_count").notNull().default(0),
     // No-bid lot extension — per-lot runtime state

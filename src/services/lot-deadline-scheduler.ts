@@ -20,16 +20,16 @@ const MAX_ARM_MS = 5 * 60_000;
 
 export async function msUntilNextLotDeadline(): Promise<number | null> {
   const res = await db.execute<{ ms: string | null }>(sql`
-    SELECT (EXTRACT(EPOCH FROM (MIN(e.end_at) - clock_timestamp())) * 1000)::bigint::text AS ms
+    SELECT (EXTRACT(EPOCH FROM (MIN(e.ends_at) - clock_timestamp())) * 1000)::bigint::text AS ms
     FROM (
-      SELECT l.end_at AS end_at
+      SELECT l.ends_at AS ends_at
       FROM auction_lots l
       JOIN auctions a ON a.auction_id = l.auction_id
       WHERE l.is_active AND a.is_active AND a.status = 'published'
-        AND l.end_at IS NOT NULL
+        AND l.ends_at IS NOT NULL
         AND NOT l.is_reopened
     ) e
-    WHERE e.end_at > clock_timestamp()
+    WHERE e.ends_at > clock_timestamp()
   `);
   const ms = res.rows[0]?.ms;
   return ms == null ? null : Number(ms);

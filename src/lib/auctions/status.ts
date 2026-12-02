@@ -8,21 +8,21 @@ export type LotTimeInput = {
   lotStartTime: string | null;
   lotEndTime: string | null;
   /**
-   * Absolute start/end (`auction_lots.start_at` / `end_at`) as IST wall-clock
+   * Absolute start/end (`auction_lots.starts_at` / `ends_at`) as IST wall-clock
    * "YYYY-MM-DDTHH:mm:ss". When present they win over the time-of-day fields
-   * (which assume the auction's calendar day) — `lotEndAt` already includes
+   * (which assume the auction's calendar day) — `lotEndsAt` already includes
    * any no-bid / last-bid / stagger extension.
    */
-  lotStartAt?: string | null;
-  lotEndAt?: string | null;
+  lotStartsAt?: string | null;
+  lotEndsAt?: string | null;
 };
 
 /** @deprecated Prefer LotTimeInput; kept for call sites that only supply ends. */
 export type LotEndTimeInput = {
   lotEndTime: string | null;
   lotStartTime?: string | null;
-  lotStartAt?: string | null;
-  lotEndAt?: string | null;
+  lotStartsAt?: string | null;
+  lotEndsAt?: string | null;
 };
 
 const PHASE1_STATUSES: AuctionStatus[] = ["draft", "archived"];
@@ -209,7 +209,7 @@ function parseLotTimes(
 ): Date[] {
   return lots
     .map((l) => {
-      const at = field === "lotStartTime" ? l.lotStartAt : l.lotEndAt;
+      const at = field === "lotStartTime" ? l.lotStartsAt : l.lotEndsAt;
       if (at != null && at.trim() !== "") {
         return parseIstWallTimestamp(at) ?? parseLotDateTime(at, auctionDate);
       }
@@ -220,14 +220,14 @@ function parseLotTimes(
     .filter((d): d is Date => d != null);
 }
 
-/** Lot end instant: `lotEndAt` (includes extensions), else end time-of-day on the auction day. */
+/** Lot end instant: `lotEndsAt` (includes extensions), else end time-of-day on the auction day. */
 export function effectiveLotEnd(
   lot: LotEndTimeInput | LotTimeInput,
   auctionDate?: string | null,
 ): Date | null {
-  const endAt = lot.lotEndAt?.trim();
-  if (endAt) {
-    return parseIstWallTimestamp(endAt) ?? parseLotDateTime(endAt, auctionDate);
+  const endsAt = lot.lotEndsAt?.trim();
+  if (endsAt) {
+    return parseIstWallTimestamp(endsAt) ?? parseLotDateTime(endsAt, auctionDate);
   }
   const scheduled = lot.lotEndTime;
   if (scheduled == null || scheduled.trim() === "") return null;
@@ -313,7 +313,7 @@ export function isAuctionScheduleEnded(
 
 /** Derive live / upcoming / future from lot schedule (not a DB status).
  * Live is only for today's auction date (started, schedule not over).
- * Schedule end uses effective lot ends (end_at already includes no-bid,
+ * Schedule end uses effective lot ends (ends_at already includes no-bid,
  * last-bid anti-sniping, stagger), matching Live Monitor.
  * Past published auctions keep status published but get no schedule bucket.
  */

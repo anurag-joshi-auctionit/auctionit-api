@@ -666,18 +666,18 @@ async function assertLotsHaveWinningForApproval(
 
 /**
  * Latest effective lot end as a real instant (matches Live Monitor /
- * listLive): max(end_at). end_at already includes no-bid extension,
+ * listLive): max(ends_at). ends_at already includes no-bid extension,
  * last-bid anti-sniping, and stagger.
  * Falls back to end of the auction day (IST) when no ends exist.
  */
 function latestLotEndSql() {
   return sql`COALESCE(
     (
-      SELECT MAX(${auctionLots.endAt})
+      SELECT MAX(${auctionLots.endsAt})
       FROM ${auctionLots}
       WHERE ${auctionLots.auctionId} = ${auctions.id}
         AND ${auctionLots.isActive} = true
-        AND ${auctionLots.endAt} IS NOT NULL
+        AND ${auctionLots.endsAt} IS NOT NULL
     ),
     ((${auctions.auctionDate}::date + interval '1 day' - interval '1 millisecond') AT TIME ZONE 'Asia/Kolkata')
   )`;
@@ -1342,7 +1342,7 @@ export class AuctionsService {
         if (auctionColumnsChanged) {
           await tx.update(auctions).set(patch).where(eq(auctions.id, auctionId));
         }
-        // Lots carry absolute start_at / end_at: moving the auction date moves
+        // Lots carry absolute starts_at / ends_at: moving the auction date moves
         // every lot with it, keeping each one's IST time of day.
         if (auctionDateMoved) {
           await shiftAuctionLotsToDate(
@@ -3334,9 +3334,9 @@ export class AuctionsService {
       SELECT a.auction_id AS id, a.status, a.auction_number, a.auction_type,
              a.client_id, c.company_name AS client_name,
              to_char(a.auction_date, 'YYYY-MM-DD') AS auction_date,
-             (SELECT EXTRACT(EPOCH FROM ((min(l.start_at)) - now()))::int
+             (SELECT EXTRACT(EPOCH FROM ((min(l.starts_at)) - now()))::int
                 FROM auction_lots l WHERE l.auction_id = a.auction_id AND l.is_active) AS first_start_sec,
-             (SELECT EXTRACT(EPOCH FROM ((max(l.end_at)) - now()))::int
+             (SELECT EXTRACT(EPOCH FROM ((max(l.ends_at)) - now()))::int
                 FROM auction_lots l WHERE l.auction_id = a.auction_id AND l.is_active) AS last_end_sec
       FROM auctions a
       LEFT JOIN clients c ON c.id = a.client_id
@@ -3507,9 +3507,9 @@ export class AuctionsService {
              l.winning_amount,
              l.winner_bidder_id, wb.company_name AS winner_bidder_name,
              l.bid_count, l.bidder_count,
-             to_char(l.start_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
+             to_char(l.starts_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
              to_char(
-               l.end_at,
+               l.ends_at,
                'YYYY-MM-DD"T"HH24:MI:SS'
              ) AS end_time
       FROM auction_lots l
@@ -3563,7 +3563,7 @@ export class AuctionsService {
              c.company_name AS client_name,
              to_char(
                COALESCE(
-                 (SELECT min(l.start_at)
+                 (SELECT min(l.starts_at)
                     FROM auction_lots l
                     WHERE l.auction_id = a.auction_id AND l.is_active),
                  a.auction_date
@@ -3593,9 +3593,9 @@ export class AuctionsService {
     }>(sql`
       SELECT l.id, l.lot_number, l.quantity, u.code AS uom,
              l.start_bid_price, l.bid_increment,
-             to_char(l.start_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
+             to_char(l.starts_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
              to_char(
-               l.end_at,
+               l.ends_at,
                'YYYY-MM-DD"T"HH24:MI:SS'
              ) AS end_time
       FROM auction_lots l
@@ -3674,15 +3674,15 @@ export class AuctionsService {
              a.client_id, c.company_name AS client_name,
              to_char(
                COALESCE(
-                 (SELECT min(l.start_at)
+                 (SELECT min(l.starts_at)
                     FROM auction_lots l
                     WHERE l.auction_id = a.auction_id AND l.is_active),
                  a.auction_date
                ), 'YYYY-MM-DD"T"HH24:MI:SS') AS start_time,
              to_char(a.auction_date, 'YYYY-MM-DD') AS auction_date,
-             (SELECT EXTRACT(EPOCH FROM ((min(l.start_at)) - now()))::int
+             (SELECT EXTRACT(EPOCH FROM ((min(l.starts_at)) - now()))::int
                 FROM auction_lots l WHERE l.auction_id = a.auction_id AND l.is_active) AS first_start_sec,
-             (SELECT EXTRACT(EPOCH FROM ((max(l.end_at)) - now()))::int
+             (SELECT EXTRACT(EPOCH FROM ((max(l.ends_at)) - now()))::int
                 FROM auction_lots l WHERE l.auction_id = a.auction_id AND l.is_active) AS last_end_sec
       FROM auctions a
       LEFT JOIN clients c ON c.id = a.client_id

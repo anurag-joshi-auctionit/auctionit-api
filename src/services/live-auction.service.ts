@@ -356,12 +356,12 @@ export class LiveAuctionService {
                l.winner_bidder_id, wb.company_name AS winner_bidder_name,
                l.last_bid_extension_count, l.is_reopened,
                l.bid_count, l.bidder_count, l.live_rev,
-               to_char(l.start_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS starts_at,
-               to_char(l.end_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS ends_at,
-               FLOOR(EXTRACT(EPOCH FROM ((l.start_at) - now())))::int AS start_left_sec,
-               FLOOR(EXTRACT(EPOCH FROM ((l.end_at) - now())))::int AS time_left_sec,
+               to_char(l.starts_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS starts_at,
+               to_char(l.ends_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS ends_at,
+               FLOOR(EXTRACT(EPOCH FROM ((l.starts_at) - now())))::int AS start_left_sec,
+               FLOOR(EXTRACT(EPOCH FROM ((l.ends_at) - now())))::int AS time_left_sec,
                (
-                 (l.end_at <= now())
+                 (l.ends_at <= now())
                  AND NOT (${NO_BID_EXTENSION_PENDING})
                ) AS is_closed,
                to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS server_time
@@ -578,11 +578,11 @@ export class LiveAuctionService {
         SELECT COALESCE(l.winning_amount, l.start_bid_price) AS current_bid,
                l.winner_bidder_id, wb.company_name AS winner_bidder_name,
                l.bid_count, l.bidder_count, l.last_bid_extension_count, l.live_rev,
-               to_char(l.end_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS ends_at,
-               FLOOR(EXTRACT(EPOCH FROM ((l.start_at) - now())))::int AS start_left_sec,
-               FLOOR(EXTRACT(EPOCH FROM ((l.end_at) - now())))::int AS time_left_sec,
+               to_char(l.ends_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS ends_at,
+               FLOOR(EXTRACT(EPOCH FROM ((l.starts_at) - now())))::int AS start_left_sec,
+               FLOOR(EXTRACT(EPOCH FROM ((l.ends_at) - now())))::int AS time_left_sec,
                (
-                 (l.end_at <= now())
+                 (l.ends_at <= now())
                  AND NOT (${NO_BID_EXTENSION_PENDING})
                ) AS is_closed,
                to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS server_time,
@@ -687,9 +687,9 @@ export class LiveAuctionService {
              ${attachedLotIdsExpr} AS attached_lot_ids,
              (SELECT count(*) FROM auction_lots l
                 WHERE l.auction_id = a.auction_id AND l.is_active)::int AS lot_count,
-             (SELECT EXTRACT(EPOCH FROM ((min(l.start_at)) - now()))::int
+             (SELECT EXTRACT(EPOCH FROM ((min(l.starts_at)) - now()))::int
                 FROM auction_lots l WHERE l.auction_id = a.auction_id AND l.is_active) AS first_start_sec,
-             (SELECT EXTRACT(EPOCH FROM ((max(l.end_at)) - now()))::int
+             (SELECT EXTRACT(EPOCH FROM ((max(l.ends_at)) - now()))::int
                 FROM auction_lots l WHERE l.auction_id = a.auction_id AND l.is_active) AS last_end_sec
       FROM auctions a
       LEFT JOIN clients c ON c.id = a.client_id
@@ -699,14 +699,14 @@ export class LiveAuctionService {
         -- Live only: earliest active lot start has already passed (staggered
         -- multi-lot auctions appear as soon as the first lot starts).
         AND COALESCE(
-          (SELECT min(l.start_at)
+          (SELECT min(l.starts_at)
              FROM auction_lots l WHERE l.auction_id = a.auction_id AND l.is_active) <= now(),
           false
         )
         -- Exclude auctions that have fully ended — kept if the latest lot end
         -- is still in the future (or there are no active lots yet).
         AND COALESCE(
-          (SELECT max(l.end_at)
+          (SELECT max(l.ends_at)
              FROM auction_lots l WHERE l.auction_id = a.auction_id AND l.is_active) > now(),
           true
         )
@@ -863,8 +863,8 @@ export class LiveAuctionService {
              pl.name AS plant_location, ml.name AS material_location,
              l.material_lifting_days, l.loading_scope,
              l.gst_percentage, l.tcs_percentage,
-             to_char(l.start_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS starts_at,
-             to_char(l.end_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS ends_at,
+             to_char(l.starts_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS starts_at,
+             to_char(l.ends_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS ends_at,
              l.last_bid_extension_count
       FROM auction_lots l
       JOIN auctions a ON a.auction_id = l.auction_id

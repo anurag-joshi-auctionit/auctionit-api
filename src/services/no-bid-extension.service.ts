@@ -45,7 +45,7 @@ type BumpedRow = {
 };
 
 /** A lot's end instant (timestamptz). Extensions move it in place. */
-const EFFECTIVE_END = sql`l.end_at`;
+const EFFECTIVE_END = sql`l.ends_at`;
 
 /**
  * True when a lot (aliased `l`, its auction `a`) is still a no-bid-extension
@@ -77,7 +77,7 @@ export const NO_BID_EXTENSION_PENDING = sql`(
  * have attracted no bid, then adds stagger interval onto later lots' current
  * ends (stagger alone — not no-bid interval + stagger). Then, in the SAME
  * transaction, resolves auto-close: a lot just extended above reads its own
- * fresh end_at, so it can never be swept into "closed" in the
+ * fresh ends_at, so it can never be swept into "closed" in the
  * same breath it was kept open. This ordering — extend first, close only if
  * nothing triggered — is the whole point of merging the two here instead of
  * running them as separate, uncoordinated timers.
@@ -198,9 +198,9 @@ export class NoBidExtensionService {
           AND l.no_bid_extension_count < COALESCE(a.no_bid_extension_count_max, 0)
           AND COALESCE(l.winner_user_id, 0) = 0
           AND l.bid_count = 0
-          AND l.start_at IS NOT NULL
-          AND l.end_at IS NOT NULL
-          AND (l.start_at) <= now()
+          AND l.starts_at IS NOT NULL
+          AND l.ends_at IS NOT NULL
+          AND (l.starts_at) <= now()
           -- Evaluate at/just past the effective end (within the clock-skew
           -- epsilon), not a pre-emptive lookahead band; the staleness guard
           -- only tolerates a missed tick, it never widens the window early.
@@ -217,7 +217,7 @@ export class NoBidExtensionService {
            OR rn = 1
       )
       UPDATE auction_lots l
-      SET end_at = ${EFFECTIVE_END} + make_interval(secs => a.no_bid_extension_interval),
+      SET ends_at = ${EFFECTIVE_END} + make_interval(secs => a.no_bid_extension_interval),
           no_bid_extension_count = l.no_bid_extension_count + 1,
           live_rev = l.live_rev + 1,
           updated_at = now()
@@ -236,9 +236,9 @@ export class NoBidExtensionService {
         AND l.no_bid_extension_count < COALESCE(a.no_bid_extension_count_max, 0)
         AND COALESCE(l.winner_user_id, 0) = 0
         AND l.bid_count = 0
-        AND l.start_at IS NOT NULL
-        AND l.end_at IS NOT NULL
-        AND (l.start_at) <= now()
+        AND l.starts_at IS NOT NULL
+        AND l.ends_at IS NOT NULL
+        AND (l.starts_at) <= now()
         AND (${EFFECTIVE_END})
               >= now() - make_interval(secs => ${NO_BID_EXTENSION_STALENESS_GUARD_SEC})
         AND (${EFFECTIVE_END})
@@ -248,13 +248,13 @@ export class NoBidExtensionService {
         l.auction_id,
         l.client_id,
         l.display_order,
-        to_char(l.end_at - make_interval(secs => a.no_bid_extension_interval),
+        to_char(l.ends_at - make_interval(secs => a.no_bid_extension_interval),
                 'YYYY-MM-DD"T"HH24:MI:SS') AS old_end,
-        to_char(l.end_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS new_end,
+        to_char(l.ends_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS new_end,
         (EXTRACT(EPOCH FROM (
-          l.end_at - make_interval(secs => a.no_bid_extension_interval)
+          l.ends_at - make_interval(secs => a.no_bid_extension_interval)
         )) * 1000)::bigint::text AS old_end_ms,
-        (EXTRACT(EPOCH FROM l.end_at) * 1000)::bigint::text AS new_end_ms,
+        (EXTRACT(EPOCH FROM l.ends_at) * 1000)::bigint::text AS new_end_ms,
         a.no_bid_extension_interval AS interval_seconds,
         COALESCE(a.is_staggered, c.is_staggered) AS is_staggered,
         c.stagger_interval

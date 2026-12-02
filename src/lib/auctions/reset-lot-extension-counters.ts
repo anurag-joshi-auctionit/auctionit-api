@@ -10,8 +10,8 @@ type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
  * no-bid stop metadata — when its schedule is changed by an admin, so the
  * edited start/end becomes the fresh baseline for further extensions.
  *
- * Extensions move `end_at` in place (there is no separate override column), so
- * the edited `end_at` is already the effective end; only the counters need
+ * Extensions move `ends_at` in place (there is no separate override column), so
+ * the edited `ends_at` is already the effective end; only the counters need
  * clearing.
  *
  * Pass "all-active" for every active lot in the auction, or a lotIds list to

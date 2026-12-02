@@ -1,11 +1,11 @@
 /**
  * One-time backfill: auction_lots start_time / end_time (time of day) +
- * extended_end_time  →  start_at / end_at (timestamptz).
+ * extended_end_time  →  starts_at / ends_at (timestamptz).
  *
- * The lot window is now stored as absolute instants; extensions move end_at in
+ * The lot window is now stored as absolute instants; extensions move ends_at in
  * place, so extended_end_time and the time-of-day columns are retired.
- *   start_at = auction_date (IST day) + start_time
- *   end_at   = COALESCE(extended_end_time, auction_date (IST day) + end_time)
+ *   starts_at = auction_date (IST day) + start_time
+ *   ends_at   = COALESCE(extended_end_time, auction_date (IST day) + end_time)
  *
  * Idempotent and resumable: adds the columns if missing, fills rows where *_at
  * is NULL in committed batches of BATCH ids (default 2000), then verifies.
@@ -55,8 +55,25 @@ async function main() {
   // lot: a single UPDATE of ~200k rows trips the server's statement_timeout and
   // holds row locks for the whole run. Each batch lifts the timeout for itself
   // only. Idempotent — a re-run (or a crash mid-way) just continues.
-  await db.execute(sql`ALTER TABLE auction_lots ADD COLUMN IF NOT EXISTS start_at timestamptz`);
-  await db.execute(sql`ALTER TABLE auction_lots ADD COLUMN IF NOT EXISTS end_at timestamptz`);
+  // An earlier revision of this script created the columns as start_at / end_at
+  // (already filled on some databases). Rename them in place, keeping the data.
+  for (const [oldName, newName] of [
+    ["start_at", "starts_at"],
+    ["end_at", "ends_at"],
+  ] as const) {
+    await db.execute(sql.raw(`
+      DO $$ BEGIN
+        IF EXISTS (SELECT 1 FROM information_schema.columns
+                   WHERE table_name = 'auction_lots' AND column_name = '${oldName}')
+           AND NOT EXISTS (SELECT 1 FROM information_schema.columns
+                   WHERE table_name = 'auction_lots' AND column_name = '${newName}')
+        THEN ALTER TABLE auction_lots RENAME COLUMN ${oldName} TO ${newName};
+        END IF;
+      END $$;
+    `));
+  }
+  await db.execute(sql`ALTER TABLE auction_lots ADD COLUMN IF NOT EXISTS starts_at timestamptz`);
+  await db.execute(sql`ALTER TABLE auction_lots ADD COLUMN IF NOT EXISTS ends_at timestamptz`);
 
   const range = await db.execute<{ lo: number | null; hi: number | null }>(
     sql`SELECT min(id)::int AS lo, max(id)::int AS hi FROM auction_lots`,
@@ -71,21 +88,21 @@ async function main() {
       await tx.execute(sql`SET LOCAL statement_timeout = 0`);
       const r = await tx.execute(sql`
         UPDATE auction_lots l
-        SET start_at = CASE
-              WHEN l.start_at IS NULL AND l.start_time IS NOT NULL
+        SET starts_at = CASE
+              WHEN l.starts_at IS NULL AND l.start_time IS NOT NULL
               THEN (a.auction_date::date + l.start_time) AT TIME ZONE 'Asia/Kolkata'
-              ELSE l.start_at END,
-            end_at = CASE
-              WHEN l.end_at IS NULL AND (l.end_time IS NOT NULL OR l.extended_end_time IS NOT NULL)
+              ELSE l.starts_at END,
+            ends_at = CASE
+              WHEN l.ends_at IS NULL AND (l.end_time IS NOT NULL OR l.extended_end_time IS NOT NULL)
               THEN COALESCE(
                      l.extended_end_time,
                      (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata')
-              ELSE l.end_at END
+              ELSE l.ends_at END
         FROM auctions a
         WHERE a.auction_id = l.auction_id
           AND l.id BETWEEN ${from} AND ${to}
-          AND ((l.start_at IS NULL AND l.start_time IS NOT NULL)
-            OR (l.end_at IS NULL AND (l.end_time IS NOT NULL OR l.extended_end_time IS NOT NULL)))
+          AND ((l.starts_at IS NULL AND l.start_time IS NOT NULL)
+            OR (l.ends_at IS NULL AND (l.end_time IS NOT NULL OR l.extended_end_time IS NOT NULL)))
       `);
       filled += r.rowCount ?? 0;
     });
@@ -99,9 +116,9 @@ async function main() {
     return tx.execute<{ n: number }>(sql`
       SELECT count(*)::int AS n
       FROM auction_lots l JOIN auctions a ON a.auction_id = l.auction_id
-      WHERE ((l.end_time IS NOT NULL OR l.extended_end_time IS NOT NULL) AND l.end_at IS NULL)
-         OR (l.start_time IS NOT NULL AND l.start_at IS NULL)
-         OR l.end_at IS DISTINCT FROM COALESCE(
+      WHERE ((l.end_time IS NOT NULL OR l.extended_end_time IS NOT NULL) AND l.ends_at IS NULL)
+         OR (l.start_time IS NOT NULL AND l.starts_at IS NULL)
+         OR l.ends_at IS DISTINCT FROM COALESCE(
               l.extended_end_time,
               (a.auction_date::date + l.end_time) AT TIME ZONE 'Asia/Kolkata')
     `);
@@ -111,7 +128,7 @@ async function main() {
       `Verification failed: ${bad.rows[0]?.n} lots mismatch. The new columns are additive; fix and re-run (nothing old was touched).`,
     );
   }
-  console.log("  Done. Verified end_at equals the old effective end for every lot.\n");
+  console.log("  Done. Verified ends_at equals the old effective end for every lot.\n");
 }
 
 main()

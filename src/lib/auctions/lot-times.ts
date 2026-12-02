@@ -7,8 +7,8 @@ import {
 } from "../../shared/lot-schedule.js";
 
 /**
- * Lot start/end are stored as absolute instants (`auction_lots.start_at` /
- * `end_at`, timestamptz). The admin UI and the import/export templates still
+ * Lot start/end are stored as absolute instants (`auction_lots.starts_at` /
+ * `ends_at`, timestamptz). The admin UI and the import/export templates still
  * speak time-of-day ("HH:mm[:ss]", IST), so this module is the one place that
  * converts between the two.
  */
@@ -18,21 +18,21 @@ export function istTimeOfDaySql(col: SQL | { name: string } | unknown): SQL<stri
   return sql<string | null>`to_char(${col} AT TIME ZONE 'Asia/Kolkata', 'HH24:MI:SS')`;
 }
 
-/** `auction_lots.start_at` as IST "HH:mm:ss" (the lot API's `lotStartTime`). */
-export const lotStartTimeSql = istTimeOfDaySql(auctionLots.startAt);
-/** `auction_lots.end_at` as IST "HH:mm:ss" (the lot API's `lotEndTime`). */
-export const lotEndTimeSql = istTimeOfDaySql(auctionLots.endAt);
+/** `auction_lots.starts_at` as IST "HH:mm:ss" (the lot API's `lotStartTime`). */
+export const lotStartTimeSql = istTimeOfDaySql(auctionLots.startsAt);
+/** `auction_lots.ends_at` as IST "HH:mm:ss" (the lot API's `lotEndTime`). */
+export const lotEndTimeSql = istTimeOfDaySql(auctionLots.endsAt);
 
 /** IST wall-clock "YYYY-MM-DDTHH:mm:ss" of a timestamptz — the form `status.ts` parses. */
 export function istWallTimestampSql(col: unknown): SQL<string | null> {
   return sql<string | null>`to_char(${col} AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD"T"HH24:MI:SS')`;
 }
-export const lotStartAtSql = istWallTimestampSql(auctionLots.startAt);
-export const lotEndAtSql = istWallTimestampSql(auctionLots.endAt);
+export const lotStartsAtSql = istWallTimestampSql(auctionLots.startsAt);
+export const lotEndsAtSql = istWallTimestampSql(auctionLots.endsAt);
 
 /**
  * Combine the auction's calendar day with a time-of-day string into the ISO
- * instant to store in `start_at` / `end_at`. Null when the time is blank or
+ * instant to store in `starts_at` / `ends_at`. Null when the time is blank or
  * either input is unparseable.
  */
 export function lotTimeToIso(
@@ -96,8 +96,8 @@ export async function shiftAuctionLotsToDate(
       : sql``;
   await tx.execute(sql`
     UPDATE auction_lots l
-    SET start_at = l.start_at + make_interval(days => ${days}),
-        end_at = l.end_at + make_interval(days => ${days}),
+    SET starts_at = l.starts_at + make_interval(days => ${days}),
+        ends_at = l.ends_at + make_interval(days => ${days}),
         live_rev = l.live_rev + 1,
         updated_at = now()
     WHERE l.auction_id = ${auctionId}${scope}

@@ -142,7 +142,7 @@ async function main() {
       await tx.execute(sql`
         INSERT INTO auction_lots
           (id, client_id, auction_id, lot_number, quantity, start_bid_price, uom_id,
-           bid_increment, bid_limit, display_order, start_at, end_at, status, is_approved,
+           bid_increment, bid_limit, display_order, starts_at, ends_at, status, is_approved,
            is_active, is_no_bid_extension, created_at, created_by)
         VALUES
           (${lotId}, ${clientId}, ${auctionId}, ${`Lot ${i}`}, 100, ${startBidPrice},

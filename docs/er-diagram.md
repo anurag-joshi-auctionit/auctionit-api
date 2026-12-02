@@ -483,8 +483,8 @@ erDiagram
     int winner_user_id "soft ref"
     int winner_bidder_id "soft ref"
     numeric winning_amount
-    timestamp start_at
-    timestamp end_at
+    timestamp starts_at
+    timestamp ends_at
     int bid_count
     int bidder_count
     boolean is_active

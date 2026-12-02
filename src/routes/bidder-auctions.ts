@@ -111,7 +111,7 @@ function bidderAuctionsUnionSql(bidderId: number) {
                c.company_name AS client_name,
                to_char(a.auction_date, 'YYYY-MM-DD"T"HH24:MI:SS') AS auction_date,
                (
-                 SELECT to_char(min(l.start_at) AT TIME ZONE 'Asia/Kolkata', 'HH24:MI:SS')
+                 SELECT to_char(min(l.starts_at) AT TIME ZONE 'Asia/Kolkata', 'HH24:MI:SS')
                  FROM auction_lots l
                  WHERE l.auction_id = a.auction_id AND l.is_active
                ) AS lot_start_time,
@@ -120,7 +120,7 @@ function bidderAuctionsUnionSql(bidderId: number) {
                CASE
                  WHEN (
                    SELECT EXTRACT(EPOCH FROM (
-                     (min(l.start_at)) - now()
+                     (min(l.starts_at)) - now()
                    ))::int
                    FROM auction_lots l
                    WHERE l.auction_id = a.auction_id AND l.is_active
@@ -147,14 +147,14 @@ function bidderAuctionsUnionSql(bidderId: number) {
           AND (
             (
               SELECT EXTRACT(EPOCH FROM (
-                (max(l.end_at) - now())
+                (max(l.ends_at) - now())
               ))::int
               FROM auction_lots l
               WHERE l.auction_id = a.auction_id AND l.is_active
             ) IS NULL
             OR (
               SELECT EXTRACT(EPOCH FROM (
-                (max(l.end_at) - now())
+                (max(l.ends_at) - now())
               ))::int
               FROM auction_lots l
               WHERE l.auction_id = a.auction_id AND l.is_active
@@ -169,7 +169,7 @@ function bidderAuctionsUnionSql(bidderId: number) {
                c.company_name AS client_name,
                to_char(a.auction_date, 'YYYY-MM-DD"T"HH24:MI:SS') AS auction_date,
                (
-                 SELECT to_char(min(l.start_at) AT TIME ZONE 'Asia/Kolkata', 'HH24:MI:SS')
+                 SELECT to_char(min(l.starts_at) AT TIME ZONE 'Asia/Kolkata', 'HH24:MI:SS')
                  FROM auction_lots l
                  WHERE l.auction_id = a.auction_id AND l.is_active
                ) AS lot_start_time,
@@ -201,7 +201,7 @@ function bidderAuctionsUnionSql(bidderId: number) {
                c.company_name AS client_name,
                to_char(a.auction_date, 'YYYY-MM-DD"T"HH24:MI:SS') AS auction_date,
                (
-                 SELECT to_char(min(l.start_at) AT TIME ZONE 'Asia/Kolkata', 'HH24:MI:SS')
+                 SELECT to_char(min(l.starts_at) AT TIME ZONE 'Asia/Kolkata', 'HH24:MI:SS')
                  FROM auction_lots l
                  WHERE l.auction_id = a.auction_id AND l.is_active
                ) AS lot_start_time,
@@ -356,7 +356,7 @@ const auctionHeaderColumns = sql.raw(`
   CASE
     WHEN (
       SELECT EXTRACT(EPOCH FROM (
-        (min(l.start_at)) - now()
+        (min(l.starts_at)) - now()
       ))::int
       FROM auction_lots l
       WHERE l.auction_id = a.auction_id AND l.is_active
@@ -525,8 +525,8 @@ async function assignedLots(bidderId: number, auctionId: number) {
     material_location: string | null;
   }>(sql`
     SELECT l.id, l.lot_number,
-           to_char(l.start_at AT TIME ZONE 'Asia/Kolkata', 'HH24:MI:SS') AS start_time,
-           to_char(l.end_at AT TIME ZONE 'Asia/Kolkata', 'HH24:MI:SS') AS end_time,
+           to_char(l.starts_at AT TIME ZONE 'Asia/Kolkata', 'HH24:MI:SS') AS start_time,
+           to_char(l.ends_at AT TIME ZONE 'Asia/Kolkata', 'HH24:MI:SS') AS end_time,
            l.quantity, u.code AS uom, l.bid_increment,
            pl.name AS plant_location, ml.name AS material_location
     FROM auction_lots l
