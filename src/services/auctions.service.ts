@@ -38,8 +38,10 @@ import {
 } from "../messages/auctions/messages.js";
 import { formatUtcNow } from "../shared/date.js";
 import {
+  sealedBidLotStartGapError,
   sealedBidWindow,
   sealedBidWindowState,
+  sealedBidWindowTooCloseToLotStart,
 } from "../shared/auction-modes.js";
 import { bidLimitVsStartPriceError } from "../shared/bid-limit-vs-start.js";
 import { bidIncrementVsPriceError } from "../shared/bid-increment-vs-price.js";
@@ -492,6 +494,29 @@ function assertSealedBidSettings(
     throw new AuctionValidationError(
       AuctionsValidationMessages.SEALED_BID_WINDOW_START_MUST_BE_FUTURE,
     );
+  }
+}
+
+/**
+ * Sealed-end half of the rule: the window must end before the earliest lot
+ * starts.
+ */
+export function assertSealedWindowClearsLots(
+  s: SealedBidSettings,
+  auctionDate: string,
+  lots: Awaited<ReturnType<typeof pgLotTimes>>,
+) {
+  if (!s.isSealedBid) return;
+  const window = sealedBidWindow(s);
+  if (!window || !hasActiveLotStarts(lots, auctionDate)) return;
+  if (
+    sealedBidWindowTooCloseToLotStart(
+      window.endAt,
+      earliestLotStart(lots, auctionDate),
+    )
+  ) {
+    const msg = AuctionsValidationMessages.SEALED_BID_WINDOW_AFTER_LOT_START;
+    throw new AuctionValidationError(msg, { sealedBidEndTime: [msg] });
   }
 }
 
@@ -1274,16 +1299,20 @@ export class AuctionsService {
     });
     Object.assign(patch, sealedPatch);
     const sealedFieldsChanged = Object.keys(sealedPatch).length > 0;
-    // Moving the sealed window or the auction date can put the sealed date
-    // after the auction date.
+    // Moving the sealed window or the auction date (lot times sit on it) can
+    // put the sealed date after the auction date, or end the window at or after
+    // the first lot's start.
     if (
       sealedFieldsChanged ||
       (patch.auctionDate !== undefined && patch.auctionDate !== row.auctionDate)
     ) {
-      assertSealedDateOnOrBeforeAuctionDate(
-        { ...row, ...sealedPatch },
-        patch.auctionDate ?? row.auctionDate,
-      );
+      const effectiveAuctionDate = patch.auctionDate ?? row.auctionDate;
+      const effectiveSealed = { ...row, ...sealedPatch };
+      assertSealedDateOnOrBeforeAuctionDate(effectiveSealed, effectiveAuctionDate);
+      if (effectiveSealed.isSealedBid) {
+        const lots = await pgLotTimes(auctionId).catch(() => []);
+        assertSealedWindowClearsLots(effectiveSealed, effectiveAuctionDate, lots);
+      }
     }
     if (changed.has("ipAddressRestrictionEnabled")) {
       patch.ipAddressRestrictionEnabled = body.ipAddressRestrictionEnabled;
@@ -1643,6 +1672,7 @@ export class AuctionsService {
     if (row.isSealedBid) {
       assertSealedBidSettings(row);
       assertSealedDateOnOrBeforeAuctionDate(row, row.auctionDate);
+      assertSealedWindowClearsLots(row, row.auctionDate, lots);
     }
     if (hasEarliestLotStartPassed(lots, row.auctionDate)) {
       throw new AuctionValidationError(
@@ -1822,7 +1852,7 @@ export class AuctionsService {
 
   async createLot(auctionId: number, body: CreateLotBody, userId: number) {
     await this.assertDraftForLotWrites(auctionId);
-    await this.assertLotWriteCrossFields(auctionId, body);
+    await this.assertLotWriteCrossFields(auctionId, body, null);
     const clientId = await pgGetAuctionClientId(auctionId);
     if (!clientId) throw new AuctionNotFoundError();
     try {
@@ -2054,7 +2084,7 @@ export class AuctionsService {
     const lot = await pgGetLot(auctionId, lotId);
     if (!lot) throw new AuctionLotNotFoundError();
     await this.assertEditableForLotWrites(auctionId, lot.isReopened);
-    await this.assertLotWriteCrossFields(auctionId, body);
+    await this.assertLotWriteCrossFields(auctionId, body, lot.lotStartTime);
     try {
       await pgPatchLot(auctionId, lotId, body, userId);
     } catch (err) {
@@ -4247,12 +4277,15 @@ export class AuctionsService {
   private async assertLotWriteCrossFields(
     auctionId: number,
     body: CreateLotBody,
+    /** The lot's persisted start (patch only); an untouched start skips the sealed gap. */
+    existingLotStartTime: string | null,
   ) {
     const [auction] = await db
       .select({
         auctionType: auctions.auctionType,
         auctionDate: auctions.auctionDate,
         publishedAt: auctions.publishedAt,
+        ...sealedGateColumns,
       })
       .from(auctions)
       .where(eq(auctions.id, auctionId))
@@ -4268,12 +4301,26 @@ export class AuctionsService {
         undefined,
         auction.publishedAt,
       );
-    if (scheduleErrors) {
+    // Only add the sealed-window message when the start is otherwise valid, and
+    // not for a patch that leaves the start alone (a legacy lot already
+    // before the sealed end must stay editable for unrelated fields).
+    const gapError =
+      scheduleErrors?.lotStartTime ||
+      sameTimeOfDay(body.lotStartTime, existingLotStartTime)
+        ? null
+        : sealedBidLotStartGapError(
+            auction,
+            body.lotStartTime,
+            auction.auctionDate,
+          );
+    if (scheduleErrors || gapError) {
+      const fieldErrors = { ...scheduleErrors };
+      if (gapError) fieldErrors.lotStartTime = [gapError];
       const first =
-        scheduleErrors.lotStartTime?.[0] ??
-        scheduleErrors.lotEndTime?.[0] ??
+        fieldErrors.lotStartTime?.[0] ??
+        fieldErrors.lotEndTime?.[0] ??
         AuctionsValidationMessages.LOT_TIME_INVALID;
-      throw new AuctionValidationError(first, scheduleErrors);
+      throw new AuctionValidationError(first, fieldErrors);
     }
     const err = bidLimitVsStartPriceError(
       auction.auctionType,

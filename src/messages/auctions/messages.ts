@@ -163,6 +163,10 @@ export const AuctionsValidationMessages = {
     "Sealed-bid end time must be after the start time",
   SEALED_BID_DATE_AFTER_AUCTION_DATE:
     "Sealed-bid date must be on or before the auction date",
+  SEALED_BID_WINDOW_AFTER_LOT_START:
+    "Sealed-bid window must end before the first lot starts",
+  LOT_START_TOO_CLOSE_TO_SEALED_BID_END:
+    "Lot start time must be after the sealed-bid end time",
   SEALED_BID_WINDOW_START_MUST_BE_FUTURE:
     "Sealed-bid date cannot be earlier than today",
   ARCHIVE_NOT_ALLOWED:

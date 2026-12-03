@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { LiveBidMessages } from "../messages/auctions/messages.js";
-import { sealedBidWindowState } from "./auction-modes.js";
+import {
+  AuctionsValidationMessages,
+  LiveBidMessages,
+} from "../messages/auctions/messages.js";
+import {
+  sealedBidLotStartGapError,
+  sealedBidWindowState,
+  sealedBidWindowTooCloseToLotStart,
+} from "./auction-modes.js";
 import { formatCurrency } from "./currency.js";
 import { sealedBidAmountError } from "./live-bid-bounds.js";
 
@@ -79,5 +86,55 @@ describe("sealedBidWindowState", () => {
   it("is null without a configured window", () => {
     expect(sealedBidWindowState({ ...a, isSealedBid: false })).toBeNull();
     expect(sealedBidWindowState({ ...a, sealedBidEndTime: null })).toBeNull();
+  });
+});
+
+describe("sealedBidWindowTooCloseToLotStart", () => {
+  const lotStart = new Date("2026-08-31T10:00:00Z");
+
+  it("rejects a window ending after the lot start", () => {
+    const windowEnd = new Date(lotStart.getTime() + 60 * 1000);
+    expect(sealedBidWindowTooCloseToLotStart(windowEnd, lotStart)).toBe(true);
+  });
+
+  it("rejects a window ending exactly at the lot start", () => {
+    expect(sealedBidWindowTooCloseToLotStart(lotStart, lotStart)).toBe(true);
+  });
+
+  it("accepts a window ending before the lot start", () => {
+    const windowEnd = new Date(lotStart.getTime() - 60 * 1000);
+    expect(sealedBidWindowTooCloseToLotStart(windowEnd, lotStart)).toBe(false);
+  });
+});
+
+describe("sealedBidLotStartGapError", () => {
+  const sealed = {
+    isSealedBid: true,
+    sealedBidDate: "2026-12-03T00:00:00.000Z",
+    sealedBidStartTime: "21:58:00",
+    sealedBidEndTime: "22:59:00",
+  };
+  const day = "2026-12-03T00:00:00.000Z";
+
+  it("flags a lot that starts before the sealed window ends (the 11126 case)", () => {
+    expect(sealedBidLotStartGapError(sealed, "16:44:00", day)).toBe(
+      AuctionsValidationMessages.LOT_START_TOO_CLOSE_TO_SEALED_BID_END,
+    );
+  });
+
+  it("flags a lot starting exactly when the window ends", () => {
+    expect(sealedBidLotStartGapError(sealed, "22:59:00", day)).toBe(
+      AuctionsValidationMessages.LOT_START_TOO_CLOSE_TO_SEALED_BID_END,
+    );
+  });
+
+  it("accepts a lot starting after the window ends", () => {
+    expect(sealedBidLotStartGapError(sealed, "23:00:00", day)).toBeNull();
+  });
+
+  it("ignores auctions without a sealed window", () => {
+    expect(
+      sealedBidLotStartGapError({ ...sealed, isSealedBid: false }, "16:44:00", day),
+    ).toBeNull();
   });
 });

@@ -1,3 +1,4 @@
+import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import { parseLotDateTimeOnAuctionDate } from "./lot-schedule.js";
 
 /**
@@ -64,4 +65,35 @@ export function sealedBidWindowState(
   if (t < w.startAt.getTime()) return "upcoming";
   if (t < w.endAt.getTime()) return "open";
   return "closed";
+}
+
+/**
+ * True when the sealed-bid window does not end strictly before the given lot
+ * start. Same strictness as the RA-stage rule: a lot starting exactly when
+ * the window ends is refused.
+ */
+export function sealedBidWindowTooCloseToLotStart(
+  windowEndAt: Date,
+  earliestLotStartAt: Date,
+): boolean {
+  return windowEndAt.getTime() >= earliestLotStartAt.getTime();
+}
+
+/**
+ * Lot-side half of the sealed-end / first-lot-start gap. Returns the message
+ * when `lotStartTime` (time of day on `auctionDate`) is not after the
+ * sealed window's end.
+ */
+export function sealedBidLotStartGapError(
+  a: SealedBidWindowInput,
+  lotStartTime: string,
+  auctionDate: string,
+): string | null {
+  const window = sealedBidWindow(a);
+  if (!window) return null;
+  const lotStartAt = parseLotDateTimeOnAuctionDate(lotStartTime, auctionDate);
+  if (!lotStartAt) return null;
+  return sealedBidWindowTooCloseToLotStart(window.endAt, lotStartAt)
+    ? AuctionsValidationMessages.LOT_START_TOO_CLOSE_TO_SEALED_BID_END
+    : null;
 }

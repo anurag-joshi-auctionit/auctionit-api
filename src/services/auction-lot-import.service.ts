@@ -1,4 +1,5 @@
 import { normalizeFuzzyText } from "../shared/fuzzy-match.js";
+import { sealedBidLotStartGapError } from "../shared/auction-modes.js";
 import { collectLotWriteScheduleErrors } from "../shared/lot-schedule.js";
 import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 import { checkItemBenchmarkConflict } from "../lib/auction-lot-import-benchmark-check.js";
@@ -395,6 +396,10 @@ export class AuctionLotImportService {
       .select({
         auctionType: auctions.auctionType,
         publishedAt: auctions.publishedAt,
+        isSealedBid: auctions.isSealedBid,
+        sealedBidDate: auctions.sealedBidDate,
+        sealedBidStartTime: auctions.sealedBidStartTime,
+        sealedBidEndTime: auctions.sealedBidEndTime,
         raStageMaxEndsAt: sql<string | null>`(
           SELECT MAX(ends_at) FROM auction_ra_stages
           WHERE auction_id = ${auctionId} AND enabled = true
@@ -543,6 +548,16 @@ export class AuctionLotImportService {
       if (scheduleErrors) {
         Object.assign(fieldErrors, scheduleErrors);
       }
+      // Sealed window must close before the lot starts.
+      const sealedGap =
+        !scheduleErrors?.lotStartTime && auctionRow
+          ? sealedBidLotStartGapError(
+              auctionRow,
+              row.data.lotStartTime,
+              auctionDate,
+            )
+          : null;
+      if (sealedGap) fieldErrors.lotStartTime = [sealedGap];
 
       if (Object.keys(fieldErrors).length > 0) {
         issues.push({
@@ -745,7 +760,13 @@ export class AuctionLotImportService {
       comboMaterialIds,
     ] = await Promise.all([
       db
-        .select({ publishedAt: auctions.publishedAt })
+        .select({
+          publishedAt: auctions.publishedAt,
+          isSealedBid: auctions.isSealedBid,
+          sealedBidDate: auctions.sealedBidDate,
+          sealedBidStartTime: auctions.sealedBidStartTime,
+          sealedBidEndTime: auctions.sealedBidEndTime,
+        })
         .from(auctions)
         .where(eq(auctions.id, auctionId))
         .limit(1),
@@ -811,6 +832,15 @@ export class AuctionLotImportService {
           scheduleErrors.lotEndTime?.[0] ??
           AuctionsValidationMessages.LOT_TIME_INVALID;
         throw new AuctionValidationError(first, scheduleErrors);
+      }
+      const sealedGap =
+        auctionRow
+          ? sealedBidLotStartGapError(auctionRow, row.lotStartTime, auctionDate)
+          : null;
+      if (sealedGap) {
+        throw new AuctionValidationError(sealedGap, {
+          lotStartTime: [sealedGap],
+        });
       }
     }
 

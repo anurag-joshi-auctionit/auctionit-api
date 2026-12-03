@@ -3,8 +3,11 @@ import { AuctionsValidationMessages } from "../messages/auctions/messages.js";
 
 vi.mock("../db/index.js", () => ({ db: {} }));
 
-const { mergeSealedBidPatch, assertSealedDateOnOrBeforeAuctionDate } =
-  await import("./auctions.service.js");
+const {
+  mergeSealedBidPatch,
+  assertSealedDateOnOrBeforeAuctionDate,
+  assertSealedWindowClearsLots,
+} = await import("./auctions.service.js");
 
 const DAY = "2099-01-01T00:00:00.000Z";
 const current = {
@@ -110,5 +113,45 @@ describe("assertSealedDateOnOrBeforeAuctionDate", () => {
         "2098-12-31T00:00:00.000Z",
       ),
     ).not.toThrow();
+  });
+});
+
+describe("assertSealedWindowClearsLots", () => {
+  const lot = (start: string) => [
+    { lotStartTime: start, lotEndTime: "18:00:00", lotExtendedEndTime: null },
+  ];
+
+  it("rejects a window ending at the first lot start", () => {
+    expect(() =>
+      assertSealedWindowClearsLots(current, DAY, lot("10:00:00")),
+    ).toThrow(AuctionsValidationMessages.SEALED_BID_WINDOW_AFTER_LOT_START);
+  });
+
+  it("rejects a window ending after the first lot starts", () => {
+    expect(() =>
+      assertSealedWindowClearsLots(current, DAY, lot("09:30:00")),
+    ).toThrow(AuctionsValidationMessages.SEALED_BID_WINDOW_AFTER_LOT_START);
+  });
+
+  it("accepts a lot starting just after the window ends", () => {
+    expect(() =>
+      assertSealedWindowClearsLots(current, DAY, lot("10:01:00")),
+    ).not.toThrow();
+  });
+
+  it("uses the earliest lot start", () => {
+    const lots = [...lot("12:00:00"), ...lot("09:50:00")];
+    expect(() => assertSealedWindowClearsLots(current, DAY, lots)).toThrow();
+  });
+
+  it("skips sealed-off auctions and auctions with no lots", () => {
+    expect(() =>
+      assertSealedWindowClearsLots(
+        { ...current, isSealedBid: false },
+        DAY,
+        lot("09:30:00"),
+      ),
+    ).not.toThrow();
+    expect(() => assertSealedWindowClearsLots(current, DAY, [])).not.toThrow();
   });
 });
