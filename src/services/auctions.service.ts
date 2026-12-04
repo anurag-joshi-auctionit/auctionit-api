@@ -129,9 +129,16 @@ import {
 } from "../lib/emd/emd-required.js";
 import { EmdError } from "../lib/emd/errors.js";
 import {
+  assertSaveable,
+  checkEmdTotals,
+  sumRangeEmd,
   unmappedLots,
   unmappedSelectedLotIds,
 } from "../lib/auctions/emd-range-validation.js";
+import {
+  planEmdRangePatch,
+  type EmdRangePatch,
+} from "../lib/auctions/emd-range-patch.js";
 import { parseLotBidderMapImportXlsxBuffer } from "../lib/parse-lot-bidder-map-import-buffer.js";
 import { auctionAdditionalFieldsService } from "./auction-additional-fields.service.js";
 import { runRaStageLifecycleSync } from "./auction-ra-stages/lifecycle-tick.service.js";
@@ -176,6 +183,8 @@ import {
   pgIsLotClosed,
   pgInsertEmdRange,
   pgReplaceEmdRanges,
+  pgPatchEmdRanges,
+  pgActiveLotDisplayOrders,
   pgAuctionHasBids,
   pgAuctionHasLotsViolatingBidLimitRule,
   pgLotsWithAttachedBidders,
@@ -3235,8 +3244,10 @@ export class AuctionsService {
       lotDisplayOrderTo: number;
       emd: number;
     }>,
+    preloadedAttachedLots?: Awaited<ReturnType<typeof pgLotsWithAttachedBidders>>,
   ) {
-    const attachedLots = await pgLotsWithAttachedBidders(auctionId);
+    const attachedLots =
+      preloadedAttachedLots ?? (await pgLotsWithAttachedBidders(auctionId));
     const blocked = attachedLots.some((lot) => {
       if (lot.displayOrder == null) return false;
       const before = rangesBefore.find((r) =>
@@ -3289,6 +3300,94 @@ export class AuctionsService {
       }
       throw err;
     }
+  }
+
+  /**
+   * Diff-based EMD update: only the sent consolidated amount / upserts /
+   * deletes are written (unchanged ranges keep their ids). Same rules as
+   * `replaceEmdRanges`, validated against the resulting set.
+   */
+  async patchEmdRanges(
+    auctionId: number,
+    body: EmdRangePatch & { consolidatedEmd?: number },
+    userId: number,
+  ) {
+    // Independent reads run together (one round-trip of latency, not five).
+    const [, before, auctionEmd, coverageLots, attachedLots] =
+      await Promise.all([
+        this.assertPublishedForEmdWrites(auctionId),
+        pgEmdRanges(auctionId),
+        this.getAuctionEmd(auctionId),
+        pgActiveLotDisplayOrders(auctionId),
+        pgLotsWithAttachedBidders(auctionId),
+      ]);
+
+    const plan = planEmdRangePatch(before, body);
+    if (!plan.ok) throw new AuctionValidationError(plan.message);
+
+    const consolidatedChanged =
+      body.consolidatedEmd !== undefined &&
+      body.consolidatedEmd !== auctionEmd.consolidatedEmd;
+    const noRangeChanges =
+      plan.deleteIds.length === 0 &&
+      plan.updates.length === 0 &&
+      plan.inserts.length === 0;
+    if (!consolidatedChanged && noRangeChanges) {
+      return { ranges: before, consolidatedEmd: auctionEmd.consolidatedEmd };
+    }
+
+    const consolidatedEmd = body.consolidatedEmd ?? auctionEmd.consolidatedEmd;
+    if (consolidatedEmd == null) {
+      throw new AuctionValidationError(
+        AuctionsValidationMessages.CONSOLIDATED_EMD_REQUIRED,
+      );
+    }
+
+    const saveable = assertSaveable(coverageLots, plan.after);
+    if (!saveable.ok) {
+      throw new AuctionValidationError(
+        saveable.message ?? AuctionsValidationMessages.EMD_RANGES_INVALID,
+      );
+    }
+    const totals = checkEmdTotals({
+      rangeCount: plan.after.length,
+      rangeEmdSum: sumRangeEmd(plan.after.map((r) => r.emd)),
+      consolidatedEmd,
+    });
+    if (!totals.ok) {
+      throw new AuctionValidationError(
+        totals.message ?? AuctionsValidationMessages.EMD_RANGES_INVALID,
+      );
+    }
+    if (!noRangeChanges) {
+      await this.assertRangeEditableForAttachedBidders(
+        auctionId,
+        before,
+        plan.after,
+        attachedLots,
+      );
+    }
+
+    const { insertedIds } = await pgPatchEmdRanges(
+      auctionId,
+      {
+        consolidatedEmd: consolidatedChanged ? consolidatedEmd : undefined,
+        deleteIds: plan.deleteIds,
+        updates: plan.updates,
+        inserts: plan.inserts,
+      },
+      userId,
+    );
+
+    const ranges = [
+      ...plan.untouched,
+      ...plan.updates,
+      ...plan.inserts.map((r, i) => ({ ...r, lotEmdId: insertedIds[i]! })),
+    ].sort(
+      (a, b) =>
+        (a.displayOrder ?? 0) - (b.displayOrder ?? 0) || a.lotEmdId - b.lotEmdId,
+    );
+    return { ranges, consolidatedEmd };
   }
 
   async listDocumentTypes() {

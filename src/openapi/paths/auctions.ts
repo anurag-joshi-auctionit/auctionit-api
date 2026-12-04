@@ -242,6 +242,33 @@ const replaceEmdRangesBody = z
   })
   .describe("The sum of range EMDs must be at least `consolidatedEmd`.");
 
+// Inline PATCH /:id/emd-ranges schema in src/routes/auctions.ts
+const patchEmdRangesBody = z
+  .object({
+    consolidatedEmd: z.number().positive().optional(),
+    upserts: z
+      .array(
+        z.object({
+          lotEmdId: z
+            .number()
+            .int()
+            .positive()
+            .nullable()
+            .optional()
+            .describe("Existing range id to update; omit to insert a new range."),
+          displayOrder: z.number().int().positive().nullable().optional(),
+          lotDisplayOrderFrom: z.number(),
+          lotDisplayOrderTo: z.number(),
+          emd: z.number().positive(),
+        }),
+      )
+      .optional(),
+    deletes: z.array(z.number().int().positive()).optional().describe("Range ids to remove."),
+  })
+  .describe(
+    "Diff against the stored EMD setup. Omitted fields are left untouched; unchanged ranges keep their ids.",
+  );
+
 /* List / lookup ---------------------------------------------------------- */
 
 r.get("/stats", {
@@ -905,6 +932,24 @@ r.put("/:id/emd-ranges", {
     200: AuctionEmdRangesReplaced,
     400: businessError(
       "Invalid ranges/totals, auction is draft/archived (not yet published), or the new ranges would uncover or re-price a lot with attached bidders.",
+    ),
+    404: notFound,
+  },
+});
+
+r.patch("/:id/emd-ranges", {
+  summary: "Update EMD ranges (diff)",
+  description:
+    "Applies only the sent changes: a new consolidated EMD, range upserts (with `lotEmdId` to update, without to insert) and " +
+    "range deletes, in one transaction with a fixed number of statements. The resulting set must cover every active lot's " +
+    "display order without overlap and its EMD sum must reach the consolidated EMD. Same attached-bidder lock and " +
+    "published/closed rules as PUT. Returns the full resulting setup.",
+  params: IdParam,
+  body: patchEmdRangesBody,
+  responses: {
+    200: AuctionEmdRangesReplaced,
+    400: businessError(
+      "Unknown range id, invalid ranges/totals, auction is draft/archived (not yet published), or the change would uncover or re-price a lot with attached bidders.",
     ),
     404: notFound,
   },

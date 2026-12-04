@@ -353,6 +353,8 @@ export const AuctionsValidationMessages = {
   DOCUMENT_TYPE_NOT_FOUND_OR_INACTIVE: "Document type not found or inactive",
   EMD_RANGES_INVALID: "Invalid EMD ranges",
   EMD_RANGE_AMOUNT_MUST_BE_POSITIVE: "EMD amount must be greater than 0",
+  EMD_RANGE_NOT_FOUND: "EMD range not found for this auction",
+  EMD_NO_CHANGES: "No EMD changes to save",
   BIDDER_NOT_FOUND: "Bidder not found",
   NO_VALID_LOTS_FOR_BIDDER: "No valid lots selected for this bidder",
   DUPLICATE_OF_ROW: (keptRowNumber: number) =>

@@ -860,23 +860,34 @@ export async function pgLotBidderSummary(
 export async function pgLotsWithAttachedBidders(
   auctionId: number,
 ): Promise<Array<{ lotId: number; displayOrder: number | null }>> {
+  // The `auctionId` predicate on the maps table is load-bearing: it lets the
+  // planner use `auction_lot_bidder_maps_active_lot_bidder_uidx`. Without it
+  // there is no usable `lot_id` index and this seq-scans the whole table
+  // (~13M rows on staging, ~1.5s).
   const rows = await db
     .select({
       lotId: auctionLots.id,
       displayOrder: auctionLots.displayOrder,
     })
     .from(auctionLots)
-    .innerJoin(
-      auctionLotBidderMaps,
-      and(
-        eq(auctionLotBidderMaps.lotId, auctionLots.id),
-        eq(auctionLotBidderMaps.isActive, true),
-      ),
-    )
     .where(
-      and(eq(auctionLots.auctionId, auctionId), eq(auctionLots.isActive, true)),
-    )
-    .groupBy(auctionLots.id, auctionLots.displayOrder);
+      and(
+        eq(auctionLots.auctionId, auctionId),
+        eq(auctionLots.isActive, true),
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(auctionLotBidderMaps)
+            .where(
+              and(
+                eq(auctionLotBidderMaps.auctionId, auctionId),
+                eq(auctionLotBidderMaps.lotId, auctionLots.id),
+                eq(auctionLotBidderMaps.isActive, true),
+              ),
+            ),
+        ),
+      ),
+    );
 
   return rows.map((r) => ({
     lotId: r.lotId,
@@ -1551,6 +1562,98 @@ export async function pgReplaceEmdRanges(
     }
 
     return { ranges: inserted, consolidatedEmd };
+  });
+}
+
+/**
+ * Applies an already-validated EMD range diff in one transaction using a
+ * fixed number of statements (no per-range loop): one auctions UPDATE (also
+ * the row lock that serialises id allocation), then at most one multi-row
+ * DELETE, INSERT and UPDATE. Returns the resulting ranges without re-reading.
+ */
+export async function pgPatchEmdRanges(
+  auctionId: number,
+  input: {
+    consolidatedEmd?: number;
+    deleteIds: number[];
+    updates: PgEmdRangeRow[];
+    inserts: Array<Omit<PgEmdRangeRow, "lotEmdId"> & { displayOrder: number }>;
+  },
+  userId: number,
+): Promise<{ insertedIds: number[] }> {
+  const now = formatUtcNow();
+
+  return db.transaction(async (tx) => {
+    await tx
+      .update(auctions)
+      .set({
+        ...(input.consolidatedEmd !== undefined
+          ? { consolidatedEmdAmount: String(input.consolidatedEmd) }
+          : {}),
+        updatedAt: now,
+        updatedBy: userId,
+      })
+      .where(eq(auctions.id, auctionId));
+
+    if (input.deleteIds.length > 0) {
+      await tx
+        .delete(auctionLotEmdRanges)
+        .where(
+          and(
+            eq(auctionLotEmdRanges.auctionId, auctionId),
+            inArray(auctionLotEmdRanges.id, input.deleteIds),
+          ),
+        );
+    }
+
+    if (input.updates.length > 0) {
+      const values = sql.join(
+        input.updates.map(
+          (r) =>
+            sql`(${r.lotEmdId}::int, ${String(r.lotDisplayOrderFrom)}::numeric, ${String(r.lotDisplayOrderTo)}::numeric, ${String(r.emd)}::numeric, ${r.displayOrder}::int)`,
+        ),
+        sql`, `,
+      );
+      await tx.execute(sql`
+        UPDATE auction_lot_emd_ranges AS r
+        SET lot_display_order_from = v.lot_from,
+            lot_display_order_to = v.lot_to,
+            emd_amount = v.emd,
+            display_order = v.display_order,
+            updated_at = ${now}::timestamptz,
+            updated_by = ${userId}
+        FROM (VALUES ${values}) AS v(id, lot_from, lot_to, emd, display_order)
+        WHERE r.id = v.id AND r.auction_id = ${auctionId}
+      `);
+    }
+
+    const insertedIds: number[] = [];
+    if (input.inserts.length > 0) {
+      const [maxRow] = await tx
+        .select({
+          maxId: sql<number>`coalesce(max(${auctionLotEmdRanges.id}), 0)`,
+        })
+        .from(auctionLotEmdRanges);
+      let nextId = Number(maxRow?.maxId ?? 0) + 1;
+      await tx.insert(auctionLotEmdRanges).values(
+        input.inserts.map((r) => {
+          const id = nextId++;
+          insertedIds.push(id);
+          return {
+            id,
+            auctionId,
+            lotDisplayOrderFrom: String(r.lotDisplayOrderFrom),
+            lotDisplayOrderTo: String(r.lotDisplayOrderTo),
+            emdAmount: String(r.emd),
+            displayOrder: r.displayOrder,
+            createdAt: now,
+            createdBy: userId,
+          };
+        }),
+      );
+    }
+
+    return { insertedIds };
   });
 }
 

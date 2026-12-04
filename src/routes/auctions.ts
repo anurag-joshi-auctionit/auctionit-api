@@ -1566,6 +1566,56 @@ router.put("/:id/emd-ranges", async (req, res, next) => {
   }
 });
 
+router.patch("/:id/emd-ranges", async (req, res, next) => {
+  const id = parseId(req.params.id);
+  if (!id) {
+    res.status(400).json({ error: AuctionsErrorMessages.INVALID_AUCTION_ID });
+    return;
+  }
+  const body = z
+    .object({
+      consolidatedEmd: z
+        .number({ error: AuctionsValidationMessages.CONSOLIDATED_EMD_REQUIRED })
+        .positive(AuctionsValidationMessages.CONSOLIDATED_EMD_MUST_BE_POSITIVE)
+        .optional(),
+      upserts: z
+        .array(
+          z.object({
+            lotEmdId: z.number().int().positive().nullable().optional(),
+            displayOrder: z.number().int().positive().nullable().optional(),
+            lotDisplayOrderFrom: z.number(),
+            lotDisplayOrderTo: z.number(),
+            emd: z
+              .number()
+              .positive(
+                AuctionsValidationMessages.EMD_RANGE_AMOUNT_MUST_BE_POSITIVE,
+              ),
+          }),
+        )
+        .optional(),
+      deletes: z.array(z.number().int().positive()).optional(),
+    })
+    .safeParse(req.body);
+  if (!body.success) {
+    res
+      .status(400)
+      .json(
+        zodValidationErrorBody(
+          body.error,
+          AuctionsValidationMessages.VALIDATION_FAILED,
+        ),
+      );
+    return;
+  }
+  try {
+    const userId = req.user?.id ?? 1;
+    const result = await auctionsService.patchEmdRanges(id, body.data, userId);
+    res.json({ ok: true, ...result });
+  } catch (e) {
+    handleAuctionError(e, res, next);
+  }
+});
+
 router.delete("/:id/emd-ranges/:lotEmdId", async (req, res, next) => {
   const id = parseId(req.params.id);
   const lotEmdId = parseId(req.params.lotEmdId);
