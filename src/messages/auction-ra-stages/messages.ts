@@ -8,12 +8,23 @@ export const AuctionRaStagesValidationMessages = {
   ENDS_AT_AFTER_AUCTION_START:
     "Ends At must be before the auction starts — every sourcing stage has to finish before bidding begins.",
   REJECTION_REASON_REQUIRED: "Reason is required.",
+  REOPEN_REASON_REQUIRED: "Reason is required.",
+  REOPEN_REASON_TOO_LONG: "Reason must be 500 characters or fewer.",
+  REOPEN_UNTIL_REQUIRED: "Resubmit deadline is required.",
+  REOPEN_UNTIL_INVALID: "Resubmit deadline is not a valid date and time.",
   SELECT_AT_LEAST_ONE_BIDDER: "Select at least one bidder.",
   SELECT_ENTRY_STAGE_REQUIRED: "Select an entry stage for Advanced invite.",
 } as const;
 
 export const AuctionRaStagesErrorMessages = {
   STAGE_NOT_FOUND: "RA Stage not found.",
+  REOPEN_ONLY_SUBMITTED: "Only a submitted response can be reopened.",
+  REOPEN_STAGE_NOT_ENABLED: "Cannot reopen — this stage is skipped.",
+  REOPEN_DEADLINE_IN_PAST: "Resubmit deadline must be in the future.",
+  REOPEN_BIDDER_ADVANCED:
+    "Cannot reopen — this bidder has already been carried into the next stage. Reverse their decision first.",
+  REOPEN_NOT_ACTIVE: "This response is not currently reopened.",
+  REOPEN_CONFLICT: "This response changed while you were reopening it. Refresh and try again.",
   AUCTION_NOT_REVERSE_TYPE: "RA Stages are only available for reverse auctions.",
   AUCTION_NOT_EDITABLE: "RA stages can only be edited while the auction is published.",
   STAGE_LOCKED: "This stage can no longer be edited once it has started.",

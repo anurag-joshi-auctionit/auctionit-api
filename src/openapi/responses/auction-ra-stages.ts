@@ -82,6 +82,11 @@ export const AuctionRaStageResponseRow = z
       .nullable()
       .openapi({ description: "Informational only — never grants or revokes the bidder's ability to bid in the actual auction." }),
     rejectionReason: z.string().nullable(),
+    reopenUntil: z.string().nullable().openapi({
+      description:
+        "Deadline of an active admin reopen; null otherwise. While set, the response is a draft the bidder may edit and resubmit.",
+    }),
+    reopenCount: z.number().int().openapi({ description: "How many times this response has been reopened." }),
   })
   .openapi("AuctionRaStageResponseRow");
 
@@ -127,7 +132,22 @@ const AuctionRaStageLotQuote = z
   })
   .openapi("AuctionRaStageLotQuote");
 
+const AuctionRaStageResponseReopenLog = z
+  .object({
+    event: z.enum(["reopened", "reopen_cancelled", "reopen_expired", "resubmitted"]),
+    reason: z.string().nullable(),
+    reopenUntil: z.string().nullable(),
+    previousSubmittedAt: z.string().nullable(),
+    actorName: z
+      .string()
+      .nullable()
+      .openapi({ description: "The admin behind the event; null when the bidder or the system caused it." }),
+    createdAt: z.string(),
+  })
+  .openapi("AuctionRaStageResponseReopenLog");
+
 export const AuctionRaStageResponseDetail = AuctionRaStageResponseRow.extend({
+  reopenHistory: z.array(AuctionRaStageResponseReopenLog).openapi({ description: "Newest first." }),
   answers: z.array(AuctionRaStageAnswer),
   lots: z.array(AuctionRaStageLotQuote).openapi({
     description: "RFQ lot-level quotes. Empty for RFI/RFP.",

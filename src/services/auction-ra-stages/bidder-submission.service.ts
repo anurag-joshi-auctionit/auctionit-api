@@ -6,6 +6,8 @@ import {
 import { formatUtcNow } from "../../shared/date.js";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
+import { isReopenActive } from "../../lib/auction-ra-stages/reopen-gate.js";
+import { auctionRaStageResponseLogs } from "../../db/schema/auction-ra-stage-response-logs.js";
 import { auctionRaStageInvitedBidders } from "../../db/schema/auction-ra-stage-invitations.js";
 import { auctionRaStageQuestions, auctionRaStages } from "../../db/schema/auction-ra-stages.js";
 import {
@@ -35,6 +37,7 @@ import {
 } from "../../lib/auction-ra-stages/r2-keys.js";
 import {
   existingFileRefsByQuestionId,
+  keysUnderPrefix,
   mergeFileRefs,
   supersededKeys,
   type FileRefsByQuestionId,
@@ -64,6 +67,17 @@ export type BidderStageListItemDto = {
   responseStatus: "invited" | "draft" | "submitted" | null;
   isShortlisted: boolean | null;
   rejectionReason: string | null;
+  /** Non-null while the admin has reopened this response for the bidder. */
+  reopen: BidderReopenDto | null;
+};
+
+/** An active admin reopen: the bidder may edit and resubmit until `reopenUntil`. */
+export type BidderReopenDto = {
+  reopenedAt: string;
+  reopenUntil: string;
+  reason: string | null;
+  /** When the submission that stands if the bidder does nothing was made. */
+  submittedAt: string | null;
 };
 
 export type RfqLotDto = {
@@ -90,6 +104,7 @@ export type BidderStageDetailDto = {
   questions: AuctionRaStageQuestionDto[];
   answers: Record<string, StageAnswerValue>;
   lots: RfqLotDto[];
+  reopen: BidderReopenDto | null;
 };
 
 /** A stored file behind a `file_upload` answer, as the bidder UI renders it. */
@@ -128,6 +143,11 @@ async function requireResponseRow(
       responseStatus: auctionRaStageResponses.status,
       isShortlisted: auctionRaStageResponses.isShortlisted,
       rejectionReason: auctionRaStageResponses.rejectionReason,
+      submittedAt: auctionRaStageResponses.submittedAt,
+      reopenedAt: auctionRaStageResponses.reopenedAt,
+      reopenUntil: auctionRaStageResponses.reopenUntil,
+      reopenReason: auctionRaStageResponses.reopenReason,
+      auctionStatus: auctions.status,
       stageId: auctionRaStages.id,
       stageEnabled: auctionRaStages.enabled,
       stageStatus: auctionRaStages.status,
@@ -214,6 +234,7 @@ async function requireResponseRow(
       stageStatus: auctionRaStages.status,
       startsAt: auctionRaStages.startsAt,
       endsAt: auctionRaStages.endsAt,
+      auctionStatus: auctions.status,
       auctionNumber: auctions.auctionNumber,
       clientId: clients.id,
       clientName: clients.companyName,
@@ -251,7 +272,14 @@ async function requireResponseRow(
     throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.NOT_INVITED);
   }
 
-  return { ...created, ...stageRow };
+  return {
+    ...created,
+    ...stageRow,
+    submittedAt: null as string | null,
+    reopenedAt: null as string | null,
+    reopenUntil: null as string | null,
+    reopenReason: null as string | null,
+  };
 }
 
 export type RaStageWindowDto = {
@@ -264,6 +292,8 @@ export type RaStageWindowDto = {
   endsAt: string | null;
   responseStatus: "invited" | "draft" | "submitted";
   isShortlisted: boolean | null;
+  /** Deadline of an active admin reopen, otherwise null. */
+  reopenUntil: string | null;
 };
 
 export async function listMyStageWindows(bidderId: number): Promise<RaStageWindowDto[]> {
@@ -278,6 +308,8 @@ export async function listMyStageWindows(bidderId: number): Promise<RaStageWindo
       endsAt: auctionRaStages.endsAt,
       responseStatus: auctionRaStageResponses.status,
       isShortlisted: auctionRaStageResponses.isShortlisted,
+      reopenedAt: auctionRaStageResponses.reopenedAt,
+      reopenUntil: auctionRaStageResponses.reopenUntil,
     })
     .from(auctionRaStageResponses)
     .innerJoin(auctionRaStages, eq(auctionRaStages.id, auctionRaStageResponses.auctionRaStageId))
@@ -308,6 +340,13 @@ export async function listMyStageWindows(bidderId: number): Promise<RaStageWindo
       endsAt: r.endsAt ?? null,
       responseStatus: r.responseStatus,
       isShortlisted: r.isShortlisted ?? null,
+      reopenUntil: isReopenActive({
+        responseStatus: r.responseStatus,
+        reopenedAt: r.reopenedAt,
+        reopenUntil: r.reopenUntil,
+      })
+        ? r.reopenUntil
+        : null,
     }));
 }
 
@@ -582,9 +621,20 @@ function assertStageWritable(row: {
   stageStatus: string;
   startsAt: string | null;
   endsAt: string | null;
+  auctionStatus: string;
+  reopenedAt: string | null;
+  reopenUntil: string | null;
 }): void {
   if (row.responseStatus === "submitted") {
     throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.ALREADY_SUBMITTED);
+  }
+  // An admin reopen overrides the stage window for this bidder only, until the
+  // deadline the admin set. The stage must still be in play and the auction live.
+  if (isReopenActive(row)) {
+    if (!row.stageEnabled || row.auctionStatus !== "published") {
+      throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.STAGE_NOT_OPEN);
+    }
+    return;
   }
   // A skipped stage keeps the status it held when it was skipped — the
   // lifecycle tick only touches enabled rows — so `enabled` has to be asked
@@ -601,6 +651,22 @@ function assertStageWritable(row: {
   if (!windowOpen || windowClosed) {
     throw new AuctionRaStageValidationError(BidderRaStagesErrorMessages.STAGE_NOT_OPEN);
   }
+}
+
+function reopenDto(row: {
+  responseStatus: string;
+  reopenedAt: string | null;
+  reopenUntil: string | null;
+  reopenReason: string | null;
+  submittedAt: string | null;
+}): BidderReopenDto | null {
+  if (!isReopenActive(row) || !row.reopenedAt || !row.reopenUntil) return null;
+  return {
+    reopenedAt: row.reopenedAt,
+    reopenUntil: row.reopenUntil,
+    reason: row.reopenReason ?? null,
+    submittedAt: row.submittedAt ?? null,
+  };
 }
 
 export const bidderRaStageSubmissionService = {
@@ -660,6 +726,10 @@ export const bidderRaStageSubmissionService = {
         status: auctionRaStageResponses.status,
         isShortlisted: auctionRaStageResponses.isShortlisted,
         rejectionReason: auctionRaStageResponses.rejectionReason,
+        submittedAt: auctionRaStageResponses.submittedAt,
+        reopenedAt: auctionRaStageResponses.reopenedAt,
+        reopenUntil: auctionRaStageResponses.reopenUntil,
+        reopenReason: auctionRaStageResponses.reopenReason,
       })
       .from(auctionRaStageResponses)
       .innerJoin(auctionRaStages, eq(auctionRaStages.id, auctionRaStageResponses.auctionRaStageId))
@@ -690,6 +760,9 @@ export const bidderRaStageSubmissionService = {
         responseStatus: response?.status ?? null,
         isShortlisted: response?.isShortlisted ?? null,
         rejectionReason: response?.rejectionReason ?? null,
+        reopen: response
+          ? reopenDto({ responseStatus: response.status, ...response })
+          : null,
       };
     });
   },
@@ -798,6 +871,7 @@ export const bidderRaStageSubmissionService = {
       questions: questionRows.map((q) => questionRowToDto(q, limits)),
       answers,
       lots,
+      reopen: reopenDto(row),
     };
   },
 
@@ -861,7 +935,14 @@ export const bidderRaStageSubmissionService = {
     });
 
     // Only once the new refs are committed is the old object safe to drop.
-    await deleteObjectsQuietly(supersededKeys(existingFileRefs, freshFileRefs));
+    // While a reopen is active, the draft's refs may still point at the objects
+    // of the last submission, which must survive as the fallback. Only drop
+    // objects that live under the draft prefix.
+    const draftPrefix = `${raStageDraftAnswerFolder(scope)}/`;
+    const superseded = supersededKeys(existingFileRefs, freshFileRefs);
+    await deleteObjectsQuietly(
+      row.reopenedAt ? keysUnderPrefix(superseded, draftPrefix) : superseded,
+    );
   },
 
   async submit(
@@ -888,6 +969,18 @@ export const bidderRaStageSubmissionService = {
       .from(auctionRaStageAnswersDraft)
       .where(eq(auctionRaStageAnswersDraft.responseId, row.responseId));
     const draftFileRefs = existingFileRefsByQuestionId(draftRows);
+
+    // A resubmit replaces the live rows, so the previous submission's objects
+    // that nothing points at afterwards are dropped once the commit succeeds.
+    const wasReopened = isReopenActive(row);
+    const previousLiveKeys = wasReopened
+      ? (
+          await db
+            .select({ fileRefs: auctionRaStageAnswers.fileRefs })
+            .from(auctionRaStageAnswers)
+            .where(eq(auctionRaStageAnswers.responseId, row.responseId))
+        ).flatMap((a) => (a.fileRefs ?? []).map((f) => f.s3Key))
+      : [];
 
     // Files attached to this request go straight to the live prefix.
     const freshFileRefs = await uploadFilesForQuestions(
@@ -995,10 +1088,34 @@ export const bidderRaStageSubmissionService = {
 
       await tx
         .update(auctionRaStageResponses)
-        .set({ status: "submitted", submittedAt: now, updatedAt: now })
+        .set({
+          status: "submitted",
+          submittedAt: now,
+          updatedAt: now,
+          reopenedAt: null,
+          reopenedBy: null,
+          reopenReason: null,
+          reopenUntil: null,
+        })
         .where(eq(auctionRaStageResponses.id, row.responseId));
+
+      if (wasReopened) {
+        await tx.insert(auctionRaStageResponseLogs).values({
+          responseId: row.responseId,
+          event: "resubmitted",
+          previousSubmittedAt: row.submittedAt,
+          actorUserId: null,
+          createdAt: now,
+        });
+      }
     });
 
-    await deleteObjectsQuietly(promotedDraftKeys);
+    const keptKeys = new Set(
+      [...finalFileRefs.values()].flatMap((refs) => refs.map((ref) => ref.s3Key)),
+    );
+    await deleteObjectsQuietly([
+      ...promotedDraftKeys,
+      ...previousLiveKeys.filter((key) => !keptKeys.has(key)),
+    ]);
   },
 };

@@ -73,6 +73,18 @@ export const auctionRaStageResponses = pgTable(
     rejectionReason: varchar("rejection_reason", { length: 500 }),
     decidedBy: integer("decided_by").references(() => users.id),
     decidedAt: timestamp("decided_at", { withTimezone: true, mode: "string" }),
+    /**
+     * Admin reopen of a submitted response. While `reopenUntil` is in the future
+     * and the status is `draft`, the bidder may edit and resubmit even though the
+     * stage window has closed. The last submitted answers stay in the live tables
+     * the whole time, so cancelling or letting the deadline lapse just flips the
+     * status back to `submitted`.
+     */
+    reopenedAt: timestamp("reopened_at", { withTimezone: true, mode: "string" }),
+    reopenedBy: integer("reopened_by").references(() => users.id),
+    reopenReason: varchar("reopen_reason", { length: 500 }),
+    reopenUntil: timestamp("reopen_until", { withTimezone: true, mode: "string" }),
+    reopenCount: integer("reopen_count").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }),
   },

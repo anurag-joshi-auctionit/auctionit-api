@@ -1,5 +1,5 @@
 import { formatUtcNow } from "../../shared/date.js";
-import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, notInArray, or, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { auctionRaStageInvitedBidders } from "../../db/schema/auction-ra-stage-invitations.js";
 import { auctionRaStageResponses } from "../../db/schema/auction-ra-stage-responses.js";
@@ -308,7 +308,11 @@ export const auctionRaStagesInvitationsService = {
           and(
             eq(auctionRaStageResponses.bidderId, bidderId),
             inArray(auctionRaStageResponses.auctionRaStageId, stageIds.map((s) => s.id)),
-            eq(auctionRaStageResponses.status, "submitted"),
+            // A reopened response is a draft by status but still holds a submission.
+            or(
+              eq(auctionRaStageResponses.status, "submitted"),
+              isNotNull(auctionRaStageResponses.reopenedAt),
+            ),
           ),
         )
         .limit(1);
@@ -375,7 +379,11 @@ export const auctionRaStagesInvitationsService = {
     }
 
     const [response] = await db
-      .select({ id: auctionRaStageResponses.id, status: auctionRaStageResponses.status })
+      .select({
+        id: auctionRaStageResponses.id,
+        status: auctionRaStageResponses.status,
+        reopenedAt: auctionRaStageResponses.reopenedAt,
+      })
       .from(auctionRaStageResponses)
       .where(
         and(
@@ -389,7 +397,7 @@ export const auctionRaStagesInvitationsService = {
         AuctionRaStagesErrorMessages.BIDDER_NOT_INVITED,
       );
     }
-    if (response.status === "submitted") {
+    if (response.status === "submitted" || response.reopenedAt != null) {
       throw new AuctionRaStageValidationError(
         AuctionRaStagesErrorMessages.CANNOT_REMOVE_SUBMITTED_STAGE_RESPONSE,
       );

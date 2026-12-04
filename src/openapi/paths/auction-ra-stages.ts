@@ -1,6 +1,7 @@
 import {
   invitableBiddersQuerySchema,
   inviteBiddersSchema,
+  reopenResponseSchema,
   saveStageSetupSchema,
   saveStagesConfigSchema,
   setStageDecisionSchema,
@@ -162,6 +163,35 @@ r.post("/:auctionId/ra-stages/:stageKey/responses/:bidderId/decision", {
   responses: {
     200: OkBody,
     400: { description: "Rejection reason required when rejecting.", schema: ValidationErrorBody },
+    404: { description: "Stage or response not found.", schema: ErrorBody },
+  },
+});
+
+r.post("/:auctionId/ra-stages/:stageKey/responses/:bidderId/reopen", {
+  summary: "Reopen a bidder's submitted stage response",
+  description:
+    "Lets one bidder edit and resubmit a response they already submitted (RFI, RFP or RFQ quote), overriding the stage window for that bidder only until `reopenUntil`. The submitted answers stay in place as the fallback; the bidder works on a copy. The review decision is reset to pending and the bidder is emailed. If the bidder does not resubmit by the deadline — or the auction closes — the original submission is restored automatically.",
+  params: AuctionIdStageKeyBidderIdParam,
+  body: reopenResponseSchema,
+  responses: {
+    200: OkBody,
+    400: {
+      description:
+        "Response is not submitted, the stage is skipped, the deadline is in the past, the bidder was already carried into the next stage, the auction is not published, or the body is invalid.",
+      schema: ValidationErrorBody,
+    },
+    404: { description: "Stage or response not found.", schema: ErrorBody },
+  },
+});
+
+r.post("/:auctionId/ra-stages/:stageKey/responses/:bidderId/cancel-reopen", {
+  summary: "Cancel a reopen and restore the bidder's submission",
+  description:
+    "Discards the bidder's working copy and puts the response back to `submitted` exactly as it was before the reopen.",
+  params: AuctionIdStageKeyBidderIdParam,
+  responses: {
+    200: OkBody,
+    400: { description: "The response is not currently reopened.", schema: ValidationErrorBody },
     404: { description: "Stage or response not found.", schema: ErrorBody },
   },
 });

@@ -2273,6 +2273,11 @@
           "isShortlisted": {
             "type": "boolean",
             "nullable": true
+          },
+          "reopenUntil": {
+            "type": "string",
+            "nullable": true,
+            "description": "Deadline of an active admin reopen; null otherwise."
           }
         },
         "required": [
@@ -2284,7 +2289,8 @@
           "startsAt",
           "endsAt",
           "responseStatus",
-          "isShortlisted"
+          "isShortlisted",
+          "reopenUntil"
         ]
       },
       "BidderRaStageInvitationList": {
@@ -2382,6 +2388,34 @@
             "type": "string",
             "nullable": true
           },
+          "reopen": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "reopenedAt": {
+                "type": "string"
+              },
+              "reopenUntil": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string",
+                "nullable": true
+              },
+              "submittedAt": {
+                "type": "string",
+                "nullable": true,
+                "description": "When the submission that stands if the bidder does nothing was made."
+              }
+            },
+            "required": [
+              "reopenedAt",
+              "reopenUntil",
+              "reason",
+              "submittedAt"
+            ],
+            "description": "Present while the admin has reopened this response. The bidder may edit and resubmit until `reopenUntil`, even though the stage window has closed."
+          },
           "questions": {
             "type": "array",
             "items": {
@@ -2430,6 +2464,7 @@
           "responseStatus",
           "isShortlisted",
           "rejectionReason",
+          "reopen",
           "questions",
           "answers"
         ]
@@ -7388,6 +7423,15 @@
           "rejectionReason": {
             "type": "string",
             "nullable": true
+          },
+          "reopenUntil": {
+            "type": "string",
+            "nullable": true,
+            "description": "Deadline of an active admin reopen; null otherwise. While set, the response is a draft the bidder may edit and resubmit."
+          },
+          "reopenCount": {
+            "type": "integer",
+            "description": "How many times this response has been reopened."
           }
         },
         "required": [
@@ -7398,7 +7442,9 @@
           "answered",
           "requiredAnswered",
           "isShortlisted",
-          "rejectionReason"
+          "rejectionReason",
+          "reopenUntil",
+          "reopenCount"
         ]
       },
       "AuctionRaStageResponseDetail": {
@@ -7409,6 +7455,13 @@
           {
             "type": "object",
             "properties": {
+              "reopenHistory": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AuctionRaStageResponseReopenLog"
+                },
+                "description": "Newest first."
+              },
               "answers": {
                 "type": "array",
                 "items": {
@@ -7424,10 +7477,53 @@
               }
             },
             "required": [
+              "reopenHistory",
               "answers",
               "lots"
             ]
           }
+        ]
+      },
+      "AuctionRaStageResponseReopenLog": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "reopened",
+              "reopen_cancelled",
+              "reopen_expired",
+              "resubmitted"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "reopenUntil": {
+            "type": "string",
+            "nullable": true
+          },
+          "previousSubmittedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "actorName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The admin behind the event; null when the bidder or the system caused it."
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "reason",
+          "reopenUntil",
+          "previousSubmittedAt",
+          "actorName",
+          "createdAt"
         ]
       },
       "AuctionRaStageAnswer": {
@@ -39654,6 +39750,279 @@
           },
           "400": {
             "description": "Rejection reason required when rejecting.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in or session expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Stage or response not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auctions/{auctionId}/ra-stages/{stageKey}/responses/{bidderId}/reopen": {
+      "post": {
+        "operationId": "postAuctionsByAuctionIdRaStagesByStageKeyResponsesByBidderIdReopen",
+        "tags": [
+          "Auctions – RA Stages"
+        ],
+        "summary": "Reopen a bidder's submitted stage response",
+        "description": "Lets one bidder edit and resubmit a response they already submitted (RFI, RFP or RFQ quote), overriding the stage window for that bidder only until `reopenUntil`. The submitted answers stay in place as the fallback; the bidder works on a copy. The review decision is reset to pending and the bidder is emailed. If the bidder does not resubmit by the deadline — or the auction closes — the original submission is restored automatically.\n\n**Access:** login required.\n- Requires any of: `auction.ra-stages.write`.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "x-documented": true,
+        "x-permissions": {
+          "anyOf": [
+            [
+              "auction.ra-stages.write"
+            ]
+          ]
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "example": 1
+            },
+            "required": true,
+            "name": "auctionId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rfi",
+                "rfp",
+                "rfq"
+              ]
+            },
+            "required": true,
+            "name": "stageKey",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "required": true,
+            "name": "bidderId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "reopenUntil": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "reason",
+                  "reopenUntil"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkBody"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Response is not submitted, the stage is skipped, the deadline is in the past, the bidder was already carried into the next stage, the auction is not published, or the body is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in or session expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Stage or response not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auctions/{auctionId}/ra-stages/{stageKey}/responses/{bidderId}/cancel-reopen": {
+      "post": {
+        "operationId": "postAuctionsByAuctionIdRaStagesByStageKeyResponsesByBidderIdCancelReopen",
+        "tags": [
+          "Auctions – RA Stages"
+        ],
+        "summary": "Cancel a reopen and restore the bidder's submission",
+        "description": "Discards the bidder's working copy and puts the response back to `submitted` exactly as it was before the reopen.\n\n**Access:** login required.\n- Requires any of: `auction.ra-stages.write`.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "x-documented": true,
+        "x-permissions": {
+          "anyOf": [
+            [
+              "auction.ra-stages.write"
+            ]
+          ]
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "example": 1
+            },
+            "required": true,
+            "name": "auctionId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rfi",
+                "rfp",
+                "rfq"
+              ]
+            },
+            "required": true,
+            "name": "stageKey",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "required": true,
+            "name": "bidderId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkBody"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The response is not currently reopened.",
             "content": {
               "application/json": {
                 "schema": {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   existingFileRefsByQuestionId,
+  keysUnderPrefix,
   mergeFileRefs,
   supersededKeys,
   type FileRefsByQuestionId,
@@ -74,5 +75,14 @@ describe("supersededKeys", () => {
   it("returns nothing when a question had no previous file", () => {
     const fresh = refs([["4", [ref("draft/new.pdf", "new.pdf")]]]);
     expect(supersededKeys(new Map(), fresh)).toEqual([]);
+  });
+});
+
+describe("keysUnderPrefix", () => {
+  it("keeps only draft objects so live fallback files survive", () => {
+    const prefix = "a/1/rfq/b/draft/";
+    expect(
+      keysUnderPrefix([`${prefix}x.pdf`, "a/1/rfq/b/live/uuid.pdf", `${prefix}y.pdf`], prefix),
+    ).toEqual([`${prefix}x.pdf`, `${prefix}y.pdf`]);
   });
 });

@@ -4,6 +4,7 @@ import { AUCTION_RA_STAGE_KEYS, type AuctionRaStageKey } from "../db/schema/ques
 import {
   invitableBiddersQuerySchema,
   inviteBiddersSchema,
+  reopenResponseSchema,
   saveStageSetupSchema,
   saveStagesConfigSchema,
   setStageDecisionSchema,
@@ -15,6 +16,7 @@ import { auctionRaStagesConfigService } from "../services/auction-ra-stages/conf
 import { AuctionRaStageNotFoundError, AuctionRaStageValidationError } from "../services/auction-ra-stages/errors.js";
 import { auctionRaStagesInvitationsService } from "../services/auction-ra-stages/invitations.service.js";
 import { auctionRaStagesResponsesService } from "../services/auction-ra-stages/responses.service.js";
+import { auctionRaStagesReopenService } from "../services/auction-ra-stages/reopen.service.js";
 import { auctionRaStagesPromotionService } from "../services/auction-ra-stages/promotion.service.js";
 import { auctionRaStagesSetupService } from "../services/auction-ra-stages/setup.service.js";
 
@@ -341,6 +343,55 @@ router.post(
         parsed.data,
         userId,
       );
+      res.json({ ok: true });
+    } catch (e) {
+      if (handleError(e, res)) return;
+      next(e);
+    }
+  },
+);
+
+router.post(
+  "/:auctionId/ra-stages/:stageKey/responses/:bidderId/reopen",
+  requireAnyPermission(["auction.ra-stages.write"]),
+  async (req, res, next) => {
+    const auctionId = parseAuctionId(req.params.auctionId);
+    const stageKey = parseStageKey(req.params.stageKey);
+    const bidderId = parseBidderId(req.params.bidderId);
+    if (auctionId === null || stageKey === null || bidderId === null) {
+      res.status(400).json({ error: "Invalid auction id, stage key, or bidder id." });
+      return;
+    }
+    const parsed = reopenResponseSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json(zodValidationErrorBody(parsed.error));
+      return;
+    }
+    const userId = req.user?.id ?? 1;
+    try {
+      await auctionRaStagesReopenService.reopen(auctionId, stageKey, bidderId, parsed.data, userId);
+      res.json({ ok: true });
+    } catch (e) {
+      if (handleError(e, res)) return;
+      next(e);
+    }
+  },
+);
+
+router.post(
+  "/:auctionId/ra-stages/:stageKey/responses/:bidderId/cancel-reopen",
+  requireAnyPermission(["auction.ra-stages.write"]),
+  async (req, res, next) => {
+    const auctionId = parseAuctionId(req.params.auctionId);
+    const stageKey = parseStageKey(req.params.stageKey);
+    const bidderId = parseBidderId(req.params.bidderId);
+    if (auctionId === null || stageKey === null || bidderId === null) {
+      res.status(400).json({ error: "Invalid auction id, stage key, or bidder id." });
+      return;
+    }
+    const userId = req.user?.id ?? 1;
+    try {
+      await auctionRaStagesReopenService.cancelReopen(auctionId, stageKey, bidderId, userId);
       res.json({ ok: true });
     } catch (e) {
       if (handleError(e, res)) return;

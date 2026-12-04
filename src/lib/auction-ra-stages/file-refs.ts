@@ -43,3 +43,13 @@ export function supersededKeys(
   }
   return keys;
 }
+
+/**
+ * Keys that sit under `prefix`. While a response is reopened its draft refs may
+ * still point at the last submission's live objects, which are the fallback and
+ * must never be deleted by a draft save or a revert — only draft-prefix objects
+ * belong to the working copy.
+ */
+export function keysUnderPrefix(keys: string[], prefix: string): string[] {
+  return keys.filter((key) => key.startsWith(prefix));
+}

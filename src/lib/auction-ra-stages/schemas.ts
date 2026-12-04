@@ -62,3 +62,18 @@ export const stageResponsesListQuerySchema = z.object({
   sortOrder: z.enum(["asc", "desc"]).optional(),
 });
 export type StageResponsesListParams = z.infer<typeof stageResponsesListQuerySchema>;
+
+export const reopenResponseSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(1, AuctionRaStagesValidationMessages.REOPEN_REASON_REQUIRED)
+    .max(500, AuctionRaStagesValidationMessages.REOPEN_REASON_TOO_LONG),
+  reopenUntil: z
+    .string({ error: AuctionRaStagesValidationMessages.REOPEN_UNTIL_REQUIRED })
+    .min(1, AuctionRaStagesValidationMessages.REOPEN_UNTIL_REQUIRED)
+    .refine((v) => !Number.isNaN(new Date(v).getTime()), {
+      message: AuctionRaStagesValidationMessages.REOPEN_UNTIL_INVALID,
+    }),
+});
+export type ReopenResponseInput = z.infer<typeof reopenResponseSchema>;

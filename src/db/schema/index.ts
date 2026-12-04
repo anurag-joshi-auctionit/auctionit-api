@@ -73,3 +73,4 @@ export * from "./question-templates.js";
 export * from "./auction-ra-stages.js";
 export * from "./auction-ra-stage-invitations.js";
 export * from "./auction-ra-stage-responses.js";
+export * from "./auction-ra-stage-response-logs.js";

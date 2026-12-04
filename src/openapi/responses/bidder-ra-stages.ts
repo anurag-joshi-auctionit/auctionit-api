@@ -3,6 +3,22 @@ import { z } from "../zod.js";
 // Mirrors BidderStageInvitationDto / BidderStageDetailDto / RaStageWindowDto in
 // services/auction-ra-stages/bidder-submission.service.ts.
 
+const BidderRaStageReopen = z
+  .object({
+    reopenedAt: z.string(),
+    reopenUntil: z.string(),
+    reason: z.string().nullable(),
+    submittedAt: z
+      .string()
+      .nullable()
+      .openapi({ description: "When the submission that stands if the bidder does nothing was made." }),
+  })
+  .nullable()
+  .openapi({
+    description:
+      "Present while the admin has reopened this response. The bidder may edit and resubmit until `reopenUntil`, even though the stage window has closed.",
+  });
+
 const BidderRaStageAnswerFile = z
   .object({
     fileName: z
@@ -58,6 +74,10 @@ export const RaStageWindow = z
     endsAt: z.string().nullable(),
     responseStatus: z.enum(["invited", "draft", "submitted"]),
     isShortlisted: z.boolean().nullable(),
+    reopenUntil: z
+      .string()
+      .nullable()
+      .openapi({ description: "Deadline of an active admin reopen; null otherwise." }),
   })
   .openapi("RaStageWindow");
 
@@ -75,6 +95,7 @@ export const BidderRaStageDetail = z
     responseStatus: z.enum(["invited", "draft", "submitted"]),
     isShortlisted: z.boolean().nullable(),
     rejectionReason: z.string().nullable(),
+    reopen: BidderRaStageReopen,
     questions: z.array(BidderRaStageQuestion),
     answers: z
       .record(

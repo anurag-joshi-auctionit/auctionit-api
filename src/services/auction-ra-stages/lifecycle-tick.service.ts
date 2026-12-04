@@ -3,6 +3,7 @@ import { and, eq, gt, inArray, isNotNull, lte, ne, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { auctionRaStages } from "../../db/schema/auction-ra-stages.js";
 import { auctions } from "../../db/schema/auctions.js";
+import { auctionRaStagesReopenService } from "./reopen.service.js";
 
 export type AuctionRaStageLifecycleSyncFilter = {
   auctionId?: number;
@@ -14,6 +15,7 @@ export type AuctionRaStageLifecycleSyncResult = {
   published: number;
   reopenedClosed: number;
   closed: number;
+  reopensExpired: number;
 };
 
 function auctionsScope(
@@ -129,11 +131,16 @@ export async function runRaStageLifecycleSync(
     )
     .returning({ id: auctionRaStages.id });
 
+  // Last, so a reopen that outlived its auction or its deadline is restored
+  // against the stage statuses settled above.
+  const reopensExpired = await auctionRaStagesReopenService.expireReopened(filter);
+
   return {
     resetToDraft: resetToDraft.length,
     closedByAuction: closedByAuction.length,
     published: published.length,
     reopenedClosed: reopenedClosed.length,
     closed: closed.length,
+    reopensExpired,
   };
 }

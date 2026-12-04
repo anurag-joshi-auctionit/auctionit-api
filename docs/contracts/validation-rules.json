@@ -38,6 +38,57 @@
    "condition": ""
   },
   {
+   "constant": "AuctionRaStagesValidationMessages.REOPEN_REASON_REQUIRED",
+   "copy": "Reason is required.",
+   "observedAt": [],
+   "refinementSites": [],
+   "referencedIn": [
+    "src/lib/auction-ra-stages/schemas.ts"
+   ],
+   "clientCheckable": "",
+   "condition": ""
+  },
+  {
+   "constant": "AuctionRaStagesValidationMessages.REOPEN_REASON_TOO_LONG",
+   "copy": "Reason must be 500 characters or fewer.",
+   "observedAt": [],
+   "refinementSites": [],
+   "referencedIn": [
+    "src/lib/auction-ra-stages/schemas.ts"
+   ],
+   "clientCheckable": "",
+   "condition": ""
+  },
+  {
+   "constant": "AuctionRaStagesValidationMessages.REOPEN_UNTIL_INVALID",
+   "copy": "Resubmit deadline is not a valid date and time.",
+   "observedAt": [],
+   "refinementSites": [
+    {
+     "module": "src/lib/auction-ra-stages/schemas.ts",
+     "line": 75,
+     "kind": "refine",
+     "path": null
+    }
+   ],
+   "referencedIn": [
+    "src/lib/auction-ra-stages/schemas.ts"
+   ],
+   "clientCheckable": "",
+   "condition": ""
+  },
+  {
+   "constant": "AuctionRaStagesValidationMessages.REOPEN_UNTIL_REQUIRED",
+   "copy": "Resubmit deadline is required.",
+   "observedAt": [],
+   "refinementSites": [],
+   "referencedIn": [
+    "src/lib/auction-ra-stages/schemas.ts"
+   ],
+   "clientCheckable": "",
+   "condition": ""
+  },
+  {
    "constant": "AuctionRaStagesValidationMessages.SELECT_AT_LEAST_ONE_BIDDER",
    "copy": "Select at least one bidder.",
    "observedAt": [
@@ -8505,6 +8556,33 @@
     "hasTransform": false,
     "checks": [
      "enum(3)"
+    ]
+   }
+  ],
+  "src/lib/auction-ra-stages/schemas.ts#reopenResponseSchema": [
+   {
+    "path": "reason",
+    "type": "string",
+    "required": true,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": false,
+    "checks": [
+     "overwrite",
+     "min_length",
+     "max_length"
+    ]
+   },
+   {
+    "path": "reopenUntil",
+    "type": "string",
+    "required": true,
+    "nullable": false,
+    "hasDefault": false,
+    "hasTransform": false,
+    "checks": [
+     "min_length",
+     "custom"
     ]
    }
   ],

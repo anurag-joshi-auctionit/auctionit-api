@@ -14,7 +14,10 @@ import { auctionLots, auctionLotItems } from "../../db/schema/auction-lots.js";
 import { uoms } from "../../db/schema/uoms.js";
 import { bidders } from "../../db/schema/bidders.js";
 import type { AuctionRaStageKey } from "../../db/schema/question-templates.js";
+import { isReopenActive } from "../../lib/auction-ra-stages/reopen-gate.js";
 import { enteredBefore } from "../../lib/auction-ra-stages/carry-forward.js";
+import { auctionRaStageResponseLogs } from "../../db/schema/auction-ra-stage-response-logs.js";
+import { users } from "../../db/schema/users.js";
 import { auctionRaStageInvitedBidders } from "../../db/schema/auction-ra-stage-invitations.js";
 import { getSignedDownloadUrl } from "../../lib/r2.js";
 import type {
@@ -35,6 +38,9 @@ export type StageResponseRowDto = {
   requiredAnswered: number;
   isShortlisted: boolean | null;
   rejectionReason: string | null;
+  /** Non-null while a reopen is in force (response is a draft the bidder may edit). */
+  reopenUntil: string | null;
+  reopenCount: number;
 };
 
 export type StageResponsesPageDto = {
@@ -68,9 +74,20 @@ export type RfqLotQuoteDto = {
   quotedAmount: string | null;
 };
 
+export type StageResponseReopenLogDto = {
+  event: "reopened" | "reopen_cancelled" | "reopen_expired" | "resubmitted";
+  reason: string | null;
+  reopenUntil: string | null;
+  previousSubmittedAt: string | null;
+  /** Admin's name for admin-caused events; null when the bidder or system did it. */
+  actorName: string | null;
+  createdAt: string;
+};
+
 export type StageResponseDetailDto = StageResponseRowDto & {
   answers: StageAnswerDto[];
   lots: RfqLotQuoteDto[];
+  reopenHistory: StageResponseReopenLogDto[];
 };
 
 /**
@@ -231,6 +248,9 @@ export const auctionRaStagesResponsesService = {
           submittedAt: auctionRaStageResponses.submittedAt,
           isShortlisted: auctionRaStageResponses.isShortlisted,
           rejectionReason: auctionRaStageResponses.rejectionReason,
+          reopenedAt: auctionRaStageResponses.reopenedAt,
+          reopenUntil: auctionRaStageResponses.reopenUntil,
+          reopenCount: auctionRaStageResponses.reopenCount,
         })
         .from(auctionRaStageResponses)
         .innerJoin(bidders, eq(bidders.id, auctionRaStageResponses.bidderId))
@@ -288,6 +308,14 @@ export const auctionRaStagesResponsesService = {
         requiredAnswered: answers.filter((a) => requiredQuestionIds.has(a.stageQuestionId)).length,
         isShortlisted: row.isShortlisted ?? null,
         rejectionReason: row.rejectionReason ?? null,
+        reopenUntil: isReopenActive({
+          responseStatus: row.status,
+          reopenedAt: row.reopenedAt,
+          reopenUntil: row.reopenUntil,
+        })
+          ? row.reopenUntil
+          : null,
+        reopenCount: row.reopenCount,
       };
     });
     return { items, total, page, pageSize, summary };
@@ -310,6 +338,9 @@ export const auctionRaStagesResponsesService = {
         submittedAt: auctionRaStageResponses.submittedAt,
         isShortlisted: auctionRaStageResponses.isShortlisted,
         rejectionReason: auctionRaStageResponses.rejectionReason,
+        reopenedAt: auctionRaStageResponses.reopenedAt,
+        reopenUntil: auctionRaStageResponses.reopenUntil,
+        reopenCount: auctionRaStageResponses.reopenCount,
       })
       .from(auctionRaStageResponses)
       .innerJoin(bidders, eq(bidders.id, auctionRaStageResponses.bidderId))
@@ -321,6 +352,20 @@ export const auctionRaStagesResponsesService = {
       )
       .limit(1);
     if (!response) throw new AuctionRaStageNotFoundError();
+
+    const historyRows = await db
+      .select({
+        event: auctionRaStageResponseLogs.event,
+        reason: auctionRaStageResponseLogs.reason,
+        reopenUntil: auctionRaStageResponseLogs.reopenUntil,
+        previousSubmittedAt: auctionRaStageResponseLogs.previousSubmittedAt,
+        actorName: users.name,
+        createdAt: auctionRaStageResponseLogs.createdAt,
+      })
+      .from(auctionRaStageResponseLogs)
+      .leftJoin(users, eq(users.id, auctionRaStageResponseLogs.actorUserId))
+      .where(eq(auctionRaStageResponseLogs.responseId, response.id))
+      .orderBy(desc(auctionRaStageResponseLogs.createdAt), desc(auctionRaStageResponseLogs.id));
 
     const questionRows = await db
       .select()
@@ -371,6 +416,22 @@ export const auctionRaStagesResponsesService = {
       requiredAnswered: answerRows.filter((a) => requiredQuestionIds.has(a.stageQuestionId)).length,
       isShortlisted: response.isShortlisted ?? null,
       rejectionReason: response.rejectionReason ?? null,
+      reopenUntil: isReopenActive({
+        responseStatus: response.status,
+        reopenedAt: response.reopenedAt,
+        reopenUntil: response.reopenUntil,
+      })
+        ? response.reopenUntil
+        : null,
+      reopenCount: response.reopenCount,
+      reopenHistory: historyRows.map((h) => ({
+        event: h.event,
+        reason: h.reason ?? null,
+        reopenUntil: h.reopenUntil ?? null,
+        previousSubmittedAt: h.previousSubmittedAt ?? null,
+        actorName: h.actorName ?? null,
+        createdAt: h.createdAt,
+      })),
       answers: answerRows.map((row) => {
         const question = questionById.get(row.stageQuestionId);
         return {
