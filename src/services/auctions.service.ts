@@ -1833,9 +1833,6 @@ export class AuctionsService {
 
   async withdrawLot(auctionId: number, lotId: number, userId: number) {
     await this.assertEditableForLotWrites(auctionId);
-    // A published auction must keep at least one lot.
-    const before = await pgAuctionStats(auctionId);
-    if (before.lotsTotal <= 1) await this.assertDraftStatus(auctionId);
     const result = await pgWithdrawLot(auctionId, lotId, userId);
     if (result === "not_found") throw new AuctionLotNotFoundError();
     if (result === "already_withdrawn") {
@@ -1846,6 +1843,11 @@ export class AuctionsService {
     if (result === "has_bids") {
       throw new AuctionValidationError(
         AuctionsValidationMessages.LOT_WITHDRAW_HAS_BIDS,
+      );
+    }
+    if (result === "last_lot") {
+      throw new AuctionValidationError(
+        AuctionsValidationMessages.LOT_WITHDRAW_LAST_LOT,
       );
     }
   }

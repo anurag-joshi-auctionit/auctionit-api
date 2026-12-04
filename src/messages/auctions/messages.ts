@@ -36,6 +36,8 @@ export const AuctionsValidationMessages = {
   LOT_WITHDRAW_NOT_FOUND: "Lot not found",
   LOT_WITHDRAW_HAS_BIDS:
     "This lot has bids. Remove all bids from the lot (Settlement Corrections) before withdrawing it.",
+  LOT_WITHDRAW_LAST_LOT:
+    "An auction must have at least one active lot. You can't withdraw the last remaining lot.",
   LOT_NOT_WITHDRAWN: "Lot is not withdrawn",
   BIDDER_MAP_ROW_UPLOADED: "Bidder mapped successfully",
   BIDDER_ALREADY_ATTACHED_TO_SELECTED_LOTS:

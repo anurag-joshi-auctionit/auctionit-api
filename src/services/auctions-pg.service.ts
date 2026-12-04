@@ -4292,12 +4292,13 @@ export async function pgWithdrawLots(
  * Withdraws one lot. A lot that still has bids cannot be withdrawn: the bids
  * must be removed first (Settlement Corrections > Remove All Bids). The lot row
  * is locked so a concurrent live bid cannot land between the check and the update.
+ * A non-draft auction must keep at least one active lot ("last_lot").
  */
 export async function pgWithdrawLot(
   auctionId: number,
   lotId: number,
   userId: number,
-): Promise<"ok" | "not_found" | "already_withdrawn" | "has_bids"> {
+): Promise<"ok" | "not_found" | "already_withdrawn" | "has_bids" | "last_lot"> {
   return db.transaction(async (tx) => {
     const rows = await tx.execute<{ is_active: boolean }>(sql`
       SELECT is_active FROM auction_lots
@@ -4311,6 +4312,18 @@ export async function pgWithdrawLot(
       SELECT id FROM auction_bids WHERE lot_id = ${lotId} LIMIT 1
     `);
     if (bids.rows.length > 0) return "has_bids";
+    // Lock the auction row so concurrent withdrawals serialize, then make sure
+    // a non-draft auction keeps at least one active lot.
+    const auctionRows = await tx.execute<{ status: string }>(sql`
+      SELECT status FROM auctions WHERE auction_id = ${auctionId} FOR UPDATE
+    `);
+    if (auctionRows.rows[0]?.status !== "draft") {
+      const active = await tx.execute<{ n: number }>(sql`
+        SELECT count(*)::int AS n FROM auction_lots
+        WHERE auction_id = ${auctionId} AND is_active = true
+      `);
+      if ((active.rows[0]?.n ?? 0) <= 1) return "last_lot";
+    }
     await pgWithdrawLotsTx(tx, auctionId, [lotId], userId);
     return "ok";
   });

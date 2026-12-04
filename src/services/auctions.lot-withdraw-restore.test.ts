@@ -52,8 +52,33 @@ describe("pgWithdrawLot", () => {
     expect(updateCalls).toHaveLength(0);
   });
 
+  it("refuses to withdraw the last active lot of a published auction", async () => {
+    executeQueue.push(
+      { rows: [{ is_active: true }] },
+      { rows: [] },
+      { rows: [{ status: "published" }] },
+      { rows: [{ n: 1 }] },
+    );
+    expect(await pgWithdrawLot(1, 7, 9)).toBe("last_lot");
+    expect(updateCalls).toHaveLength(0);
+  });
+
+  it("allows withdrawing the last lot of a draft auction", async () => {
+    executeQueue.push(
+      { rows: [{ is_active: true }] },
+      { rows: [] },
+      { rows: [{ status: "draft" }] },
+    );
+    expect(await pgWithdrawLot(1, 7, 9)).toBe("ok");
+  });
+
   it("withdraws a lot with no bids", async () => {
-    executeQueue.push({ rows: [{ is_active: true }] }, { rows: [] });
+    executeQueue.push(
+      { rows: [{ is_active: true }] },
+      { rows: [] },
+      { rows: [{ status: "published" }] },
+      { rows: [{ n: 2 }] },
+    );
     expect(await pgWithdrawLot(1, 7, 9)).toBe("ok");
     expect(updateCalls[0]).toEqual(
       expect.objectContaining({ isActive: false, updatedBy: 9 }),
