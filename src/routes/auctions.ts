@@ -761,8 +761,9 @@ router.post("/:id/lots/:lotId/restore", async (req, res, next) => {
   }
   try {
     const userId = req.user?.id ?? 1;
-    await auctionsService.restoreLot(id, lotId, userId);
+    const bidderIds = await auctionsService.restoreLot(id, lotId, userId);
     void broadcastSnapshot(id);
+    refreshBidderSessions(id, bidderIds);
     res.json({ ok: true });
   } catch (e) {
     handleAuctionError(e, res, next);

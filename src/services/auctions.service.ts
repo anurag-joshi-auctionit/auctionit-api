@@ -217,6 +217,7 @@ import {
   pgWinnerName,
   pgWithdrawLot,
   pgRestoreLot,
+  pgLotAttachedBidderIds,
   type AuctionLotBidderMapListParams,
   type AuctionLotsListParams,
   type CreateLotBody,
@@ -1861,6 +1862,7 @@ export class AuctionsService {
         AuctionsValidationMessages.LOT_NOT_WITHDRAWN,
       );
     }
+    return pgLotAttachedBidderIds(lotId);
   }
 
   async deleteAllLots(auctionId: number) {

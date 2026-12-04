@@ -4329,6 +4329,21 @@ export async function pgWithdrawLot(
   });
 }
 
+/** Bidders attached (not soft-detached) to a lot; they see it again once it is restored. */
+export async function pgLotAttachedBidderIds(lotId: number): Promise<number[]> {
+  const rows = await db
+    .selectDistinct({ bidderId: auctionLotBidderMaps.bidderId })
+    .from(auctionLotBidderMaps)
+    .where(
+      and(
+        eq(auctionLotBidderMaps.lotId, lotId),
+        eq(auctionLotBidderMaps.isActive, true),
+        eq(auctionLotBidderMaps.emdReleased, false),
+      ),
+    );
+  return rows.map((r) => r.bidderId);
+}
+
 /**
  * Reactivates a soft-withdrawn lot. Does not touch EMD blocks. Bidders soft-detached
  * on withdrawal (emd_released) stay disabled until re-attached via Attach Bidder.

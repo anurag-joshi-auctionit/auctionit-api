@@ -38,11 +38,17 @@ export async function resolveAuctionVisibility(
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
 
-  const res = await db.execute<{ lot_id: number | null }>(sql`
-    SELECT lot_id FROM auction_lot_bidder_maps
-    WHERE auction_id = ${auctionId}
-      AND bidder_id = ${bidderId}
-      AND is_active = true
+  // A soft-detached map (emd_released: lot withdrawn, or released at a close
+  // and reopened) keeps the bidder registered but hides a still-open lot until
+  // they are re-attached. Ended lots stay visible so results remain readable.
+  const res = await db.execute<{ lot_id: number | null; hidden: boolean }>(sql`
+    SELECT m.lot_id,
+           (m.emd_released AND l.ends_at IS NOT NULL AND l.ends_at > now()) AS hidden
+    FROM auction_lot_bidder_maps m
+    LEFT JOIN auction_lots l ON l.id = m.lot_id
+    WHERE m.auction_id = ${auctionId}
+      AND m.bidder_id = ${bidderId}
+      AND m.is_active = true
   `);
 
   let value: AuctionVisibility | null = null;
@@ -53,6 +59,7 @@ export async function resolveAuctionVisibility(
       : {
           lotIds: new Set(
             res.rows
+              .filter((r) => !r.hidden)
               .map((r) => r.lot_id)
               .filter((id): id is number => id != null && id > 0),
           ),
