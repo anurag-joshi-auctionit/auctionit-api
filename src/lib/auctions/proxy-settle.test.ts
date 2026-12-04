@@ -46,11 +46,11 @@ describe("settleProxies", () => {
     });
   });
 
-  it("an earlier, higher proxy matches the runner-up's limit", () => {
-    // A (earlier) max 300 vs B (later) max 200 -> A holds 200 on time.
+  it("an earlier, higher proxy counters the runner-up by one increment", () => {
+    // A (earlier) max 300 vs B (later) max 200 -> A at 210.
     expect(settleProxies([p(1, 300, 1), p(2, 200, 2)], START, INC)).toEqual({
       winnerBidderId: 1,
-      amount: 200,
+      amount: 210,
       winnerIsProxy: true,
     });
   });
@@ -85,13 +85,27 @@ describe("settleProxies", () => {
     ).toBe(2);
   });
 
-  it("an earlier proxy holds a later manual bid's amount", () => {
-    // Proxy P max 300 set earlier; manual bid of 150 placed now -> P at 150.
+  it("an earlier proxy counters a later lower manual bid by one increment", () => {
+    // Proxy P max 300 set earlier; manual bid of 150 placed now -> P at 160.
     expect(settleProxies([p(1, 300, 1), manual(2, 150)], START, INC)).toEqual({
       winnerBidderId: 1,
-      amount: 150,
+      amount: 160,
       winnerIsProxy: true,
     });
+  });
+
+  it("an earlier proxy holds a later manual bid equal to its limit", () => {
+    expect(settleProxies([p(1, 300, 1), manual(2, 300)], START, INC)).toEqual({
+      winnerBidderId: 1,
+      amount: 300,
+      winnerIsProxy: true,
+    });
+  });
+
+  it("a later manual bid above the proxy's limit takes the lead", () => {
+    const s = settleProxies([p(1, 300, 1), manual(2, 310)], START, INC);
+    expect(s?.winnerBidderId).toBe(2);
+    expect(s?.winnerIsProxy).toBe(false);
   });
 
   it("a proxy set after a manual leader must beat it by one increment", () => {
@@ -116,10 +130,10 @@ describe("settleProxies", () => {
   });
 
   it("uses the second-best of three proxies", () => {
-    // 400 (earliest) / 250 / 150 -> top holds 250.
+    // 400 (earliest) / 250 / 150 -> top counters 250 + increment.
     expect(
       settleProxies([p(1, 400, 1), p(2, 250, 2), p(3, 150, 3)], START, INC),
-    ).toEqual({ winnerBidderId: 1, amount: 250, winnerIsProxy: true });
+    ).toEqual({ winnerBidderId: 1, amount: 260, winnerIsProxy: true });
   });
 });
 
@@ -142,10 +156,10 @@ describe("settleProxies (reverse)", () => {
     });
   });
 
-  it("an earlier, lower proxy matches the runner-up's limit", () => {
+  it("an earlier, lower proxy undercuts the runner-up by one increment", () => {
     expect(settleProxies([p(1, 50, 1), p(2, 80, 2)], START, INC, false, D)).toEqual({
       winnerBidderId: 1,
-      amount: 80,
+      amount: 70,
       winnerIsProxy: true,
     });
   });
@@ -185,5 +199,17 @@ describe("settleProxies (reverse)", () => {
     const s = settleProxies([manual(2, 50), p(1, 80)], START, INC, false, D);
     expect(s?.winnerBidderId).toBe(2);
     expect(s?.winnerIsProxy).toBe(false);
+  });
+
+  it("an earlier proxy undercuts a later higher manual bid by one increment", () => {
+    expect(
+      settleProxies([p(1, 50, 1), manual(2, 90)], START, INC, false, D),
+    ).toEqual({ winnerBidderId: 1, amount: 80, winnerIsProxy: true });
+  });
+
+  it("an earlier proxy holds a later manual bid equal to its floor", () => {
+    expect(
+      settleProxies([p(1, 50, 1), manual(2, 50)], START, INC, false, D),
+    ).toEqual({ winnerBidderId: 1, amount: 50, winnerIsProxy: true });
   });
 });

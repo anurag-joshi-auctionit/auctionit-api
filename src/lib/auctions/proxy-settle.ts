@@ -1,24 +1,26 @@
 /**
  * Proxy (auto-bid) settlement — the pure core of the auto-bid engine.
  *
- * One rule governs every tie: **earlier always wins**. At any amount, the
- * bidder who committed to it first holds it — a proxy commits to every amount
- * up to its limit when it is set, a manual bid when it is placed.
+ * A proxy answers a rival like a normal counter-bid: one increment past the
+ * rival, capped at its own limit. The only tie is an exact one — equal limits
+ * (or a manual bid equal to a proxy's limit) — and there **earlier wins**: the
+ * bidder who committed to that amount first holds it, so a later manual bid at
+ * a standing proxy's limit is rejected.
  *
  * Given the field of standing limits on a lot, this decides who is winning and
  * at what price. Direction-aware:
  *
  * Forward (ascending):
  *   - The highest limit wins; equal limits go to the earliest committed.
- *   - Winner committed before the runner-up: it matches the runner-up's limit
- *     and wins that amount on time.
- *   - Winner committed after the runner-up: it must beat the runner-up, so it
- *     sits one increment above the runner-up's limit, capped at its own max.
+ *   - Equal limits: the earliest committed holds that amount.
+ *   - Otherwise the winner sits one increment above the runner-up's limit,
+ *     capped at its own max (regardless of who committed first).
  *
  * Reverse (descending): mirrored — lowest limit wins, one increment below.
  *
  * Example (SBP 4000, inc 200): b1 proxies 5000, then b2 proxies 5000 → b1 at
- * 5000. b1 proxies 5000, then b2 bids 4600 → b1 at 4600.
+ * 5000. b1 proxies 5000, then b2 bids 4600 → b2 accepted, b1 counters at 4800.
+ * b1 proxies 5000, then b2 bids 5000 → b2 rejected, b1 holds 5000.
  *
  * Money is handled in integer paise by the caller; here amounts are plain
  * numbers and comparisons are exact because every limit is validated to be a
@@ -101,10 +103,11 @@ export function settleProxies(
     };
   }
 
-  // Earlier winner: holds the runner-up's limit on time. Later winner: one
-  // increment past it, never beyond its own limit.
+  // Equal limits: the earlier commitment holds that amount on time. Otherwise
+  // the winner counters like a normal bid: one increment past the runner-up,
+  // never beyond its own limit — whoever committed first.
   const amount =
-    top1.order < top2.order
+    top1.max === top2.max
       ? top2.max
       : direction === 1
         ? Math.min(top1.max, top2.max + increment)

@@ -294,7 +294,7 @@ describe("reverse amount under the floor is told the floor, not the grid", () =>
 });
 
 describe("reverse settlement amount", () => {
-  it("an earlier, lower min holds the runner-up's min", () => {
+  it("an earlier, lower min undercuts the runner-up's min by one increment", () => {
     const s = settleProxies(
       contendersFromProxyRows([
         { id: 1, bidderId: 1, max: 500 },
@@ -307,7 +307,7 @@ describe("reverse settlement amount", () => {
     );
     expect(s).toEqual({
       winnerBidderId: 1,
-      amount: 700,
+      amount: 600,
       winnerIsProxy: true,
     });
   });

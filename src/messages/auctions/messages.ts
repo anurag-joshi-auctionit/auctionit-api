@@ -223,8 +223,7 @@ export const AuctionsValidationMessages = {
   REOPEN_REQUIRES_LIVE:
     "Reopen lot during execution is only available while the auction is live",
   REOPEN_LOT_MUST_BE_CLOSED: "Only closed lots can be reopened",
-  REOPEN_NOT_ALLOWED_WHEN_LOT_APPROVED:
-    "Approved lots cannot be reopened",
+  REOPEN_NOT_ALLOWED_WHEN_LOT_APPROVED: "Approved lots cannot be reopened",
   REOPEN_ONLY_SAME_DAY_AS_AUCTION_DATE:
     "Lots can only be reopened on the auction's scheduled date",
   STAGGER_CORRECTION_REQUIRES_LIVE:
@@ -591,7 +590,8 @@ export function buildAuctionLotImportResultMessage(result: {
 }
 
 /** Appended to the Attach Bidders toast when failed rows stay in the dialog. */
-export const LOT_BIDDER_MAP_SEE_ERROR_COLUMN = "See the Validation Error column.";
+export const LOT_BIDDER_MAP_SEE_ERROR_COLUMN =
+  "See the Validation Error column.";
 
 export function buildLotBidderMapImportResultMessage(result: {
   imported: number;
@@ -655,15 +655,18 @@ export const ClientPortalAuctionMessages = {
   LIVE_LOAD_ERROR_TITLE: "Could not load live auctions",
   LIVE_LOAD_ERROR_DESCRIPTION: "Failed to load live auctions.",
   LIVE_EMPTY_SELECT_CLIENT_TITLE: "Select a company",
-  LIVE_EMPTY_SELECT_CLIENT_DESCRIPTION: "Choose a company, then one or more auctions.",
+  LIVE_EMPTY_SELECT_CLIENT_DESCRIPTION:
+    "Choose a company, then one or more auctions.",
   LIVE_EMPTY_SELECT_AUCTIONS_TITLE: "Select auctions",
-  LIVE_EMPTY_SELECT_AUCTIONS_DESCRIPTION: "Choose one or more live auctions for this company.",
+  LIVE_EMPTY_SELECT_AUCTIONS_DESCRIPTION:
+    "Choose one or more live auctions for this company.",
   LIVE_EMPTY_LOTS_TITLE: "No lots",
   LIVE_EMPTY_LOTS_DESCRIPTION: "No active lots in the selected auctions.",
   AUCTION_FORBIDDEN: "Not authorized for this auction",
   CLOSED_NOT_FOUND: "Closed auction not found",
   PARTICIPANTS_EMPTY_TITLE: "No bidders",
-  PARTICIPANTS_EMPTY_DESCRIPTION: "No participants registered for this auction.",
+  PARTICIPANTS_EMPTY_DESCRIPTION:
+    "No participants registered for this auction.",
   BIDS_EMPTY_TITLE: "No bids on this lot",
   BIDS_EMPTY_DESCRIPTION: "No bids have been placed on this lot yet.",
   BIDDERS_EMPTY_TITLE: "No bidders on this lot",
@@ -708,7 +711,7 @@ export const LiveBidMessages = {
   BID_REJECTED: "Bid Rejected",
   OUTBID: "Outbid",
   OUTBID_BY_EXISTING_PROXY:
-    "A standing auto-bid already holds this amount. You have been outbid.",
+    "Bid Rejected: another bidder has already placed this amount.",
   BID_PLACING: "Placing bid…",
   PLACE_BID_FAILED: "Could not place bid",
   SET_PROXY_FAILED: "Could not set auto-bid",

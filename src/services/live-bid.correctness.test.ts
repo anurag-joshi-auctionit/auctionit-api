@@ -445,8 +445,8 @@ function acceptedStandingAfterProxyWar(opts: {
 }
 
 describe("HTTP response standing after proxy settlement", () => {
-  it("manual bid held by an earlier rival proxy: outbid at the bid's own amount", () => {
-    // Winning was 3000; A bids 3100; B's earlier proxy max 5000 holds 3100.
+  it("manual bid below an earlier rival proxy: outbid one increment above", () => {
+    // Winning was 3000; A bids 3100; B's earlier proxy max 5000 counters 3200.
     const result = acceptedStandingAfterProxyWar({
       bidderId: 10,
       submittedAmount: 3_100,
@@ -455,7 +455,7 @@ describe("HTTP response standing after proxy settlement", () => {
       rivalProxies: [{ id: 1, bidderId: 20, max: 5_000 }],
     });
     expect(result).toEqual({
-      finalAmount: 3_100,
+      finalAmount: 3_200,
       yourStatus: "outbid",
     });
   });
@@ -474,8 +474,8 @@ describe("HTTP response standing after proxy settlement", () => {
     });
   });
 
-  it("setProxy below an earlier, higher proxy: outbid at its own max", () => {
-    // A sets proxy max 4000 while B's earlier 5000 stands → B holds 4000.
+  it("setProxy below an earlier, higher proxy: outbid one increment above its max", () => {
+    // A sets proxy max 4000 while B's earlier 5000 stands → B counters 4100.
     const settlement = settleProxies(
       contendersFromProxyRows([
         { id: 1, bidderId: 20, max: 5_000 },
@@ -489,7 +489,7 @@ describe("HTTP response standing after proxy settlement", () => {
       finalAmount: settlement!.amount,
       yourStatus: standingAfterSettle(settlement!.winnerBidderId, 10),
     }).toEqual({
-      finalAmount: 4_000,
+      finalAmount: 4_100,
       yourStatus: "outbid",
     });
   });
@@ -554,12 +554,15 @@ function placeBidLedger(opts: {
     amount: settlement.amount,
     order: winner.id,
   });
-  // A manual bid that an earlier proxy outranks was never a bid: it is
-  // rejected, not recorded as a losing tie.
-  const manualIdx = rows.findIndex(
-    (r) => r.bidderId === opts.manualBidderId && r.order === MANUAL,
-  );
-  if (manualIdx >= 0) rows.splice(manualIdx, 1);
+  // A manual bid that an earlier proxy holds at the very same amount was never
+  // a bid: it is rejected, not recorded as a losing tie. A lower bid that the
+  // proxy merely counters stays in the ledger.
+  if (settlement.amount === opts.manualAmount) {
+    const manualIdx = rows.findIndex(
+      (r) => r.bidderId === opts.manualBidderId && r.order === MANUAL,
+    );
+    if (manualIdx >= 0) rows.splice(manualIdx, 1);
+  }
   return {
     rows: ordered(),
     winnerBidderId: settlement.winnerBidderId,
@@ -582,8 +585,8 @@ describe("placeBid ledger — earlier always wins", () => {
     expect(ledger.rows).toEqual([{ bidderId: 1, amount: 50_000 }]);
   });
 
-  it("earlier proxy above a manual bid matches it rather than adding an increment", () => {
-    // B2 manual 3100; B1's earlier proxy max 5000 → B1 holds 3100.
+  it("earlier proxy above a manual bid counters it one increment above", () => {
+    // B2 manual 3100; B1's earlier proxy max 5000 → B1 at 3200.
     const ledger = placeBidLedger({
       manualBidderId: 2,
       manualAmount: 3_100,
@@ -592,13 +595,16 @@ describe("placeBid ledger — earlier always wins", () => {
       rivalProxies: [{ id: 1, bidderId: 1, max: 5_000 }],
     });
     expect(ledger.winnerBidderId).toBe(1);
-    expect(ledger.winnerAmount).toBe(3_100);
-    expect(ledger.rows).toEqual([{ bidderId: 1, amount: 3_100 }]);
+    expect(ledger.winnerAmount).toBe(3_200);
+    expect(ledger.rows).toEqual([
+      { bidderId: 2, amount: 3_100 },
+      { bidderId: 1, amount: 3_200 },
+    ]);
   });
 
-  it("two proxies over a manual bid: the earlier, higher one holds the runner-up's limit", () => {
-    // Manual 5000; proxy A max 6000 (first); proxy B max 5000 → A at 5000,
-    // B exhausted at 5000.
+  it("two proxies over a manual bid: the earlier, higher one counters the runner-up's limit", () => {
+    // Manual 5000; proxy A max 6000 (first); proxy B max 5000 → A at 5100,
+    // B exhausted at 5000, the manual bid recorded below A's counter.
     const ledger = placeBidLedger({
       manualBidderId: 3,
       manualAmount: 5_000,
@@ -610,10 +616,11 @@ describe("placeBid ledger — earlier always wins", () => {
       ],
     });
     expect(ledger.winnerBidderId).toBe(1);
-    expect(ledger.winnerAmount).toBe(5_000);
+    expect(ledger.winnerAmount).toBe(5_100);
     expect(ledger.rows).toEqual([
-      { bidderId: 1, amount: 5_000 },
       { bidderId: 2, amount: 5_000 },
+      { bidderId: 3, amount: 5_000 },
+      { bidderId: 1, amount: 5_100 },
     ]);
   });
 

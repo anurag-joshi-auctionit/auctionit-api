@@ -37,14 +37,24 @@ describe("settleProxies — earlier always wins", () => {
     ).toEqual({ winnerBidderId: 1, amount: 5_000, winnerIsProxy: true });
   });
 
-  it("ops scenario: b1's earlier 5000 proxy holds a later manual 4600", () => {
+  it("ops scenario: b1's earlier 5000 proxy counters a later manual 4600 at 4800", () => {
     expect(
       settleProxies(
         [proxy(1, 5_000, at(5)), manualLeader(3, 4_600, at(30))],
         SBP,
         INC,
       ),
-    ).toEqual({ winnerBidderId: 1, amount: 4_600, winnerIsProxy: true });
+    ).toEqual({ winnerBidderId: 1, amount: 4_800, winnerIsProxy: true });
+  });
+
+  it("ops scenario: a later manual bid equal to the 5000 proxy is outranked", () => {
+    expect(
+      settleProxies(
+        [proxy(1, 5_000, at(5)), manualLeader(3, 5_000, at(30))],
+        SBP,
+        INC,
+      ),
+    ).toEqual({ winnerBidderId: 1, amount: 5_000, winnerIsProxy: true });
   });
 
   it("five proxies at 5000 → the first one set wins at 5000", () => {

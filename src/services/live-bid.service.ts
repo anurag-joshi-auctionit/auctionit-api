@@ -332,12 +332,8 @@ export class LiveBidService {
       const amountErr = manualBidAmountError(boundsLot, amount, direction);
       if (amountErr) return await reject(amountErr);
 
-      const ownProxyErr = await this.checkAndRetireOwnProxy(
-        tx,
-        input,
-        direction,
-      );
-      if (ownProxyErr) return await reject(ownProxyErr);
+      const own = await this.checkAndRetireOwnProxy(tx, input, direction);
+      if (own.error) return await reject(own.error);
 
       // The manual bid always clears the next-bid bound, so it leads unless a
       // proxy answers. Earlier always wins: a proxy set before this bid that
@@ -363,6 +359,13 @@ export class LiveBidService {
       // An earlier proxy holds the lot over this bid: the proxy's answer is
       // already written (txn commits), but the manual bid itself is rejected.
       if (settled.pendingLost) {
+        // The rejected bid must not cost the bidder their own proxy.
+        if (own.retiredIds.length > 0) {
+          await tx.execute(sql`
+            UPDATE auction_proxy_bids SET is_active = true, updated_at = now()
+            WHERE id IN (${sql.join(own.retiredIds.map((id) => sql`${id}`), sql`, `)})
+          `);
+        }
         const after = await tx.execute<{ winner_bidder_id: number | null }>(sql`
           SELECT winner_bidder_id FROM auction_lots WHERE id = ${input.lotId}
         `);
@@ -435,34 +438,40 @@ export class LiveBidService {
   /**
    * A manual bid that does not beat your own standing proxy is pointless, so it
    * is rejected. Otherwise the proxy is retired before settlement so it takes no
-   * part in the auto-bid war. Returns the rejection reason, or null.
+   * part in the auto-bid war. Returns the rejection reason (or null) and the
+   * retired proxy ids, so a bid rejected afterwards can restore them.
    */
   private async checkAndRetireOwnProxy(
     tx: Tx,
     input: { lotId: number; bidderId: number; amount: number },
     direction: BidDirection,
-  ): Promise<string | null> {
-    const ownProxy = await tx.execute<{ max_amount: string }>(sql`
-      SELECT max_amount FROM auction_proxy_bids
+  ): Promise<{ error: string | null; retiredIds: number[] }> {
+    const ownProxy = await tx.execute<{ id: number; max_amount: string }>(sql`
+      SELECT id, max_amount FROM auction_proxy_bids
       WHERE lot_id = ${input.lotId} AND bidder_id = ${input.bidderId} AND is_active = true
       LIMIT 1
     `);
     const ownMax = ownProxy.rows[0] ? Number(ownProxy.rows[0].max_amount) : 0;
-    if (ownMax <= 0) return null;
+    if (ownMax <= 0) return { error: null, retiredIds: [] };
     if (
       direction === 1
         ? paise(input.amount) <= paise(ownMax)
         : paise(input.amount) >= paise(ownMax)
     ) {
-      return direction === 1
-        ? LiveBidMessages.BELOW_OWN_PROXY
-        : LiveBidMessages.ABOVE_OWN_PROXY;
+      return {
+        error:
+          direction === 1
+            ? LiveBidMessages.BELOW_OWN_PROXY
+            : LiveBidMessages.ABOVE_OWN_PROXY,
+        retiredIds: [],
+      };
     }
-    await tx.execute(sql`
+    const retired = await tx.execute<{ id: number }>(sql`
       UPDATE auction_proxy_bids SET is_active = false, updated_at = now()
       WHERE lot_id = ${input.lotId} AND bidder_id = ${input.bidderId} AND is_active = true
+      RETURNING id
     `);
-    return null;
+    return { error: null, retiredIds: retired.rows.map((r) => r.id) };
   }
 
   /** The bidder's own best ledger bid on the lot (max forward / min reverse). */
@@ -534,8 +543,8 @@ export class LiveBidService {
     );
     if (amountErr) return reject(amountErr);
 
-    const ownProxyErr = await this.checkAndRetireOwnProxy(tx, input, direction);
-    if (ownProxyErr) return reject(ownProxyErr);
+    const own = await this.checkAndRetireOwnProxy(tx, input, direction);
+    if (own.error) return reject(own.error);
 
     // Strict: an equal amount never displaces whoever reached it first.
     const takesLead =
@@ -1062,14 +1071,17 @@ export class LiveBidService {
       proxy: (typeof proxies)[number] | null;
     };
     const rows: Row[] = [];
-    // Earlier always wins: if a proxy ends up holding the lot over this manual
-    // bid, the manual bid never led — reject it instead of recording a loser.
+    // Earlier wins an exact tie: if a proxy holds the lot at this very amount,
+    // the manual bid never led — reject it instead of recording a loser.
     const pendingLost =
       ctx.rejectLosingPending === true &&
       !!pending &&
       !!settlement &&
       settlement.winnerIsProxy &&
-      settlement.winnerBidderId !== pending.bidderId;
+      settlement.winnerBidderId !== pending.bidderId &&
+      // Only an exact tie: a proxy that counters above the bid answers it, so
+      // the bid stands (and is recorded) before being outbid.
+      paise(settlement.amount) === paise(pending.amount);
     if (pending && !pendingLost) {
       rows.push({
         bidderId: pending.bidderId,
