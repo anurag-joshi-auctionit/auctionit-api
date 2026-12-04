@@ -207,6 +207,7 @@ import {
   pgCopyClientTncToAuction,
   pgWinnerName,
   pgWithdrawLot,
+  pgRestoreLot,
   type AuctionLotBidderMapListParams,
   type AuctionLotsListParams,
   type CreateLotBody,
@@ -1831,6 +1832,22 @@ export class AuctionsService {
     if (result === "already_withdrawn") {
       throw new AuctionValidationError(
         AuctionsValidationMessages.LOT_ALREADY_WITHDRAWN,
+      );
+    }
+    if (result === "has_bids") {
+      throw new AuctionValidationError(
+        AuctionsValidationMessages.LOT_WITHDRAW_HAS_BIDS,
+      );
+    }
+  }
+
+  async restoreLot(auctionId: number, lotId: number, userId: number) {
+    await this.assertEditableForLotWrites(auctionId);
+    const result = await pgRestoreLot(auctionId, lotId, userId);
+    if (result === "not_found") throw new AuctionLotNotFoundError();
+    if (result === "not_withdrawn") {
+      throw new AuctionValidationError(
+        AuctionsValidationMessages.LOT_NOT_WITHDRAWN,
       );
     }
   }

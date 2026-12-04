@@ -34,6 +34,9 @@ export const AuctionsValidationMessages = {
     "Display order matches a withdrawn lot; row was not updated",
   LOT_ALREADY_WITHDRAWN: "Lot is already withdrawn",
   LOT_WITHDRAW_NOT_FOUND: "Lot not found",
+  LOT_WITHDRAW_HAS_BIDS:
+    "This lot has bids. Remove all bids from the lot (Settlement Corrections) before withdrawing it.",
+  LOT_NOT_WITHDRAWN: "Lot is not withdrawn",
   BIDDER_MAP_ROW_UPLOADED: "Bidder mapped successfully",
   BIDDER_ALREADY_ATTACHED_TO_SELECTED_LOTS:
     "Already attached to the selected lot(s)",
@@ -384,6 +387,7 @@ export const AuctionsSuccessMessages = {
   LOT_CREATED: "Lot created",
   LOT_UPDATED: "Lot updated",
   LOT_WITHDRAWN: "Lot withdrawn",
+  LOT_RESTORED: "Lot restored",
   ALL_LOTS_DELETED: "All lots deleted",
   EMD_SETUP_SAVED: "EMD setup saved",
   EMD_RANGE_ADDED: "EMD range added",
@@ -418,6 +422,7 @@ export const AuctionsErrorMessages = {
   FAILED_TO_RESTORE: "Failed to restore auction",
   FAILED_TO_SAVE_LOT: "Failed to save lot",
   FAILED_TO_WITHDRAW_LOT: "Failed to withdraw lot",
+  FAILED_TO_RESTORE_LOT: "Failed to restore lot",
   FAILED_TO_DELETE_ALL_LOTS: "Failed to delete all lots",
   FAILED_TO_SAVE_EMD: "Failed to save EMD setup",
   FAILED_TO_APPLY_CORRECTION: "Could not apply correction",

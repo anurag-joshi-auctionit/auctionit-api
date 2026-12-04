@@ -745,6 +745,24 @@ router.post("/:id/lots/:lotId/withdraw", async (req, res, next) => {
   try {
     const userId = req.user?.id ?? 1;
     await auctionsService.withdrawLot(id, lotId, userId);
+    void broadcastSnapshot(id);
+    res.json({ ok: true });
+  } catch (e) {
+    handleAuctionError(e, res, next);
+  }
+});
+
+router.post("/:id/lots/:lotId/restore", async (req, res, next) => {
+  const id = parseId(req.params.id);
+  const lotId = parseId(req.params.lotId);
+  if (!id || !lotId) {
+    res.status(400).json({ error: AuctionsErrorMessages.INVALID_AUCTION_OR_LOT_ID });
+    return;
+  }
+  try {
+    const userId = req.user?.id ?? 1;
+    await auctionsService.restoreLot(id, lotId, userId);
+    void broadcastSnapshot(id);
     res.json({ ok: true });
   } catch (e) {
     handleAuctionError(e, res, next);

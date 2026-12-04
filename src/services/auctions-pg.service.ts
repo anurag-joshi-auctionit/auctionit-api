@@ -4143,58 +4143,99 @@ export async function pgLoadExistingDisplayOrderKeys(
   );
 }
 
+async function pgWithdrawLotsTx(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  auctionId: number,
+  lotIds: number[],
+  userId: number,
+): Promise<number> {
+  const now = formatUtcNow();
+  const result = await tx
+    .update(auctionLots)
+    .set({
+      isActive: false,
+      updatedAt: now,
+      updatedBy: userId,
+    })
+    .where(
+      and(
+        eq(auctionLots.auctionId, auctionId),
+        inArray(auctionLots.id, lotIds),
+        eq(auctionLots.isActive, true),
+      ),
+    )
+    .returning({ id: auctionLots.id });
+  if (result.length > 0) {
+    await emdSettlementService.enqueue(tx, {
+      auctionId,
+      kind: "lot_withdrawn",
+      lotId: result.length === 1 ? result[0]!.id : null,
+      createdBy: userId,
+    });
+  }
+  return result.length;
+}
+
 export async function pgWithdrawLots(
   auctionId: number,
   lotIds: number[],
   userId: number,
 ): Promise<number> {
   if (lotIds.length === 0) return 0;
-  const now = formatUtcNow();
-  return db.transaction(async (tx) => {
-    const result = await tx
-      .update(auctionLots)
-      .set({
-        isActive: false,
-        updatedAt: now,
-        updatedBy: userId,
-      })
-      .where(
-        and(
-          eq(auctionLots.auctionId, auctionId),
-          inArray(auctionLots.id, lotIds),
-          eq(auctionLots.isActive, true),
-        ),
-      )
-      .returning({ id: auctionLots.id });
-    if (result.length > 0) {
-      await emdSettlementService.enqueue(tx, {
-        auctionId,
-        kind: "lot_withdrawn",
-        lotId: result.length === 1 ? result[0]!.id : null,
-        createdBy: userId,
-      });
-    }
-    return result.length;
-  });
+  return db.transaction((tx) => pgWithdrawLotsTx(tx, auctionId, lotIds, userId));
 }
 
+/**
+ * Withdraws one lot. A lot that still has bids cannot be withdrawn: the bids
+ * must be removed first (Settlement Corrections > Remove All Bids). The lot row
+ * is locked so a concurrent live bid cannot land between the check and the update.
+ */
 export async function pgWithdrawLot(
   auctionId: number,
   lotId: number,
   userId: number,
-): Promise<"ok" | "not_found" | "already_withdrawn"> {
-  const rows = await db
-    .select({ id: auctionLots.id, isActive: auctionLots.isActive })
-    .from(auctionLots)
-    .where(
-      and(eq(auctionLots.auctionId, auctionId), eq(auctionLots.id, lotId)),
-    )
-    .limit(1);
-  const row = rows[0];
-  if (!row) return "not_found";
-  if (!row.isActive) return "already_withdrawn";
-  await pgWithdrawLots(auctionId, [lotId], userId);
-  return "ok";
+): Promise<"ok" | "not_found" | "already_withdrawn" | "has_bids"> {
+  return db.transaction(async (tx) => {
+    const rows = await tx.execute<{ is_active: boolean }>(sql`
+      SELECT is_active FROM auction_lots
+      WHERE id = ${lotId} AND auction_id = ${auctionId}
+      FOR UPDATE
+    `);
+    const row = rows.rows[0];
+    if (!row) return "not_found";
+    if (!row.is_active) return "already_withdrawn";
+    const bids = await tx.execute<{ id: number }>(sql`
+      SELECT id FROM auction_bids WHERE lot_id = ${lotId} LIMIT 1
+    `);
+    if (bids.rows.length > 0) return "has_bids";
+    await pgWithdrawLotsTx(tx, auctionId, [lotId], userId);
+    return "ok";
+  });
+}
+
+/** Reactivates a soft-withdrawn lot. Does not touch EMD blocks. */
+export async function pgRestoreLot(
+  auctionId: number,
+  lotId: number,
+  userId: number,
+): Promise<"ok" | "not_found" | "not_withdrawn"> {
+  return db.transaction(async (tx) => {
+    const rows = await tx.execute<{ is_active: boolean }>(sql`
+      SELECT is_active FROM auction_lots
+      WHERE id = ${lotId} AND auction_id = ${auctionId}
+      FOR UPDATE
+    `);
+    const row = rows.rows[0];
+    if (!row) return "not_found";
+    if (row.is_active) return "not_withdrawn";
+    await tx
+      .update(auctionLots)
+      .set({ isActive: true, updatedAt: formatUtcNow(), updatedBy: userId })
+      .where(
+        and(eq(auctionLots.auctionId, auctionId), eq(auctionLots.id, lotId)),
+      );
+    return "ok";
+  });
 }
 
 /**

@@ -31322,7 +31322,7 @@
           "Auctions"
         ],
         "summary": "Withdraw lot",
-        "description": "Soft-withdraws a lot (keeps its display order, marks it inactive). Allowed any time before the auction closes. The last active lot of a published auction cannot be withdrawn; move the auction to draft first.\n\n**Access:** login required.\n- Requires any of: `module.auctions`, `auctions.read`.",
+        "description": "Soft-withdraws a lot (keeps its display order, marks it inactive). Allowed any time before the auction closes. The last active lot of a published auction cannot be withdrawn; move the auction to draft first. A lot that still has bids cannot be withdrawn: remove its bids first (corrections: remove_all_bids).\n\n**Access:** login required.\n- Requires any of: `module.auctions`, `auctions.read`.",
         "security": [
           {
             "bearerAuth": []
@@ -31376,7 +31376,127 @@
             }
           },
           "400": {
-            "description": "Lot already withdrawn, auction closed, or (for the last active lot) auction not draft. Also returned for an invalid path id and for request-schema errors. Business-rule errors are `{ error }`, or `{ error, fieldErrors }` when tied to fields.",
+            "description": "Lot already withdrawn, lot has bids, auction closed, or (for the last active lot) auction not draft. Also returned for an invalid path id and for request-schema errors. Business-rule errors are `{ error }`, or `{ error, fieldErrors }` when tied to fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorBody"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorBody"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in or session expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Auction (or the referenced lot) not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auctions/{id}/lots/{lotId}/restore": {
+      "post": {
+        "operationId": "postAuctionsByIdLotsByLotIdRestore",
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "Restore withdrawn lot",
+        "description": "Reactivates a soft-withdrawn lot (same display order and lot number). Allowed any time before the auction closes. Does not re-block bidder EMD that was released when the lot was withdrawn.\n\n**Access:** login required.\n- Requires any of: `module.auctions`, `auctions.read`.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "x-documented": true,
+        "x-permissions": {
+          "anyOf": [
+            [
+              "module.auctions",
+              "auctions.read"
+            ]
+          ]
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "example": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "example": 1
+            },
+            "required": true,
+            "name": "lotId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkBody"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lot is not withdrawn, or auction closed. Also returned for an invalid path id and for request-schema errors. Business-rule errors are `{ error }`, or `{ error, fieldErrors }` when tied to fields.",
             "content": {
               "application/json": {
                 "schema": {

@@ -497,10 +497,23 @@ r.post("/:id/lots/:lotId/withdraw", {
   summary: "Withdraw lot",
   description:
     "Soft-withdraws a lot (keeps its display order, marks it inactive). Allowed any time before the auction closes. " +
-    "The last active lot of a published auction cannot be withdrawn; move the auction to draft first.",
+    "The last active lot of a published auction cannot be withdrawn; move the auction to draft first. " +
+    "A lot that still has bids cannot be withdrawn: remove its bids first (corrections: remove_all_bids).",
   responses: {
     200: OkBody,
-    400: businessError("Lot already withdrawn, auction closed, or (for the last active lot) auction not draft."),
+    400: businessError("Lot already withdrawn, lot has bids, auction closed, or (for the last active lot) auction not draft."),
+    404: notFound,
+  },
+});
+
+r.post("/:id/lots/:lotId/restore", {
+  summary: "Restore withdrawn lot",
+  description:
+    "Reactivates a soft-withdrawn lot (same display order and lot number). Allowed any time before the auction closes. " +
+    "Does not re-block bidder EMD that was released when the lot was withdrawn.",
+  responses: {
+    200: OkBody,
+    400: businessError("Lot is not withdrawn, or auction closed."),
     404: notFound,
   },
 });
