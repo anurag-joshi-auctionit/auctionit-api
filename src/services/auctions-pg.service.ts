@@ -4329,7 +4329,10 @@ export async function pgWithdrawLot(
   });
 }
 
-/** Reactivates a soft-withdrawn lot. Does not touch EMD blocks. */
+/**
+ * Reactivates a soft-withdrawn lot. Does not touch EMD blocks. Bidders soft-detached
+ * on withdrawal (emd_released) stay disabled until re-attached via Attach Bidder.
+ */
 export async function pgRestoreLot(
   auctionId: number,
   lotId: number,

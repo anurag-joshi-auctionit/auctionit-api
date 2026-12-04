@@ -246,7 +246,10 @@ export class EmdSettlementService {
             });
             target = Math.min(blocked, emdRequired);
             const freed = round2(blocked - target);
-            if (freed <= 0) continue;
+            if (freed <= 0) {
+              await this.softDetachWithdrawn(tx, job.auction_id, [bidderId]);
+              continue;
+            }
             // Only the freed part comes back, as one "Lot Withdrawn" entry.
             await emdTransactionsService.post(tx, {
               bidderId,
@@ -265,6 +268,7 @@ export class EmdSettlementService {
               userId,
             });
           }
+          await this.softDetachWithdrawn(tx, job.auction_id, [bidderId]);
           settled += 1;
           released += blocked - target;
         }
@@ -278,6 +282,19 @@ export class EmdSettlementService {
       });
     }
 
+    // Bidders with no live block (EMD with the client, nothing blocked) were
+    // never candidates; they still show as detached from the withdrawn lots.
+    await db.execute(sql`
+      UPDATE auction_lot_bidder_maps m
+      SET emd_released = true, updated_at = now()
+      FROM auction_lots l
+      WHERE l.id = m.lot_id AND NOT l.is_active
+        AND m.auction_id = ${job.auction_id} AND m.is_active AND m.emd_released = false
+        AND m.bidder_id NOT IN (
+          SELECT q.bidder_id FROM (${liveBlockOnAuctionSql(job.auction_id, null)}) q WHERE q.blocked > 0
+        )
+    `);
+
     await db.execute(sql`
       UPDATE emd_settlement_jobs
       SET status = 'done', finished_at = now(), updated_at = now()
@@ -285,14 +302,29 @@ export class EmdSettlementService {
     `);
   }
 
-  /** Withdrawn lots the bidder's block was held for: the job's lot, or for a bulk job all of them. */
+  /** Soft-detach: the bidder stays mapped to withdrawn lots but is disabled until re-attached. */
+  private async softDetachWithdrawn(tx: Tx, auctionId: number, bidderIds: number[]): Promise<void> {
+    await tx.execute(sql`
+      UPDATE auction_lot_bidder_maps m
+      SET emd_released = true, updated_at = now()
+      FROM auction_lots l
+      WHERE l.id = m.lot_id AND NOT l.is_active
+        AND m.auction_id = ${auctionId} AND m.is_active AND m.emd_released = false
+        AND m.bidder_id = ANY(${`{${bidderIds.join(",")}}`}::int[])
+    `);
+  }
+
+  /**
+   * Every withdrawn lot of the bidder not yet accounted for by a release (jobs run
+   * async, so one release can cover several withdrawals).
+   */
   private async withdrawnLotIds(tx: Tx, job: ClaimedJob, bidderId: number): Promise<number[] | null> {
-    if (job.lot_id != null) return [job.lot_id];
     const rows = await tx.execute<{ lot_id: number }>(sql`
       SELECT l.id AS lot_id
       FROM auction_lot_bidder_maps m
       JOIN auction_lots l ON l.id = m.lot_id AND NOT l.is_active
       WHERE m.auction_id = ${job.auction_id} AND m.bidder_id = ${bidderId} AND m.is_active
+        AND m.emd_released = false
         AND COALESCE(m.is_emd_with_client, false) = false
       ORDER BY l.display_order NULLS LAST, l.id
     `);
@@ -355,6 +387,7 @@ export class EmdSettlementService {
             WHERE m.auction_id = ${job.auction_id}
               AND m.bidder_id = q.bidder_id
               AND m.is_active = true
+              AND m.emd_released = false
               AND COALESCE(m.is_emd_with_client, false) = false
               ${job.lot_id != null ? sql`AND m.lot_id = ${job.lot_id}` : sql``}
           )`

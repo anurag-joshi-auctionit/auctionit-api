@@ -106,4 +106,15 @@ describe("runWithdrawn", () => {
       expect.objectContaining({ blockLotIds: [5, 6] }),
     );
   });
+
+  it("lists all pending withdrawn lots on a single-lot job and soft-detaches them", async () => {
+    h.blocked.set(7, 9000);
+    h.dbExecute = [ranges, { rows: [{ bidder_id: 7 }] }, { rows: [] }, { rows: [] }];
+    h.txExecute = [{ rows: [{ lot_id: 11, display_order: "1" }] }, { rows: [{ lot_id: 5 }, { lot_id: 6 }] }, { rows: [] }];
+    await run();
+    expect(h.post).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ blockLotIds: [5, 6] }),
+    );
+  });
 });
