@@ -25,6 +25,12 @@ export type NoBidExtensionTickResult = {
   auctionIds: number[];
   /** Auctions auto-closed this tick, evaluated after any extension above. */
   closedAuctionIds: number[];
+  /**
+   * Lots that just reached their end and were NOT extended, in auctions that
+   * stay open (auto-closed auctions get a full snapshot instead). The client
+   * only learns `closed` from a push, so callers must broadcast these.
+   */
+  endedLots: { auctionId: number; lotId: number; rev: number }[];
   /** False when another instance held the lock and this tick did nothing. */
   ran: boolean;
 };
@@ -84,6 +90,7 @@ export class NoBidExtensionService {
         staggered: [],
         auctionIds: [],
         closedAuctionIds: [],
+        endedLots: [],
         ran: false,
       };
 
@@ -129,6 +136,8 @@ export class NoBidExtensionService {
       // decide which auctions have truly run out of open lots.
       const closedAuctionIds = await closeEndedLots(tx);
 
+      const endedLots = await this.findEndedLots(tx);
+
       const auctionIds = [
         ...new Set([...extended, ...staggered].map((r) => r.auctionId)),
       ];
@@ -137,9 +146,38 @@ export class NoBidExtensionService {
         staggered,
         auctionIds,
         closedAuctionIds,
+        endedLots,
         ran: true,
       };
     });
+  }
+
+  /**
+   * Lots that ended within the last few seconds and are settled (not a pending
+   * no-bid candidate), in auctions still published. Extended/staggered lots
+   * have a future end, so they never match.
+   */
+  private async findEndedLots(
+    tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  ): Promise<{ auctionId: number; lotId: number; rev: number }[]> {
+    const res = await tx.execute<{
+      lot_id: number;
+      auction_id: number;
+      live_rev: number;
+    }>(sql`
+      SELECT l.id AS lot_id, l.auction_id, l.live_rev
+      FROM auction_lots l
+      JOIN auctions a ON a.auction_id = l.auction_id
+      WHERE l.is_active AND a.is_active AND a.status = 'published'
+        AND l.ends_at <= now()
+        AND l.ends_at > now() - interval '5 seconds'
+        AND NOT (${NO_BID_EXTENSION_PENDING})
+    `);
+    return res.rows.map((r) => ({
+      auctionId: r.auction_id,
+      lotId: r.lot_id,
+      rev: r.live_rev ?? 0,
+    }));
   }
 
   /**

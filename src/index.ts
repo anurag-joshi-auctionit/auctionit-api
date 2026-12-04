@@ -165,6 +165,7 @@ void createSocketServer(httpServer).then(async () => {
   {
     let running = false;
     let queued = false;
+    const endedBroadcast = new Set<string>();
     const runTick = (): Promise<void> => {
       // A fire that lands mid-tick is not dropped: it re-runs right after.
       if (running) {
@@ -185,6 +186,16 @@ void createSocketServer(httpServer).then(async () => {
           for (const [auctionId, lotId] of moved.values()) {
             broadcastLotDelta(auctionId, lotId);
           }
+          // Lots that ended without an extension in a still-open auction get no
+          // other push; without this the client sits on "Processing" until the
+          // next full resync. Deduped per lot revision across ticks.
+          for (const r of result.endedLots) {
+            const key = `${r.lotId}:${r.rev}`;
+            if (endedBroadcast.has(key)) continue;
+            endedBroadcast.add(key);
+            broadcastLotDelta(r.auctionId, r.lotId);
+          }
+          if (endedBroadcast.size > 5_000) endedBroadcast.clear();
           for (const auctionId of result.closedAuctionIds) {
             console.log(`auction ${auctionId} auto-closed (bidding ended)`);
             void broadcastSnapshot(auctionId);
