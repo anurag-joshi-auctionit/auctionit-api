@@ -23,6 +23,8 @@ import {
 } from "../lib/emd/close-settlement.js";
 import { emdRangeLabel } from "../lib/emd/range-label.js";
 import { clampPagination, combineConditions } from "./list-query.js";
+import { computeBidderEmdRequired } from "../lib/emd/emd-required.js";
+import { emdBlocksService } from "./emd-blocks.service.js";
 import { emdTransactionsService, type EmdPostInput, type Tx } from "./emd-transactions.service.js";
 
 type ClaimedJob = {
@@ -157,6 +159,10 @@ export class EmdSettlementService {
   }
 
   private async run(job: ClaimedJob): Promise<void> {
+    if (job.kind === "lot_withdrawn") {
+      await this.runWithdrawn(job);
+      return;
+    }
     const settlesWinning = SETTLES_WINNING.includes(job.kind);
     const ranges = settlesWinning ? await this.ranges(job.auction_id) : [];
     const userId = job.created_by ?? EMD_SYSTEM_USER_ID;
@@ -187,6 +193,146 @@ export class EmdSettlementService {
   }
 
   /**
+   * Lot withdrawal: each bidder still blocked for the withdrawn lot has the block
+   * recomputed over the lots they still hold. Nothing left releases it all;
+   * otherwise the freed part is released and the block is never topped up.
+   */
+  private async runWithdrawn(job: ClaimedJob): Promise<void> {
+    const userId = job.created_by ?? EMD_SYSTEM_USER_ID;
+    const auctionRows = await db
+      .select({ consolidatedEmd: auctions.consolidatedEmdAmount })
+      .from(auctions)
+      .where(eq(auctions.id, job.auction_id))
+      .limit(1);
+    const consolidatedEmd = auctionRows[0]?.consolidatedEmd
+      ? Number(auctionRows[0].consolidatedEmd)
+      : null;
+    const rangeRows = await db.execute<{
+      emd_amount: string;
+      display_order: number | null;
+      lot_display_order_from: string;
+      lot_display_order_to: string;
+    }>(sql`
+      SELECT emd_amount, display_order, lot_display_order_from, lot_display_order_to
+      FROM auction_lot_emd_ranges WHERE auction_id = ${job.auction_id}
+    `);
+    const ranges = rangeRows.rows.map((r) => ({
+      emdAmount: toAmount(r.emd_amount),
+      displayOrder: r.display_order,
+      lotDisplayOrderFrom: toAmount(r.lot_display_order_from),
+      lotDisplayOrderTo: toAmount(r.lot_display_order_to),
+    }));
+
+    let cursor = 0;
+    for (;;) {
+      const candidates = await this.candidates(job, cursor);
+      if (candidates.length === 0) break;
+      cursor = candidates[candidates.length - 1]!;
+      await emdTransactionsService.run(async (tx) => {
+        await emdTransactionsService.lockBidders(tx, candidates);
+        let settled = 0;
+        let released = 0;
+        for (const bidderId of candidates) {
+          const blocked = await emdBlocksService.blockedOnAuction(tx, bidderId, job.auction_id);
+          if (blocked <= 0) continue;
+          const lots = await this.walletLots(tx, job.auction_id, bidderId);
+          const withdrawnLotIds = await this.withdrawnLotIds(tx, job, bidderId);
+          let target = 0;
+          if (lots.length > 0) {
+            const { emdRequired } = computeBidderEmdRequired({
+              selectedLots: lots,
+              ranges,
+              consolidatedEmd,
+            });
+            target = Math.min(blocked, emdRequired);
+            const freed = round2(blocked - target);
+            if (freed <= 0) continue;
+            // Only the freed part comes back, as one "Lot Withdrawn" entry.
+            await emdTransactionsService.post(tx, {
+              bidderId,
+              emdType: "release_lot_withdrawn",
+              amount: freed,
+              auctionId: job.auction_id,
+              blockLotIds: withdrawnLotIds,
+              createdBy: userId,
+            });
+          } else {
+            await emdBlocksService.releaseFullBlock(tx, {
+              auctionId: job.auction_id,
+              bidderId,
+              emdType: "release_lot_withdrawn",
+              lotIds: withdrawnLotIds,
+              userId,
+            });
+          }
+          settled += 1;
+          released += blocked - target;
+        }
+        await tx.execute(sql`
+          UPDATE emd_settlement_jobs
+          SET bidders_settled = COALESCE(bidders_settled, 0) + ${settled},
+              amount_released = COALESCE(amount_released, 0) + ${round2(released)},
+              updated_at = now()
+          WHERE id = ${job.id}
+        `);
+      });
+    }
+
+    await db.execute(sql`
+      UPDATE emd_settlement_jobs
+      SET status = 'done', finished_at = now(), updated_at = now()
+      WHERE id = ${job.id}
+    `);
+  }
+
+  /** Withdrawn lots the bidder's block was held for: the job's lot, or for a bulk job all of them. */
+  private async withdrawnLotIds(tx: Tx, job: ClaimedJob, bidderId: number): Promise<number[] | null> {
+    if (job.lot_id != null) return [job.lot_id];
+    const rows = await tx.execute<{ lot_id: number }>(sql`
+      SELECT l.id AS lot_id
+      FROM auction_lot_bidder_maps m
+      JOIN auction_lots l ON l.id = m.lot_id AND NOT l.is_active
+      WHERE m.auction_id = ${job.auction_id} AND m.bidder_id = ${bidderId} AND m.is_active
+        AND COALESCE(m.is_emd_with_client, false) = false
+      ORDER BY l.display_order NULLS LAST, l.id
+    `);
+    return rows.rows.length > 0 ? rows.rows.map((r) => r.lot_id) : null;
+  }
+
+  /** The bidder's active lots whose EMD sits on the wallet block (not client-held, released or won-range held). */
+  private async walletLots(
+    tx: Tx,
+    auctionId: number,
+    bidderId: number,
+  ): Promise<{ lotId: number; displayOrder: number | null }[]> {
+    const rows = await tx.execute<{ lot_id: number; display_order: string | null }>(sql`
+      SELECT l.id AS lot_id, l.display_order
+      FROM auction_lot_bidder_maps m
+      JOIN auction_lots l ON l.id = m.lot_id AND l.is_active
+      WHERE m.auction_id = ${auctionId} AND m.bidder_id = ${bidderId} AND m.is_active
+        AND COALESCE(m.is_emd_with_client, false) = false
+        AND m.emd_released = false
+        AND NOT EXISTS (
+          SELECT 1 FROM emd_range_holds h
+          LEFT JOIN auction_lot_emd_ranges r ON r.id = h.emd_range_id
+          WHERE h.auction_id = ${auctionId} AND h.bidder_id = ${bidderId}
+            AND h.amount_held - h.amount_released - h.amount_forfeited > 0
+            AND (
+              (h.emd_range_id IS NULL AND l.id = ANY(h.lot_ids))
+              OR (r.id IS NOT NULL
+                  AND l.display_order >= r.lot_display_order_from
+                  AND l.display_order <= r.lot_display_order_to)
+            )
+        )
+      ORDER BY l.display_order NULLS LAST, l.id
+    `);
+    return rows.rows.map((r) => ({
+      lotId: r.lot_id,
+      displayOrder: r.display_order == null ? null : toAmount(r.display_order),
+    }));
+  }
+
+  /**
    * The block a job works on. Close jobs settle everything blocked, held ranges
    * included, so a reopened lot's old winner is seen again. A withdrawn-lot job
    * only releases the block that is not held for a won range.
@@ -199,16 +345,18 @@ export class EmdSettlementService {
 
   /** Next chunk of bidders that still hold a block on the auction. */
   private async candidates(job: ClaimedJob, afterBidderId: number): Promise<number[]> {
+    // Bidders mapped (wallet-held) to a withdrawn lot: the job's lot, or any
+    // withdrawn lot for a bulk job.
     const onlyWithdrawnLot =
       job.kind === "lot_withdrawn"
-        ? sql`AND NOT EXISTS (
+        ? sql`AND EXISTS (
             SELECT 1 FROM auction_lot_bidder_maps m
-            INNER JOIN auction_lots l
-              ON l.auction_id = m.auction_id AND l.is_active
-             AND (m.lot_id IS NULL OR m.lot_id = l.id)
+            INNER JOIN auction_lots l ON l.id = m.lot_id AND NOT l.is_active
             WHERE m.auction_id = ${job.auction_id}
               AND m.bidder_id = q.bidder_id
               AND m.is_active = true
+              AND COALESCE(m.is_emd_with_client, false) = false
+              ${job.lot_id != null ? sql`AND m.lot_id = ${job.lot_id}` : sql``}
           )`
         : sql``;
     const rows = await db.execute<{ bidder_id: number }>(sql`
